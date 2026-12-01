@@ -21,7 +21,7 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 自定义命令运行页面
     /// </summary>
-    public sealed partial class CustomCommandPage : Page, INotifyPropertyChanged
+    internal sealed partial class CustomCommandPage : Page, INotifyPropertyChanged
     {
         #region 第一部分：常量、资源与状态字段
 
@@ -36,7 +36,7 @@ namespace ModernFormatConverter.Views.Pages
 
         #region 第二部分：属性、集合与事件
 
-        public bool IsRunning
+        private bool IsRunning
         {
             get;
 
@@ -50,7 +50,7 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        public string CommandText
+        private string CommandText
         {
             get;
 
@@ -64,7 +64,7 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        public string CommandResultText
+        private string CommandResultText
         {
             get;
 
@@ -84,7 +84,7 @@ namespace ModernFormatConverter.Views.Pages
 
         #region 第三部分：构造函数
 
-        public CustomCommandPage()
+        internal CustomCommandPage()
         {
             InitializeComponent();
         }

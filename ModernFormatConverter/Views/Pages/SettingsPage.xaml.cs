@@ -13,6 +13,7 @@ using ModernFormatConverter.WindowsAPI.PInvoke.Kernel32;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -65,7 +66,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ReadOnlyCollection<Type> PageCollection { get; } = new([typeof(SettingsGeneralPage), typeof(SettingsAdvancedPage), typeof(SettingsAboutPage)]);
 
-        private List<string> SettingsItemTabList { get; } = [];
+        private StringCollection SettingsTabCollection { get; } = [];
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -112,7 +113,7 @@ namespace ModernFormatConverter.Views.Pages
                 SelectedIndex = tabView.SelectedIndex;
             }
 
-            if (SelectedIndex >= 0 && SelectedIndex < SettingsItemTabList.Count)
+            if (SelectedIndex >= 0 && SelectedIndex < SettingsTabCollection.Count)
             {
                 int index = SelectedIndex;
                 Type currentPage = GetCurrentPageType();
@@ -148,7 +149,7 @@ namespace ModernFormatConverter.Views.Pages
             args.Handled = true;
             int index = PageCollection.IndexOf(PageCollection.FirstOrDefault(item => Equals(item, GetCurrentPageType())));
 
-            if (index >= 0 && index < SettingsItemTabList.Count)
+            if (index >= 0 && index < SettingsTabCollection.Count)
             {
                 SelectedIndex = index;
             }
@@ -235,9 +236,9 @@ namespace ModernFormatConverter.Views.Pages
         /// </summary>
         private void InitializeData()
         {
-            SettingsItemTabList.Add(GeneralString);
-            SettingsItemTabList.Add(AdvancedString);
-            SettingsItemTabList.Add(AboutString);
+            SettingsTabCollection.Add(GeneralString);
+            SettingsTabCollection.Add(AdvancedString);
+            SettingsTabCollection.Add(AboutString);
         }
 
         /// <summary>

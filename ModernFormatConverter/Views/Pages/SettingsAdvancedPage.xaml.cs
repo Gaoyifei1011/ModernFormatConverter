@@ -13,11 +13,11 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 设置高级页面
     /// </summary>
-    public sealed partial class SettingsAdvancedPage : Page
+    internal sealed partial class SettingsAdvancedPage : Page
     {
         #region 第一部分：构造函数
 
-        public SettingsAdvancedPage()
+        internal SettingsAdvancedPage()
         {
             InitializeComponent();
         }

@@ -26,7 +26,7 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 关于页面
     /// </summary>
-    public sealed partial class SettingsAboutPage : Page
+    internal sealed partial class SettingsAboutPage : Page
     {
         #region 第一部分：常量、资源与状态字段
 
@@ -69,7 +69,7 @@ namespace ModernFormatConverter.Views.Pages
 
         #region 第三部分：构造函数
 
-        public SettingsAboutPage()
+        internal SettingsAboutPage()
         {
             InitializeComponent();
             InitializeData();

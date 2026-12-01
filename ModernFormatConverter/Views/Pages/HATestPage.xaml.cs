@@ -19,7 +19,7 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 硬件加速测试页面
     /// </summary>
-    public sealed partial class HATestPage : Page, INotifyPropertyChanged
+    internal sealed partial class HATestPage : Page, INotifyPropertyChanged
     {
         #region 第一部分：常量、资源与状态字段
 
@@ -36,7 +36,7 @@ namespace ModernFormatConverter.Views.Pages
 
         #region 第二部分：属性、集合与事件
 
-        public bool IsTesting
+        private bool IsTesting
         {
             get;
 
@@ -64,7 +64,7 @@ namespace ModernFormatConverter.Views.Pages
 
         #region 第三部分：构造函数
 
-        public HATestPage()
+        internal HATestPage()
         {
             InitializeComponent();
             InitializeData();
