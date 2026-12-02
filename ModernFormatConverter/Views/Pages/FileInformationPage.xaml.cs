@@ -1542,8 +1542,7 @@ namespace ModernFormatConverter.Views.Pages
 
             try
             {
-                Icon icon = await GetFileAssociateFixSizeIconAsync(filePath, 48);
-                if (icon is not null)
+                if (await GetFileAssociateFixSizeIconAsync(filePath, 48) is Icon icon)
                 {
                     MemoryStream memoryStream = new();
                     icon.ToBitmap().Save(memoryStream, ImageFormat.Png);
@@ -1551,6 +1550,7 @@ namespace ModernFormatConverter.Views.Pages
                     icon.Dispose();
                     Microsoft.UI.Xaml.Media.Imaging.BitmapImage bitmapImage = new();
                     bitmapImage.SetSource(memoryStream.AsRandomAccessStream());
+                    memoryStream.Dispose();
                     return bitmapImage;
                 }
                 else
@@ -2660,6 +2660,9 @@ namespace ModernFormatConverter.Views.Pages
                         {
                             imageInformation.OverviewInformation = imageOverviewInformation;
                         }
+
+                        MediaInfoLibrary.MediaInfo_Close(handle);
+                        MediaInfoLibrary.MediaInfo_Delete(handle);
                     }
                 }
                 catch (Exception e)
@@ -2757,7 +2760,7 @@ namespace ModernFormatConverter.Views.Pages
                     return default;
                 }
 
-                if (BitmapDecoder.Create(new Uri(filePath), BitmapCreateOptions.None, BitmapCacheOption.Default) is BitmapDecoder bitmapDecoder && bitmapDecoder.Frames.Count > 0)
+                if (BitmapDecoder.Create(new Uri(filePath), BitmapCreateOptions.None, BitmapCacheOption.OnLoad) is BitmapDecoder bitmapDecoder && bitmapDecoder.Frames.Count > 0)
                 {
                     BitmapFrame bitmapFrame = bitmapDecoder.Frames[0];
                     BitmapMetadata bitmapMetadata = bitmapFrame.Metadata as BitmapMetadata;
@@ -3752,6 +3755,7 @@ namespace ModernFormatConverter.Views.Pages
                 binaryWriter.Write(pidl);
             }
 
+            binaryWriter.Dispose();
             return memoryStream;
         }
 
