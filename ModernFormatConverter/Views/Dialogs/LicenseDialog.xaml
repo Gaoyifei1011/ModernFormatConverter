@@ -11,7 +11,7 @@
     CloseButtonText="{x:Bind rootservice:ResourceService.LicenseResource.GetString('Close')}"
     FlowDirection="{x:Bind settingsservice:LanguageService.FlowDirection}"
     RequestedTheme="{x:Bind ((FrameworkElement)window:MainWindow.Current.Content).RequestedTheme, Mode=OneWay}"
-    Style="{StaticResource DefaultContentDialogStyle}"
+    Style="{StaticResource ContentDialogWithSystemBackdropStyle}"
     mc:Ignorable="d">
 
     <Grid>

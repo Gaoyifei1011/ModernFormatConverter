@@ -155,6 +155,7 @@
                         <ResourceDictionary Source="ms-appx:///Styles/ColorPicker.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/ComboBox.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/CommandBar.xaml" />
+                        <ResourceDictionary Source="ms-appx:///Styles/ContentDialog.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/ImageCropper.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/MediaPlayerElement.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/NavigationView.xaml" />
