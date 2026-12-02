@@ -136,7 +136,7 @@ namespace ModernFormatConverter.Views.Dialogs
                     return stringBuilder;
                 });
 
-                copyResult = CopyPasteHelper.CopyToClipboard(Convert.ToString(stringBuilder));
+                copyResult = CopyPasteHelper.CopyTextToClipboard(Convert.ToString(stringBuilder));
             }
             catch (Exception e)
             {

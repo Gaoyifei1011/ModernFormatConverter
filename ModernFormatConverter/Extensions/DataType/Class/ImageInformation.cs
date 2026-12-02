@@ -1,18 +1,19 @@
-﻿using System.Collections.Generic;
+﻿using ModernFormatConverter.Models;
+using System.Collections.Generic;
 
 namespace ModernFormatConverter.Extensions.DataType.Class
 {
     /// <summary>
     /// 图片信息
     /// </summary>
-    public class ImageInformation
+    internal class ImageInformation
     {
-        public GeneralInfo GeneralInfo { get; set; }
+        internal List<FileInformationInfoModel> BasicPartList { get; } = [];
 
-        public List<ImageDetailInfo> ImageDetailInfoList { get; set; } = [];
+        internal List<List<FileInformationInfoModel>> ImagePartPageList { get; } = [];
 
-        public ImageExifInfo ImageExifInfo { get; set; }
+        internal List<FileInformationInfoGroupModel> ExifPartList { get; } = [];
 
-        public string ImageOverviewInformation { get; set; }
+        public string OverviewInformation { get; set; }
     }
 }

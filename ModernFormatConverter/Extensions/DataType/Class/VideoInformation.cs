@@ -1,20 +1,21 @@
-﻿using System.Collections.Generic;
+﻿using ModernFormatConverter.Models;
+using System.Collections.Generic;
 
 namespace ModernFormatConverter.Extensions.DataType.Class
 {
     /// <summary>
     /// 视频信息类型
     /// </summary>
-    public class VideoInformation
+    internal class VideoInformation
     {
-        public GeneralInfo GeneralInfo { get; set; }
+        internal List<FileInformationInfoModel> BasicPartList { get; } = [];
 
-        public List<VideoDetailInfo> VideoDetailInfoList { get; } = [];
+        internal List<List<FileInformationInfoModel>> VideoPartPageList { get; } = [];
 
-        public List<AudioDetailInfo> AudioDetailInfoList { get; } = [];
+        internal List<List<FileInformationInfoModel>> AudioPartPageList { get; } = [];
 
-        public List<TextDetailInfo> TextDetailInfoList { get; } = [];
+        internal List<List<FileInformationInfoModel>> TextPartPageList { get; } = [];
 
-        public string VideoOverviewInformation { get; set; }
+        internal string OverviewInformation { get; set; }
     }
 }

@@ -1,16 +1,17 @@
-﻿using System.Collections.Generic;
+﻿using ModernFormatConverter.Models;
+using System.Collections.Generic;
 
 namespace ModernFormatConverter.Extensions.DataType.Class
 {
     /// <summary>
     /// 音频信息
     /// </summary>
-    public class AudioInformation
+    internal class AudioInformation
     {
-        public GeneralInfo GeneralInfo { get; set; }
+        internal List<FileInformationInfoModel> BasicPartList { get; } = [];
 
-        public List<AudioDetailInfo> AudioDetailInfoList { get; } = [];
+        internal List<List<FileInformationInfoModel>> AudioPartPageList { get; } = [];
 
-        public string AudioOverviewInformation { get; set; }
+        internal string OverviewInformation { get; set; }
     }
 }

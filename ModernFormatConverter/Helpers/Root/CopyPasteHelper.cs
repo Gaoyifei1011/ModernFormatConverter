@@ -1,5 +1,7 @@
 ﻿using ModernFormatConverter.Services.Root;
 using System;
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Diagnostics;
 using System.Windows.Forms;
 
@@ -13,23 +15,45 @@ namespace ModernFormatConverter.Helpers.Root
         /// <summary>
         /// 复制字符串内容到剪贴板
         /// </summary>
-        public static bool CopyToClipboard(string content)
+        internal static bool CopyTextToClipboard(string content)
         {
+            if (string.IsNullOrEmpty(content))
+            {
+                return false;
+            }
+
             try
             {
-                if (!string.IsNullOrEmpty(content))
-                {
-                    Clipboard.SetText(content);
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
+                Clipboard.SetText(content);
+                return true;
             }
             catch (Exception e)
             {
-                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(CopyPasteHelper), nameof(CopyToClipboard), 1, e);
+                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(CopyPasteHelper), nameof(CopyTextToClipboard), 1, e);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 复制文件到剪贴板
+        /// </summary>
+        internal static bool CopyFileToClipBoard(ReadOnlyCollection<string> fileCollection)
+        {
+            if (fileCollection is null || fileCollection.Count is 0)
+            {
+                return false;
+            }
+
+            try
+            {
+                StringCollection stringCollection = [];
+                stringCollection.AddRange([.. fileCollection]);
+                Clipboard.SetFileDropList(stringCollection);
+                return true;
+            }
+            catch (Exception e)
+            {
+                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(CopyPasteHelper), nameof(CopyFileToClipBoard), 1, e);
                 return false;
             }
         }

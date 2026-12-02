@@ -90,6 +90,8 @@
     <Content Include="Assets\ControlIcon\TaskManager.png" CopyToOutputDirectory="Always" />
     <Content Include="Assets\ControlIcon\VideoConversion.png" CopyToOutputDirectory="Always" />
     <Content Include="Assets\Cover.png" CopyToOutputDirectory="Always" />
+    <Content Include="Assets\Image\Failed.png" CopyToOutputDirectory="Always" />
+    <Content Include="Assets\Image\FileInformation.png" CopyToOutputDirectory="Always" />
     <Content Include="Assets\LargeTile.scale-100.png" CopyToOutputDirectory="Always" />
     <Content Include="Assets\LargeTile.scale-125.png" CopyToOutputDirectory="Always" />
     <Content Include="Assets\LargeTile.scale-150.png" CopyToOutputDirectory="Always" />

@@ -8,12 +8,14 @@ using ModernFormatConverter.Models;
 using ModernFormatConverter.Services.Root;
 using ModernFormatConverter.Views.NotificationTips;
 using ModernFormatConverter.Views.Windows;
+using ModernFormatConverter.WindowsAPI.ComTypes;
 using ModernFormatConverter.WindowsAPI.PInvoke.Kernel32;
 using ModernFormatConverter.WindowsAPI.PInvoke.MediaInfo;
 using ModernFormatConverter.WindowsAPI.PInvoke.Shell32;
 using ModernFormatConverter.WindowsAPI.PInvoke.Shlwapi;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -22,7 +24,9 @@ using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.WindowsRuntime;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Media.Imaging;
@@ -38,14 +42,18 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 文件信息界面
     /// </summary>
-    public sealed partial class FileInformationPage : Page, INotifyPropertyChanged
+    internal sealed partial class FileInformationPage : Page, INotifyPropertyChanged
     {
+        #region 第一部分：常量、资源与状态字段
+
         private readonly string AlbumString = ResourceService.FileInformationResource.GetString("Album");
         private readonly string AlternateGroupString = ResourceService.FileInformationResource.GetString("AlternateGroup");
         private readonly string ApertureString = ResourceService.FileInformationResource.GetString("Aperture");
         private readonly string AperturePriorityString = ResourceService.FileInformationResource.GetString("AperturePriority");
+        private readonly string AudioString = ResourceService.FileInformationResource.GetString("Audio");
         private readonly string AutoString = ResourceService.FileInformationResource.GetString("Auto");
         private readonly string AverageString = ResourceService.FileInformationResource.GetString("Average");
+        private readonly string BasicString = ResourceService.FileInformationResource.GetString("Basic");
         private readonly string BimodalAverageString = ResourceService.FileInformationResource.GetString("BimodalAverage");
         private readonly string BitDepthString = ResourceService.FileInformationResource.GetString("BitDepth");
         private readonly string BitRateString = ResourceService.FileInformationResource.GetString("BitRate");
@@ -88,6 +96,7 @@ namespace ModernFormatConverter.Views.Pages
         private readonly string EncodedLibraryString = ResourceService.FileInformationResource.GetString("EncodedLibrary");
         private readonly string EndTimeString = ResourceService.FileInformationResource.GetString("EndTime");
         private readonly string ExifIFDString = ResourceService.FileInformationResource.GetString("ExifIFD");
+        private readonly string ExifString = ResourceService.FileInformationResource.GetString("Exif");
         private readonly string ExposureCompensationString = ResourceService.FileInformationResource.GetString("ExposureCompensation");
         private readonly string ExposureIndexString = ResourceService.FileInformationResource.GetString("ExposureIndex");
         private readonly string ExposureProgramString = ResourceService.FileInformationResource.GetString("ExposureProgram");
@@ -98,6 +107,7 @@ namespace ModernFormatConverter.Views.Pages
         private readonly string FileNameString = ResourceService.FileInformationResource.GetString("FileName");
         private readonly string FileSizeString = ResourceService.FileInformationResource.GetString("FileSize");
         private readonly string FileSizeDescriptionString = ResourceService.FileInformationResource.GetString("FileSizeDescription");
+        private readonly string FileShareString = ResourceService.FileInformationResource.GetString("FileShare");
         private readonly string FileSpaceUsageString = ResourceService.FileInformationResource.GetString("FileSpaceUsage");
         private readonly string FileTypeString = ResourceService.FileInformationResource.GetString("FileType");
         private readonly string FlashString = ResourceService.FileInformationResource.GetString("FlashMode");
@@ -133,20 +143,21 @@ namespace ModernFormatConverter.Views.Pages
         private readonly string FormatString = ResourceService.FileInformationResource.GetString("Format");
         private readonly string FrameRateString = ResourceService.FileInformationResource.GetString("FrameRate");
         private readonly string FrameRateModeString = ResourceService.FileInformationResource.GetString("FrameRateMode");
-        private readonly string GPSString = ResourceService.FileInformationResource.GetString("GPS");
-        private readonly string GPSAltitudeString = ResourceService.FileInformationResource.GetString("GPSAltitude");
         private readonly string GPSAltitudeRefString = ResourceService.FileInformationResource.GetString("GPSAltitudeRef");
+        private readonly string GPSAltitudeString = ResourceService.FileInformationResource.GetString("GPSAltitude");
         private readonly string GPSDateStampString = ResourceService.FileInformationResource.GetString("GPSDateStamp");
-        private readonly string GPSLatitudeString = ResourceService.FileInformationResource.GetString("GPSLatitude");
         private readonly string GPSLatitudeRefString = ResourceService.FileInformationResource.GetString("GPSLatitudeRef");
-        private readonly string GPSLongitudeString = ResourceService.FileInformationResource.GetString("GPSLongitude");
+        private readonly string GPSLatitudeString = ResourceService.FileInformationResource.GetString("GPSLatitude");
         private readonly string GPSLongitudeRefString = ResourceService.FileInformationResource.GetString("GPSLongitudeRef");
+        private readonly string GPSLongitudeString = ResourceService.FileInformationResource.GetString("GPSLongitude");
         private readonly string GPSProcessingMethodString = ResourceService.FileInformationResource.GetString("GPSProcessingMethod");
+        private readonly string GPSString = ResourceService.FileInformationResource.GetString("GPS");
         private readonly string GPSTimeStampString = ResourceService.FileInformationResource.GetString("GPSTimeStamp");
         private readonly string HeightString = ResourceService.FileInformationResource.GetString("Height");
         private readonly string HorizontalModeString = ResourceService.FileInformationResource.GetString("HorizontalMode");
         private readonly string IDString = ResourceService.FileInformationResource.GetString("ID");
         private readonly string IFD0String = ResourceService.FileInformationResource.GetString("IFD0");
+        private readonly string ImageString = ResourceService.FileInformationResource.GetString("Image");
         private readonly string IncandescentLampString = ResourceService.FileInformationResource.GetString("IncandescentLamp");
         private readonly string InchString = ResourceService.FileInformationResource.GetString("Inch");
         private readonly string ISOSpeedString = ResourceService.FileInformationResource.GetString("ISOSpeed");
@@ -171,26 +182,26 @@ namespace ModernFormatConverter.Views.Pages
         private readonly string NoString = ResourceService.FileInformationResource.GetString("No");
         private readonly string NorthLatitudeString = ResourceService.FileInformationResource.GetString("NorthLatitude");
         private readonly string NoUnitString = ResourceService.FileInformationResource.GetString("NoUnit");
-        private readonly string NotAvailableString = ResourceService.FileInformationResource.GetString("NotAvailable");
         private readonly string OECFString = ResourceService.FileInformationResource.GetString("OECF");
         private readonly string OneChipColorAreaSensorString = ResourceService.FileInformationResource.GetString("OneChipColorAreaSensor");
         private readonly string OperationProgramString = ResourceService.FileInformationResource.GetString("OperationProgram");
         private readonly string OtherString = ResourceService.FileInformationResource.GetString("Other");
         private readonly string OverallBitRateString = ResourceService.FileInformationResource.GetString("OverallBitRate");
+        private readonly string OverviewString = ResourceService.FileInformationResource.GetString("Overview");
         private readonly string ParsingFileInformationString = ResourceService.FileInformationResource.GetString("ParsingFileInformation");
         private readonly string PartialString = ResourceService.FileInformationResource.GetString("Partial");
-        private readonly string PerformerString = ResourceService.FileInformationResource.GetString("Performer");
         private readonly string PatternString = ResourceService.FileInformationResource.GetString("Pattern");
+        private readonly string PerformerString = ResourceService.FileInformationResource.GetString("Performer");
         private readonly string RecordedDateString = ResourceService.FileInformationResource.GetString("RecordedDate");
         private readonly string ReservedString = ResourceService.FileInformationResource.GetString("Reserved");
         private readonly string ResolutionUnitString = ResourceService.FileInformationResource.GetString("ResolutionUnit");
         private readonly string SamplingRateString = ResourceService.FileInformationResource.GetString("SamplingRate");
-        private readonly string SecondString = ResourceService.FileInformationResource.GetString("Second");
-        private readonly string SelectFileString = ResourceService.FileInformationResource.GetString("SelectFile");
         private readonly string SeaLevelAboveString = ResourceService.FileInformationResource.GetString("SeaLevelAbove");
         private readonly string SeaLevelBelowString = ResourceService.FileInformationResource.GetString("SeaLevelBelow");
-        private readonly string SenseMethodString = ResourceService.FileInformationResource.GetString("SenseMethod");
+        private readonly string SecondString = ResourceService.FileInformationResource.GetString("Second");
+        private readonly string SelectFileString = ResourceService.FileInformationResource.GetString("SelectFile");
         private readonly string SceneTypeString = ResourceService.FileInformationResource.GetString("SceneType");
+        private readonly string SenseMethodString = ResourceService.FileInformationResource.GetString("SenseMethod");
         private readonly string ShutterPriorityString = ResourceService.FileInformationResource.GetString("ShutterPriority");
         private readonly string ShutterSpeedString = ResourceService.FileInformationResource.GetString("ShutterSpeed");
         private readonly string SourceDurationString = ResourceService.FileInformationResource.GetString("SourceDuration");
@@ -210,6 +221,7 @@ namespace ModernFormatConverter.Views.Pages
         private readonly string StreamSizeString = ResourceService.FileInformationResource.GetString("StreamSize");
         private readonly string SubjectDistanceString = ResourceService.FileInformationResource.GetString("SubjectDistance");
         private readonly string SunlightString = ResourceService.FileInformationResource.GetString("Sunlight");
+        private readonly string TextString = ResourceService.FileInformationResource.GetString("Text");
         private readonly string ThreeChipColorAreaSensorString = ResourceService.FileInformationResource.GetString("ThreeChipColorAreaSensor");
         private readonly string TrackNameString = ResourceService.FileInformationResource.GetString("TrackName");
         private readonly string TransferCharacteristicsString = ResourceService.FileInformationResource.GetString("TransferCharacteristics");
@@ -219,735 +231,473 @@ namespace ModernFormatConverter.Views.Pages
         private readonly string UnknownString = ResourceService.FileInformationResource.GetString("Unknown");
         private readonly string VerticalModeString = ResourceService.FileInformationResource.GetString("VerticalMode");
         private readonly string VersionString = ResourceService.FileInformationResource.GetString("Version");
+        private readonly string VideoString = ResourceService.FileInformationResource.GetString("Video");
         private readonly string WestLongitudeString = ResourceService.FileInformationResource.GetString("WestLongitude");
         private readonly string WhiteBalanceString = ResourceService.FileInformationResource.GetString("WhiteBalance");
         private readonly string WidthString = ResourceService.FileInformationResource.GetString("Width");
         private readonly string XResolutionString = ResourceService.FileInformationResource.GetString("XResolution");
         private readonly string YesString = ResourceService.FileInformationResource.GetString("Yes");
         private readonly string YResolutionString = ResourceService.FileInformationResource.GetString("YResolution");
+        private readonly SynchronizationContext synchronizationContext = SynchronizationContext.Current;
+        private readonly IDataTransferManagerInterop dataTransferManagerInterop = (IDataTransferManagerInterop)WindowsRuntimeMarshal.GetActivationFactory(typeof(DataTransferManager));
         private string filePath;
-        private VideoInformation videoInformation;
-        private AudioInformation audioInformation;
-        private TextInformation textInformation;
-        private ImageInformation imageInformation;
 
-        private FileInformationResultKind _fileInformationResultKind;
+        #endregion 第一部分：常量、资源与状态字段
 
-        public FileInformationResultKind FileInformationResultKind
+        #region 第二部分：属性、集合与事件
+
+        private FileInformationResultKind FileInformationResultKind
         {
-            get { return _fileInformationResultKind; }
+            get;
 
             set
             {
-                if (!Equals(_fileInformationResultKind, value))
+                if (!Equals(field, value))
                 {
-                    _fileInformationResultKind = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileInformationResultKind)));
                 }
             }
         }
 
-        private string _fileInformationFailedContent;
-
-        public string FileInformationFailedContent
+        public FileTypeKind FileTypeKind
         {
-            get { return _fileInformationFailedContent; }
+            get;
 
             set
             {
-                if (!string.Equals(_fileInformationFailedContent, value))
+                if (!Equals(field, value))
                 {
-                    _fileInformationFailedContent = value;
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileTypeKind)));
+                }
+            }
+        }
+
+        private string FileInformationFailedContent
+        {
+            get;
+
+            set
+            {
+                if (!string.Equals(field, value))
+                {
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileInformationFailedContent)));
                 }
             }
         }
 
-        private ImageSource _fileThumbnailImage;
-
-        public ImageSource FileThumbnailImage
+        private ImageSource FileThumbnailImage
         {
-            get { return _fileThumbnailImage; }
+            get;
 
             set
             {
-                if (!Equals(_fileThumbnailImage, value))
+                if (!Equals(field, value))
                 {
-                    _fileThumbnailImage = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileThumbnailImage)));
                 }
             }
         }
 
-        private string _fileName;
-
-        public string FileName
+        private ImageSource FileAssociateIconImage
         {
-            get { return _fileName; }
+            get;
 
             set
             {
-                if (!string.Equals(_fileName, value))
+                if (!Equals(field, value))
                 {
-                    _fileName = value;
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileAssociateIconImage)));
+                }
+            }
+        }
+
+        private string FileName
+        {
+            get;
+
+            set
+            {
+                if (!string.Equals(field, value))
+                {
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileName)));
                 }
             }
         }
 
-        private string _fileType;
-
-        public string FileType
+        private int VideoInformationSelectedIndex
         {
-            get { return _fileType; }
+            get;
 
             set
             {
-                if (!string.Equals(_fileType, value))
+                if (!Equals(field, value))
                 {
-                    _fileType = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileType)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoInformationSelectedIndex)));
                 }
             }
         }
 
-        private string _fileSize;
-
-        public string FileSize
+        private int VideoInformationVideoPartSelectedPageIndex
         {
-            get { return _fileSize; }
+            get;
 
             set
             {
-                if (!string.Equals(_fileSize, value))
+                if (!Equals(field, value))
                 {
-                    _fileSize = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileSize)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoInformationVideoPartSelectedPageIndex)));
                 }
             }
         }
 
-        private string _fileSpaceUsage;
-
-        public string FileSpaceUsage
+        private int VideoInformationVideoPartPageCount
         {
-            get { return _fileSpaceUsage; }
+            get;
 
             set
             {
-                if (!string.Equals(_fileSpaceUsage, value))
+                if (!Equals(field, value))
                 {
-                    _fileSpaceUsage = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileSpaceUsage)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoInformationVideoPartPageCount)));
                 }
             }
         }
 
-        private string _fileCreateTime;
-
-        public string FileCreateTime
+        private int VideoInformationAudioPartSelectedPageIndex
         {
-            get { return _fileCreateTime; }
+            get;
 
             set
             {
-                if (!string.Equals(_fileCreateTime, value))
+                if (!Equals(field, value))
                 {
-                    _fileCreateTime = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileCreateTime)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoInformationAudioPartSelectedPageIndex)));
                 }
             }
         }
 
-        private string _fileModifyTime;
-
-        public string FileModifyTime
+        private int VideoInformationAudioPartPageCount
         {
-            get { return _fileModifyTime; }
+            get;
 
             set
             {
-                if (!string.Equals(_fileModifyTime, value))
+                if (!Equals(field, value))
                 {
-                    _fileModifyTime = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileModifyTime)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoInformationAudioPartPageCount)));
                 }
             }
         }
 
-        private string _fileAccessTime;
-
-        public string FileAccessTime
+        private int VideoInformationTextPartSelectedPageIndex
         {
-            get { return _fileAccessTime; }
+            get;
 
             set
             {
-                if (!string.Equals(_fileAccessTime, value))
+                if (!Equals(field, value))
                 {
-                    _fileAccessTime = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileAccessTime)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoInformationTextPartSelectedPageIndex)));
                 }
             }
         }
 
-        private SelectorBarItem _videoInformationSelectedItem;
-
-        public SelectorBarItem VideoInformationSelectedItem
+        private int VideoInformationTextPartPageCount
         {
-            get { return _videoInformationSelectedItem; }
+            get;
 
             set
             {
-                if (!Equals(_videoInformationSelectedItem, value))
+                if (!Equals(field, value))
                 {
-                    _videoInformationSelectedItem = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoInformationSelectedItem)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoInformationTextPartPageCount)));
                 }
             }
         }
 
-        private GeneralInfo _videoGeneralInfo;
-
-        public GeneralInfo VideoGeneralInfo
+        private string VideoOverviewInformation
         {
-            get { return _videoGeneralInfo; }
+            get;
 
             set
             {
-                if (!Equals(_videoGeneralInfo, value))
+                if (!Equals(field, value))
                 {
-                    _videoGeneralInfo = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoGeneralInfo)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoOverviewInformation)));
                 }
             }
         }
 
-        private VideoDetailInfo _videoDetailVideoInfo;
-
-        public VideoDetailInfo VideoDetailVideoInfo
+        private bool IsVideoOverviewInformationExisted
         {
-            get { return _videoDetailVideoInfo; }
+            get;
 
             set
             {
-                if (!Equals(_videoDetailVideoInfo, value))
+                if (!Equals(field, value))
                 {
-                    _videoDetailVideoInfo = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoDetailVideoInfo)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsVideoOverviewInformationExisted)));
                 }
             }
         }
 
-        private int _videoDetailVideoInfoSelectedIndex;
-
-        public int VideoDetailVideoInfoSelectedIndex
+        private int AudioInformationSelectedIndex
         {
-            get { return _videoDetailVideoInfoSelectedIndex; }
+            get;
 
             set
             {
-                if (!Equals(_videoDetailVideoInfoSelectedIndex, value))
+                if (!Equals(field, value))
                 {
-                    _videoDetailVideoInfoSelectedIndex = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoDetailVideoInfoSelectedIndex)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AudioInformationSelectedIndex)));
                 }
             }
         }
 
-        private int _videoDetailVideoInfoCount;
-
-        public int VideoDetailVideoInfoCount
+        private int AudioInformationAudioPartSelectedPageIndex
         {
-            get { return _videoDetailVideoInfoCount; }
+            get;
 
             set
             {
-                if (!Equals(_videoDetailVideoInfoCount, value))
+                if (!Equals(field, value))
                 {
-                    _videoDetailVideoInfoCount = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoDetailVideoInfoCount)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AudioInformationAudioPartSelectedPageIndex)));
                 }
             }
         }
 
-        private AudioDetailInfo _videoDetailAudioInfo;
-
-        public AudioDetailInfo VideoDetailAudioInfo
+        private int AudioInformationAudioPartPageCount
         {
-            get { return _videoDetailAudioInfo; }
+            get;
 
             set
             {
-                if (!Equals(_videoDetailVideoInfo, value))
+                if (!Equals(field, value))
                 {
-                    _videoDetailAudioInfo = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoDetailAudioInfo)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AudioInformationAudioPartPageCount)));
                 }
             }
         }
 
-        private int _videoDetailAudioInfoSelectedIndex;
-
-        public int VideoDetailAudioInfoSelectedIndex
+        private string AudioOverviewInformation
         {
-            get { return _videoDetailAudioInfoSelectedIndex; }
+            get;
 
             set
             {
-                if (!Equals(_videoDetailAudioInfoSelectedIndex, value))
+                if (!Equals(field, value))
                 {
-                    _videoDetailAudioInfoSelectedIndex = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoDetailAudioInfoSelectedIndex)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AudioOverviewInformation)));
                 }
             }
         }
 
-        private int _videoDetailAudioInfoCount;
-
-        public int VideoDetailAudioInfoCount
+        private bool IsAudioOverviewInformationExisted
         {
-            get { return _videoDetailAudioInfoCount; }
+            get;
 
             set
             {
-                if (!Equals(_videoDetailAudioInfoCount, value))
+                if (!Equals(field, value))
                 {
-                    _videoDetailAudioInfoCount = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoDetailAudioInfoCount)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsAudioOverviewInformationExisted)));
                 }
             }
         }
 
-        private TextDetailInfo _videoDetailTextInfo;
-
-        public TextDetailInfo VideoDetailTextInfo
+        private int TextInformationSelectedIndex
         {
-            get { return _videoDetailTextInfo; }
+            get;
 
             set
             {
-                if (!Equals(_videoDetailVideoInfo, value))
+                if (!Equals(field, value))
                 {
-                    _videoDetailTextInfo = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoDetailTextInfo)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TextInformationSelectedIndex)));
                 }
             }
         }
 
-        private int _videoDetailTextInfoSelectedIndex;
-
-        public int VideoDetailTextInfoSelectedIndex
+        private string TextOverviewInformation
         {
-            get { return _videoDetailTextInfoSelectedIndex; }
+            get;
 
             set
             {
-                if (!Equals(_videoDetailTextInfoSelectedIndex, value))
+                if (!Equals(field, value))
                 {
-                    _videoDetailTextInfoSelectedIndex = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoDetailTextInfoSelectedIndex)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TextOverviewInformation)));
                 }
             }
         }
 
-        private int _videoDetailTextInfoCount;
-
-        public int VideoDetailTextInfoCount
+        private bool IsTextOverviewInformationExisted
         {
-            get { return _videoDetailTextInfoCount; }
+            get;
 
             set
             {
-                if (!Equals(_videoDetailTextInfoCount, value))
+                if (!Equals(field, value))
                 {
-                    _videoDetailTextInfoCount = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoDetailTextInfoCount)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsTextOverviewInformationExisted)));
                 }
             }
         }
 
-        private string _videoOverviewInfo;
-
-        public string VideoOverviewInfo
+        private int ImageInformationSelectedIndex
         {
-            get { return _videoOverviewInfo; }
+            get;
 
             set
             {
-                if (!Equals(_videoOverviewInfo, value))
+                if (!Equals(field, value))
                 {
-                    _videoOverviewInfo = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoOverviewInfo)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ImageInformationSelectedIndex)));
                 }
             }
         }
 
-        private bool _isVideoOverviewInfoExisted;
-
-        public bool IsVideoOverviewInfoExisted
+        private int ImageInformationImagePartSelectedPageIndex
         {
-            get { return _isVideoOverviewInfoExisted; }
+            get;
 
             set
             {
-                if (!Equals(_isVideoOverviewInfoExisted, value))
+                if (!Equals(field, value))
                 {
-                    _isVideoOverviewInfoExisted = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsVideoOverviewInfoExisted)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ImageInformationImagePartSelectedPageIndex)));
                 }
             }
         }
 
-        private SelectorBarItem _audioInformationSelectedItem;
-
-        public SelectorBarItem AudioInformationSelectedItem
+        private int ImageInformationImagePartPageCount
         {
-            get { return _audioInformationSelectedItem; }
+            get;
 
             set
             {
-                if (!Equals(_audioInformationSelectedItem, value))
+                if (!Equals(field, value))
                 {
-                    _audioInformationSelectedItem = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AudioInformationSelectedItem)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ImageInformationImagePartPageCount)));
                 }
             }
         }
 
-        private GeneralInfo _audioGeneralInfo;
-
-        public GeneralInfo AudioGeneralInfo
+        private string ImageOverviewInformation
         {
-            get { return _audioGeneralInfo; }
+            get;
 
             set
             {
-                if (!Equals(_audioGeneralInfo, value))
+                if (!Equals(field, value))
                 {
-                    _audioGeneralInfo = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AudioGeneralInfo)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ImageOverviewInformation)));
                 }
             }
         }
 
-        private AudioDetailInfo _audioDetailAudioInfo;
-
-        public AudioDetailInfo AudioDetailAudioInfo
+        private bool IsImageOverviewInformationExisted
         {
-            get { return _audioDetailAudioInfo; }
+            get;
 
             set
             {
-                if (!Equals(_videoDetailVideoInfo, value))
+                if (!Equals(field, value))
                 {
-                    _audioDetailAudioInfo = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AudioDetailAudioInfo)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsImageOverviewInformationExisted)));
                 }
             }
         }
 
-        private int _audioDetailAudioInfoSelectedIndex;
+        private List<List<FileInformationInfoModel>> VideoInformationVideoPartPageList { get; } = [];
 
-        public int AudioDetailAudioInfoSelectedIndex
-        {
-            get { return _audioDetailAudioInfoSelectedIndex; }
+        private List<List<FileInformationInfoModel>> VideoInformationAudioPartPageList { get; } = [];
 
-            set
-            {
-                if (!Equals(_audioDetailAudioInfoSelectedIndex, value))
-                {
-                    _audioDetailAudioInfoSelectedIndex = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AudioDetailAudioInfoSelectedIndex)));
-                }
-            }
-        }
+        private List<List<FileInformationInfoModel>> VideoInformationTextPartPageList { get; } = [];
 
-        private int _audioDetailAudioInfoCount;
+        private List<List<FileInformationInfoModel>> AudioInformationAudioPartPageList { get; } = [];
 
-        public int AudioDetailAudioInfoCount
-        {
-            get { return _audioDetailAudioInfoCount; }
+        private List<List<FileInformationInfoModel>> ImageInformationImagePartPageList { get; } = [];
 
-            set
-            {
-                if (!Equals(_audioDetailAudioInfoCount, value))
-                {
-                    _audioDetailAudioInfoCount = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AudioDetailAudioInfoCount)));
-                }
-            }
-        }
+        private WinRTObservableCollection<FileInformationInfoModel> BasicInformationCollection { get; } = [];
 
-        private string _audioOverviewInfo;
+        private StringCollection VideoInformationTabCollection { get; } = [];
 
-        public string AudioOverviewInfo
-        {
-            get { return _audioOverviewInfo; }
+        private WinRTObservableCollection<FileInformationInfoModel> VideoInformationBasicPartCollection { get; } = [];
 
-            set
-            {
-                if (!Equals(_audioOverviewInfo, value))
-                {
-                    _audioOverviewInfo = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AudioOverviewInfo)));
-                }
-            }
-        }
+        private WinRTObservableCollection<FileInformationInfoModel> VideoInformationVideoPartCollection { get; } = [];
 
-        private bool _isAudioOverviewInfoExisted;
+        private WinRTObservableCollection<FileInformationInfoModel> VideoInformationAudioPartCollection { get; } = [];
 
-        public bool IsAudioOverviewInfoExisted
-        {
-            get { return _isAudioOverviewInfoExisted; }
+        private WinRTObservableCollection<FileInformationInfoModel> VideoInformationTextPartCollection { get; } = [];
 
-            set
-            {
-                if (!Equals(_isAudioOverviewInfoExisted, value))
-                {
-                    _isAudioOverviewInfoExisted = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsAudioOverviewInfoExisted)));
-                }
-            }
-        }
+        private StringCollection AudioInformationTabCollection { get; } = [];
 
-        private SelectorBarItem _textInformationSelectedItem;
+        private WinRTObservableCollection<FileInformationInfoModel> AudioInformationBasicPartCollection { get; } = [];
 
-        public SelectorBarItem TextInformationSelectedItem
-        {
-            get { return _textInformationSelectedItem; }
+        private WinRTObservableCollection<FileInformationInfoModel> AudioInformationAudioPartCollection { get; } = [];
 
-            set
-            {
-                if (!Equals(_textInformationSelectedItem, value))
-                {
-                    _textInformationSelectedItem = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TextInformationSelectedItem)));
-                }
-            }
-        }
+        private StringCollection TextInformationTabCollection { get; } = [];
 
-        private TextDetailInfo _textDetailInfo;
+        private WinRTObservableCollection<FileInformationInfoModel> TextInformationTextPartCollection { get; } = [];
 
-        public TextDetailInfo TextDetailInfo
-        {
-            get { return _textDetailInfo; }
+        private StringCollection ImageInformationTabCollection { get; } = [];
 
-            set
-            {
-                if (!Equals(_textDetailInfo, value))
-                {
-                    _textDetailInfo = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TextDetailInfo)));
-                }
-            }
-        }
+        private WinRTObservableCollection<FileInformationInfoModel> ImageInformationBasicPartCollection { get; } = [];
 
-        private bool _isTextDetailInfoExisted;
+        private WinRTObservableCollection<FileInformationInfoModel> ImageInformationImagePartCollection { get; } = [];
 
-        public bool IsTextDetailInfoExisted
-        {
-            get { return _isTextDetailInfoExisted; }
-
-            set
-            {
-                if (!Equals(_isTextDetailInfoExisted, value))
-                {
-                    _isTextDetailInfoExisted = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsTextDetailInfoExisted)));
-                }
-            }
-        }
-
-        private string _textOverviewInfo;
-
-        public string TextOverviewInfo
-        {
-            get { return _textOverviewInfo; }
-
-            set
-            {
-                if (!string.Equals(_textOverviewInfo, value))
-                {
-                    _textOverviewInfo = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TextOverviewInfo)));
-                }
-            }
-        }
-
-        private bool _isTextOverviewInfoExisted;
-
-        public bool IsTextOverviewInfoExisted
-        {
-            get { return _isTextOverviewInfoExisted; }
-
-            set
-            {
-                if (!Equals(_isTextOverviewInfoExisted, value))
-                {
-                    _isTextOverviewInfoExisted = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsTextOverviewInfoExisted)));
-                }
-            }
-        }
-
-        private SelectorBarItem _imageInformationSelectedItem;
-
-        public SelectorBarItem ImageInformationSelectedItem
-        {
-            get { return _imageInformationSelectedItem; }
-
-            set
-            {
-                if (!Equals(_imageInformationSelectedItem, value))
-                {
-                    _imageInformationSelectedItem = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ImageInformationSelectedItem)));
-                }
-            }
-        }
-
-        private GeneralInfo _imageGeneralInfo;
-
-        public GeneralInfo ImageGeneralInfo
-        {
-            get { return _imageGeneralInfo; }
-
-            set
-            {
-                if (!Equals(_imageGeneralInfo, value))
-                {
-                    _imageGeneralInfo = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ImageGeneralInfo)));
-                }
-            }
-        }
-
-        private ImageDetailInfo _imageDetailInfo;
-
-        public ImageDetailInfo ImageDetailInfo
-        {
-            get { return _imageDetailInfo; }
-
-            set
-            {
-                if (!Equals(_imageDetailInfo, value))
-                {
-                    _imageDetailInfo = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ImageDetailInfo)));
-                }
-            }
-        }
-
-        private int _imageDetailInfoSelectedIndex;
-
-        public int ImageDetailInfoSelectedIndex
-        {
-            get { return _imageDetailInfoSelectedIndex; }
-
-            set
-            {
-                if (!Equals(_imageDetailInfoSelectedIndex, value))
-                {
-                    _imageDetailInfoSelectedIndex = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ImageDetailInfoSelectedIndex)));
-                }
-            }
-        }
-
-        private int _imageDetailInfoCount;
-
-        public int ImageDetailInfoCount
-        {
-            get { return _imageDetailInfoCount; }
-
-            set
-            {
-                if (!Equals(_imageDetailInfoCount, value))
-                {
-                    _imageDetailInfoCount = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ImageDetailInfoCount)));
-                }
-            }
-        }
-
-        private ImageExifInfo _imageExifInfo;
-
-        public ImageExifInfo ImageExifInfo
-        {
-            get { return _imageExifInfo; }
-
-            set
-            {
-                if (!Equals(_imageExifInfo, value))
-                {
-                    _imageExifInfo = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ImageExifInfo)));
-                }
-            }
-        }
-
-        private bool _isImageExifInfoExisted;
-
-        public bool IsImageExifInfoExisted
-        {
-            get { return _isImageExifInfoExisted; }
-
-            set
-            {
-                if (!Equals(_isImageExifInfoExisted, value))
-                {
-                    _isImageExifInfoExisted = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsImageExifInfoExisted)));
-                }
-            }
-        }
-
-        private string _imageOverviewInfo;
-
-        public string ImageOverviewInfo
-        {
-            get { return _imageOverviewInfo; }
-
-            set
-            {
-                if (!string.Equals(_imageOverviewInfo, value))
-                {
-                    _imageOverviewInfo = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ImageOverviewInfo)));
-                }
-            }
-        }
-
-        private bool _IsImageOverviewInfoExisted;
-
-        public bool IsImageOverviewInfoExisted
-        {
-            get { return _IsImageOverviewInfoExisted; }
-
-            set
-            {
-                if (!Equals(_IsImageOverviewInfoExisted, value))
-                {
-                    _IsImageOverviewInfoExisted = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsImageOverviewInfoExisted)));
-                }
-            }
-        }
+        private WinRTObservableCollection<FileInformationInfoGroupModel> ImageInformationExifPartCollection { get; } = [];
 
         public event PropertyChangedEventHandler PropertyChanged;
 
-        public FileInformationPage()
+        #endregion 第二部分：属性、集合与事件
+
+        #region 第三部分：构造函数
+
+        internal FileInformationPage()
         {
             InitializeComponent();
+            InitializeData();
         }
 
-        #region 第一部分：重写父类事件
+        #endregion 第三部分：构造函数
+
+        #region 第四部分：父类虚方法重写
 
         /// <summary>
         /// 设置拖动的数据的可视表示形式
         /// </summary>
-        protected override async void OnDragEnter(Microsoft.UI.Xaml.DragEventArgs args)
+        protected override async void OnDragOver(Microsoft.UI.Xaml.DragEventArgs args)
         {
             base.OnDragEnter(args);
             DragOperationDeferral dragOperationDeferral = args.GetDeferral();
@@ -964,9 +714,7 @@ namespace ModernFormatConverter.Views.Pages
                 }
                 else
                 {
-                    IReadOnlyList<IStorageItem> dragItemsList = await args.DataView.GetStorageItemsAsync();
-
-                    if (dragItemsList.Count is 1)
+                    if (await GetDragDropSelectedFileCollectionAsync(args.DataView) is ReadOnlyCollection<string> fileCollection && fileCollection.Count is 1)
                     {
                         args.AcceptedOperation = DataPackageOperation.Copy;
                         args.DragUIOverride.IsCaptionVisible = true;
@@ -1006,35 +754,18 @@ namespace ModernFormatConverter.Views.Pages
 
             try
             {
-                DataPackageView dataPackageView = args.DataView;
-                IReadOnlyList<IStorageItem> filesList = await Task.Run(async () =>
+                if (await GetDragDropSelectedFileCollectionAsync(args.DataView) is ReadOnlyCollection<string> fileCollection && fileCollection.Count is 1)
                 {
-                    try
-                    {
-                        if (dataPackageView.Contains(StandardDataFormats.StorageItems))
-                        {
-                            return await dataPackageView.GetStorageItemsAsync();
-                        }
-                    }
-                    catch (Exception e)
-                    {
-                        LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(OnDrop), 1, e);
-                    }
-
-                    return null;
-                });
-
-                if (filesList is not null && filesList.Count is 1)
-                {
-                    filePath = filesList[0].Path;
+                    filePath = fileCollection[0];
                 }
             }
             catch (Exception e)
             {
-                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(OnDrop), 2, e);
+                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(OnDrop), 1, e);
             }
             finally
             {
+                args.Handled = true;
                 dragOperationDeferral.Complete();
             }
 
@@ -1045,9 +776,9 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        #endregion 第一部分：重写父类事件
+        #endregion 第四部分：父类虚方法重写
 
-        #region 第二部分：文件信息页面——挂载的事件
+        #region 第五部分：挂载事件处理
 
         /// <summary>
         /// 打开本地文件
@@ -1085,25 +816,7 @@ namespace ModernFormatConverter.Views.Pages
         /// </summary>
         private void OnFilePropertiesClicked(object sender, RoutedEventArgs args)
         {
-            if (File.Exists(filePath))
-            {
-                Task.Run(() =>
-                {
-                    try
-                    {
-                        StringCollection stringCollection = [filePath];
-                        DataObject data = new();
-                        data.SetData("Preferred DropEffect", true, new MemoryStream([5, 0, 0, 0]));
-                        data.SetData("Shell IDList Array", true, CreateShellIDList(stringCollection));
-                        data.SetFileDropList(stringCollection);
-                        Shell32Library.SHMultiFileProperties(data, 0);
-                    }
-                    catch (Exception e)
-                    {
-                        LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(OnFilePropertiesClicked), 1, e);
-                    }
-                });
-            }
+            OpenFileProperties(filePath);
         }
 
         /// <summary>
@@ -1111,499 +824,193 @@ namespace ModernFormatConverter.Views.Pages
         /// </summary>
         private void OnOpenFileLocationClicked(object sender, RoutedEventArgs args)
         {
-            Task.Run(() =>
-            {
-                try
-                {
-                    if (!string.IsNullOrEmpty(filePath))
-                    {
-                        if (File.Exists(filePath))
-                        {
-                            nint pidlList = Shell32Library.ILCreateFromPath(filePath);
-                            if (pidlList is not 0)
-                            {
-                                Shell32Library.SHOpenFolderAndSelectItems(pidlList, 0, 0, 0);
-                                Shell32Library.ILFree(pidlList);
-                            }
-                        }
-                        else
-                        {
-                            string directoryPath = Path.GetDirectoryName(filePath);
+            OpenFileLocation(filePath);
+        }
 
-                            if (Directory.Exists(directoryPath))
-                            {
-                                Process.Start(directoryPath);
-                            }
-                            else
-                            {
-                                Process.Start(Environment.GetFolderPath(Environment.SpecialFolder.Desktop));
-                            }
+        /// <summary>
+        /// 分享文件
+        /// </summary>
+        private async void OnShareClicked(object sender, RoutedEventArgs args)
+        {
+            if (File.Exists(filePath))
+            {
+                if (DataTransferManager.IsSupported() && !RuntimeHelper.IsElevated)
+                {
+                    try
+                    {
+                        ReadOnlyCollection<StorageFile> fileList = new([await StorageFile.GetFileFromPathAsync(filePath)]);
+                        if (fileList is not null && fileList.Count > 0)
+                        {
+                            ShowShareUI(fileList);
                         }
                     }
+                    catch (Exception e)
+                    {
+                        LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(OnShareClicked), 1, e);
+                    }
                 }
-                catch (Exception e)
+                else
                 {
-                    LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(OnOpenFileLocationClicked), 1, e);
+                    bool copyResult = CopyPasteHelper.CopyFileToClipBoard(new([filePath]));
+                    await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(copyResult));
                 }
-            });
+            }
         }
 
         /// <summary>
         /// 复制基本信息到剪贴板
         /// </summary>
-        private async void OnGeneralInfoCopyClicked(object sender, RoutedEventArgs args)
+        private async void OnBasicInformationCopyClicked(object sender, RoutedEventArgs args)
         {
-            string generalInfo = await Task.Run(() =>
+            if (await GetFileInformationContentAsync(new(BasicInformationCollection)) is string basicInformation && !string.IsNullOrEmpty(basicInformation))
             {
-                StringBuilder generalInfoBuilder = new();
-                generalInfoBuilder.AppendLine(string.Format("{0}\t{1}", FileNameString, FileName));
-                generalInfoBuilder.AppendLine(string.Format("{0}\t{1}", FileTypeString, FileType));
-                generalInfoBuilder.AppendLine(string.Format("{0}\t{1}", FileSizeString, FileSize));
-                generalInfoBuilder.AppendLine(string.Format("{0}\t{1}", FileSpaceUsageString, FileSpaceUsage));
-                generalInfoBuilder.AppendLine(string.Format("{0}\t{1}", FileCreateTimeString, FileCreateTime));
-                generalInfoBuilder.AppendLine(string.Format("{0}\t{1}", FileModifyTimeString, FileModifyTime));
-                generalInfoBuilder.AppendLine(string.Format("{0}\t{1}", FileAccessTimeString, FileAccessTime));
-                return generalInfoBuilder.ToString();
-            });
-
-            await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyToClipboard(generalInfo)));
+                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyTextToClipboard(basicInformation)));
+            }
         }
 
         /// <summary>
-        /// 复制视频基本信息到剪贴板
+        /// 复制视频信息——基本部分到剪贴板
         /// </summary>
-        private async void OnVideoGeneralInfoCopyClicked(object sender, RoutedEventArgs args)
+        private async void OnVideoInformationBasicPartCopyClicked(object sender, RoutedEventArgs args)
         {
-            string videoGeneralInfo = await Task.Run(() =>
+            if (await GetFileInformationContentAsync(new(VideoInformationBasicPartCollection)) is string videoInformationBasicPart && !string.IsNullOrEmpty(videoInformationBasicPart))
             {
-                if (videoInformation is not null && videoInformation.GeneralInfo is not null)
-                {
-                    StringBuilder videoGeneralInfoBuilder = new();
-                    videoGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", CompleteNameString, videoInformation.GeneralInfo.CompleteName));
-                    videoGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatString, videoInformation.GeneralInfo.Format));
-                    videoGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatVersionString, videoInformation.GeneralInfo.FormatVersion));
-                    videoGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatProfileString, videoInformation.GeneralInfo.FormatProfile));
-                    videoGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", CodecIDString, videoInformation.GeneralInfo.CodecID));
-                    videoGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", UniqueIDString, videoInformation.GeneralInfo.UniqueID));
-                    videoGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", EncodedDateString, videoInformation.GeneralInfo.EncodedDate));
-                    videoGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", DurationString, videoInformation.GeneralInfo.Duration));
-                    videoGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", OverallBitRateString, videoInformation.GeneralInfo.OverallBitRate));
-                    videoGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", FrameRateString, videoInformation.GeneralInfo.FrameRate));
-                    videoGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", StreamSizeString, videoInformation.GeneralInfo.StreamSize));
-                    videoGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", RecordedDateString, videoInformation.GeneralInfo.RecordedDate));
-                    videoGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", EncodedApplicationString, videoInformation.GeneralInfo.EncodedApplication));
-                    videoGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", EncodedLibraryString, videoInformation.GeneralInfo.EncodedLibrary));
-                    return videoGeneralInfoBuilder.ToString();
-                }
-                else
-                {
-                    return string.Empty;
-                }
-            });
-
-            await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyToClipboard(videoGeneralInfo)));
+                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyTextToClipboard(videoInformationBasicPart)));
+            }
         }
 
         /// <summary>
-        /// 复制视频视频信息到剪贴板
+        /// 复制视频信息——视频部分到剪贴板
         /// </summary>
-        private async void OnVideoDetailVideoInfoCopyClicked(object sender, RoutedEventArgs args)
+        private async void OnVideoInformationVideoPartCopyClicked(object sender, RoutedEventArgs args)
         {
-            string videoDetailVideoInfo = await Task.Run(() =>
+            if (await GetFileInformationContentAsync(new(VideoInformationVideoPartCollection)) is string videoInformationVideoPart && !string.IsNullOrEmpty(videoInformationVideoPart))
             {
-                if (videoInformation is not null && videoInformation.VideoDetailInfoList.Count > 0)
-                {
-                    StringBuilder videoDetailVideoInfoBuilder = new();
-
-                    foreach (VideoDetailInfo videoDetailInfo in videoInformation.VideoDetailInfoList)
-                    {
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", IDString, videoDetailInfo.ID));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatString, videoDetailInfo.Format));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatInfoString, videoDetailInfo.FormatInfo));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatProfileString, videoDetailInfo.FormatProfile));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", CodecIDString, videoDetailInfo.CodecID));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", CodecIDInfoString, videoDetailInfo.CodecIDInfo));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", DurationString, videoDetailInfo.Duration));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", SourceDurationString, videoDetailInfo.SourceDuration));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", BitRateString, videoDetailInfo.BitRate));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", WidthString, videoDetailInfo.Width));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", HeightString, videoDetailInfo.Height));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", DisplayAspectRatioString, videoDetailInfo.DisplayAspectRatio));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", FrameRateString, videoDetailInfo.FrameRate));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", FrameRateModeString, videoDetailInfo.FrameRateMode));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", MinimumFrameRateString, videoDetailInfo.MinimumFrameRate));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", MaximumFrameRateString, videoDetailInfo.MaximumFrameRate));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", ColorSpaceString, videoDetailInfo.ColorSpace));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", ChromaSubsamplingString, videoDetailInfo.ChromaSubsampling));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", BitDepthString, videoDetailInfo.BitDepth));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", BitsPixelFrameString, videoDetailInfo.BitsPixelFrame));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", StreamSizeString, videoDetailInfo.StreamSize));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", SourceStreamSizeString, videoDetailInfo.SourceStreamSize));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", EncodedLibraryString, videoDetailInfo.EncodedLibrary));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", ColorRangeString, videoDetailInfo.ColorRange));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", ColorParimariesString, videoDetailInfo.ColorParimaries));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", TransferCharacteristicsString, videoDetailInfo.TransferCharacteristics));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", MatrixCoefficientsString, videoDetailInfo.MatrixCoefficients));
-                        videoDetailVideoInfoBuilder.AppendLine(string.Format("{0}\t{1}", CodecConfigurationBoxString, videoDetailInfo.CodecConfigurationBox));
-                        videoDetailVideoInfoBuilder.AppendLine();
-                    }
-
-                    return videoDetailVideoInfoBuilder.ToString();
-                }
-                else
-                {
-                    return string.Empty;
-                }
-            });
-
-            await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyToClipboard(videoDetailVideoInfo)));
+                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyTextToClipboard(videoInformationVideoPart)));
+            }
         }
 
         /// <summary>
-        /// 复制视频音频信息到剪贴板
+        /// 复制视频信息——音频部分到剪贴板
         /// </summary>
-        private async void OnVideoDetailAudioInfoCopyClicked(object sender, RoutedEventArgs args)
+        private async void OnVideoInformationAudioPartCopyClicked(object sender, RoutedEventArgs args)
         {
-            string videoDetailAudioInfo = await Task.Run(() =>
+            if (await GetFileInformationContentAsync(new(VideoInformationAudioPartCollection)) is string videoInformationAudioPart && !string.IsNullOrEmpty(videoInformationAudioPart))
             {
-                if (videoInformation is not null && videoInformation.AudioDetailInfoList.Count > 0)
-                {
-                    StringBuilder videoDetailAudioInfoBuilder = new();
-
-                    foreach (AudioDetailInfo audioDetailInfo in videoInformation.AudioDetailInfoList)
-                    {
-                        videoDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", IDString, audioDetailInfo.ID));
-                        videoDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatString, audioDetailInfo.Format));
-                        videoDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatInfoString, audioDetailInfo.FormatInfo));
-                        videoDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", CodecIDString, audioDetailInfo.CodecID));
-                        videoDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", DurationString, audioDetailInfo.Duration));
-                        videoDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", BitRateModeString, audioDetailInfo.BitRateMode));
-                        videoDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", BitRateString, audioDetailInfo.BitRate));
-                        videoDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", BitRateMaximumString, audioDetailInfo.BitRateMaximum));
-                        videoDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", ChannelString, audioDetailInfo.Channel));
-                        videoDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", ChannelLayoutString, audioDetailInfo.ChannelLayout));
-                        videoDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", SamplingRateString, audioDetailInfo.SamplingRate));
-                        videoDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", FrameRateString, audioDetailInfo.FrameRate));
-                        videoDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", CompressionModeString, audioDetailInfo.CompressionMode));
-                        videoDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", StreamSizeString, audioDetailInfo.StreamSize));
-                        videoDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", DefaultString, audioDetailInfo.Default));
-                        videoDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", AlternateGroupString, audioDetailInfo.AlternateGroup));
-                        videoDetailAudioInfoBuilder.AppendLine();
-                    }
-
-                    return videoDetailAudioInfoBuilder.ToString();
-                }
-                else
-                {
-                    return string.Empty;
-                }
-            });
-
-            await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyToClipboard(videoDetailAudioInfo)));
+                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyTextToClipboard(videoInformationAudioPart)));
+            }
         }
 
         /// <summary>
-        /// 复制视频文本信息到剪贴板
+        /// 复制视频信息——文本部分到剪贴板
         /// </summary>
-        private async void OnVideoDetailTextInfoCopyClicked(object sender, RoutedEventArgs args)
+        private async void OnVideoInformationTextPartCopyClicked(object sender, RoutedEventArgs args)
         {
-            string videoDetailTextInfo = await Task.Run(() =>
+            if (await GetFileInformationContentAsync(new(VideoInformationTextPartCollection)) is string videoInformationTextPart && !string.IsNullOrEmpty(videoInformationTextPart))
             {
-                if (videoInformation is not null && videoInformation.TextDetailInfoList.Count > 0)
-                {
-                    StringBuilder videoDetailTextInfoBuilder = new();
-
-                    foreach (TextDetailInfo textDetailInfo in videoInformation.TextDetailInfoList)
-                    {
-                        videoDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatString, textDetailInfo.Format));
-                        videoDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", DurationString, textDetailInfo.Duration));
-                        videoDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", StartTimeString, textDetailInfo.StartTime));
-                        videoDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", EndTimeString, textDetailInfo.EndTime));
-                        videoDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", CompressionModeString, textDetailInfo.CompressionMode));
-                        videoDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", CountOfEventsString, textDetailInfo.CountOfEvents));
-                        videoDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", MinimumDurationPerEventString, textDetailInfo.MinimumDurationPerEvent));
-                        videoDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", CountOfLinesString, textDetailInfo.CountOfLines));
-                        videoDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", MaximumCountOfLinesPerEventString, textDetailInfo.MaximumCountOfLinesPerEvent));
-                        videoDetailTextInfoBuilder.AppendLine();
-                    }
-
-                    return videoDetailTextInfoBuilder.ToString();
-                }
-                else
-                {
-                    return string.Empty;
-                }
-            });
-
-            await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyToClipboard(videoDetailTextInfo)));
+                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyTextToClipboard(videoInformationTextPart)));
+            }
         }
 
         /// <summary>
-        /// 复制视频总览信息到剪贴板
+        /// 复制视频信息——总览部分到剪贴板
         /// </summary>
-        private async void OnVideoOverviewInfoCopyClicked(object sender, RoutedEventArgs args)
+        private async void OnVideoInformationOverviewPartCopyClicked(object sender, RoutedEventArgs args)
         {
-            if (videoInformation is not null && !string.IsNullOrEmpty(videoInformation.VideoOverviewInformation))
+            if (!string.IsNullOrEmpty(VideoOverviewInformation))
             {
-                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyToClipboard(videoInformation.VideoOverviewInformation)));
+                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyTextToClipboard(VideoOverviewInformation)));
             }
         }
 
         /// <summary>
         /// 视频信息选中项发生变化时触发的事件
         /// </summary>
-        private void OnVideoInformationSelectorBarSelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+        private void OnVideoInformationSelectionChanged(object sender, SelectionChangedEventArgs args)
         {
-            if (!Equals(sender.SelectedItem, VideoInformationSelectedItem))
+            if (sender is TabView tabView && !Equals(VideoInformationSelectedIndex, tabView.SelectedIndex))
             {
-                VideoInformationSelectedItem = sender.SelectedItem;
+                VideoInformationSelectedIndex = tabView.SelectedIndex;
             }
         }
 
         /// <summary>
-        /// 视频信息的前一个视频流信息
+        /// 视频信息——视频部分页面位置发生变化后触发的事件
         /// </summary>
-        private void OnForwardVideoDetailVideoInfoClicked(object sender, RoutedEventArgs args)
+        private void OnVideoInformationVideoPartSelectedIndexChanged(PagerControl sender, PagerControlSelectedIndexChangedEventArgs args)
         {
-            if (videoInformation is not null && videoInformation.VideoDetailInfoList.Count > 0 && Equals(videoInformation.VideoDetailInfoList.Count, VideoDetailVideoInfoCount) && VideoDetailVideoInfoSelectedIndex > 1 && VideoDetailVideoInfoSelectedIndex <= VideoDetailVideoInfoCount)
+            if (!Equals(VideoInformationVideoPartSelectedPageIndex, sender.SelectedPageIndex))
             {
-                VideoDetailVideoInfoSelectedIndex--;
-                VideoDetailVideoInfo = videoInformation.VideoDetailInfoList[VideoDetailVideoInfoSelectedIndex - 1];
-            }
-        }
-
-        /// <summary>
-        /// 视频信息的视频流选中值发生变化时触发的事件
-        /// </summary>
-        private void OnVideoDetailVideoInfoSelectedIndexValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
-        {
-            if (args.NewValue is not double.NaN && args.OldValue is not double.NaN)
-            {
-                int newValue = Convert.ToInt32(args.NewValue);
-                VideoDetailVideoInfoSelectedIndex = int.MaxValue;
-                VideoDetailVideoInfoSelectedIndex = Convert.ToInt32(args.OldValue);
-
-                if (videoInformation is not null && videoInformation.VideoDetailInfoList.Count > 0 && Equals(videoInformation.VideoDetailInfoList.Count, VideoDetailVideoInfoCount))
+                VideoInformationVideoPartSelectedPageIndex = sender.SelectedPageIndex;
+                if (VideoInformationVideoPartSelectedPageIndex >= 0 && VideoInformationVideoPartSelectedPageIndex < VideoInformationVideoPartPageList.Count)
                 {
-                    if (newValue > VideoDetailVideoInfoCount)
+                    VideoInformationVideoPartCollection.Clear();
+                    foreach (FileInformationInfoModel videoInformationVideoPart in VideoInformationVideoPartPageList[VideoInformationVideoPartSelectedPageIndex])
                     {
-                        VideoDetailVideoInfoSelectedIndex = VideoDetailVideoInfoCount;
+                        VideoInformationVideoPartCollection.Add(videoInformationVideoPart);
                     }
-                    else if (newValue < 1)
-                    {
-                        VideoDetailVideoInfoSelectedIndex = 1;
-                    }
-                    else
-                    {
-                        VideoDetailVideoInfoSelectedIndex = newValue;
-                    }
-
-                    VideoDetailVideoInfo = videoInformation.VideoDetailInfoList[VideoDetailVideoInfoSelectedIndex - 1];
                 }
             }
         }
 
         /// <summary>
-        /// 视频信息的后一个视频流信息
+        /// 视频信息——音频部分页面位置发生变化后触发的事件
         /// </summary>
-        private void OnNextVideoDetailVideoInfoClicked(object sender, RoutedEventArgs args)
+        private void OnVideoInformationAudioPartSelectedIndexChanged(PagerControl sender, PagerControlSelectedIndexChangedEventArgs args)
         {
-            if (videoInformation is not null && Equals(videoInformation.VideoDetailInfoList.Count, VideoDetailVideoInfoCount) && VideoDetailVideoInfoSelectedIndex >= 1 && VideoDetailVideoInfoSelectedIndex < VideoDetailVideoInfoCount)
+            if (!Equals(VideoInformationAudioPartSelectedPageIndex, sender.SelectedPageIndex))
             {
-                VideoDetailVideoInfoSelectedIndex++;
-                VideoDetailVideoInfo = videoInformation.VideoDetailInfoList[VideoDetailVideoInfoSelectedIndex - 1];
-            }
-        }
-
-        /// <summary>
-        /// 视频信息的前一个音频流信息
-        /// </summary>
-        private void OnForwardVideoDetailAudioInfoClicked(object sender, RoutedEventArgs args)
-        {
-            if (videoInformation is not null && videoInformation.VideoDetailInfoList.Count > 0 && Equals(videoInformation.AudioDetailInfoList.Count, VideoDetailAudioInfoCount) && VideoDetailAudioInfoSelectedIndex > 1 && VideoDetailAudioInfoSelectedIndex <= VideoDetailAudioInfoCount)
-            {
-                VideoDetailAudioInfoSelectedIndex--;
-                VideoDetailAudioInfo = videoInformation.AudioDetailInfoList[VideoDetailAudioInfoSelectedIndex - 1];
-            }
-        }
-
-        /// <summary>
-        /// 视频信息的音频流信息选中值发生变化时触发的事件
-        /// </summary>
-        private void OnVideoDetailAudioInfoSelectedIndexValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
-        {
-            if (args.NewValue is not double.NaN && args.OldValue is not double.NaN)
-            {
-                int newValue = Convert.ToInt32(args.NewValue);
-                VideoDetailAudioInfoSelectedIndex = int.MaxValue;
-                VideoDetailAudioInfoSelectedIndex = Convert.ToInt32(args.OldValue);
-
-                if (videoInformation is not null && videoInformation.AudioDetailInfoList.Count > 0 && Equals(videoInformation.AudioDetailInfoList.Count, VideoDetailAudioInfoCount))
+                VideoInformationAudioPartSelectedPageIndex = sender.SelectedPageIndex;
+                if (VideoInformationAudioPartSelectedPageIndex >= 0 && VideoInformationAudioPartSelectedPageIndex < VideoInformationAudioPartPageList.Count)
                 {
-                    if (newValue > VideoDetailAudioInfoCount)
+                    VideoInformationAudioPartCollection.Clear();
+                    foreach (FileInformationInfoModel videoInformationAudioPart in VideoInformationAudioPartPageList[VideoInformationAudioPartSelectedPageIndex])
                     {
-                        VideoDetailAudioInfoSelectedIndex = VideoDetailAudioInfoCount;
+                        VideoInformationAudioPartCollection.Add(videoInformationAudioPart);
                     }
-                    else if (newValue < 1)
-                    {
-                        VideoDetailAudioInfoSelectedIndex = 1;
-                    }
-                    else
-                    {
-                        VideoDetailAudioInfoSelectedIndex = newValue;
-                    }
-
-                    VideoDetailAudioInfo = videoInformation.AudioDetailInfoList[VideoDetailAudioInfoSelectedIndex - 1];
                 }
             }
         }
 
         /// <summary>
-        /// 视频信息的后一个音频流信息
+        /// 视频信息——文本部分页面位置发生变化后触发的事件
         /// </summary>
-        private void OnNextVideoDetailAudioInfoClicked(object sender, RoutedEventArgs args)
+        private void OnVideoInformationTextPartSelectedIndexChanged(PagerControl sender, PagerControlSelectedIndexChangedEventArgs args)
         {
-            if (videoInformation is not null && videoInformation.AudioDetailInfoList.Count > 0 && Equals(videoInformation.AudioDetailInfoList.Count, VideoDetailAudioInfoCount) && VideoDetailAudioInfoSelectedIndex >= 1 && VideoDetailAudioInfoSelectedIndex < VideoDetailAudioInfoCount)
+            if (!Equals(VideoInformationTextPartSelectedPageIndex, sender.SelectedPageIndex))
             {
-                VideoDetailAudioInfoSelectedIndex++;
-                VideoDetailAudioInfo = videoInformation.AudioDetailInfoList[VideoDetailAudioInfoSelectedIndex - 1];
-            }
-        }
-
-        /// <summary>
-        /// 视频信息的前一个文本流信息
-        /// </summary>
-        private void OnForwardVideoDetailTextInfoClicked(object sender, RoutedEventArgs args)
-        {
-            if (videoInformation is not null && videoInformation.TextDetailInfoList.Count > 0 && Equals(videoInformation.TextDetailInfoList.Count, VideoDetailTextInfoCount) && VideoDetailTextInfoSelectedIndex > 1 && VideoDetailTextInfoSelectedIndex <= VideoDetailTextInfoCount)
-            {
-                VideoDetailTextInfoSelectedIndex--;
-                VideoDetailTextInfo = videoInformation.TextDetailInfoList[VideoDetailTextInfoSelectedIndex - 1];
-            }
-        }
-
-        /// <summary>
-        /// 视频信息的文本流信息选中值发生变化时触发的事件
-        /// </summary>
-        private void OnVideoDetailTextInfoSelectedIndexValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
-        {
-            if (args.NewValue is not double.NaN && args.OldValue is not double.NaN)
-            {
-                int newValue = Convert.ToInt32(args.NewValue);
-                VideoDetailTextInfoSelectedIndex = int.MaxValue;
-                VideoDetailTextInfoSelectedIndex = Convert.ToInt32(args.OldValue);
-
-                if (videoInformation is not null && videoInformation.TextDetailInfoList.Count > 0 && Equals(videoInformation.TextDetailInfoList.Count, VideoDetailTextInfoCount))
+                VideoInformationTextPartSelectedPageIndex = sender.SelectedPageIndex;
+                if (VideoInformationTextPartSelectedPageIndex >= 0 && VideoInformationTextPartSelectedPageIndex < VideoInformationTextPartPageList.Count)
                 {
-                    if (newValue > VideoDetailTextInfoCount)
+                    VideoInformationTextPartCollection.Clear();
+                    foreach (FileInformationInfoModel videoInformationTextPart in VideoInformationTextPartPageList[VideoInformationTextPartSelectedPageIndex])
                     {
-                        VideoDetailTextInfoSelectedIndex = VideoDetailTextInfoCount;
+                        VideoInformationTextPartCollection.Add(videoInformationTextPart);
                     }
-                    else if (newValue < 1)
-                    {
-                        VideoDetailTextInfoSelectedIndex = 1;
-                    }
-                    else
-                    {
-                        VideoDetailTextInfoSelectedIndex = newValue;
-                    }
-
-                    VideoDetailTextInfo = videoInformation.TextDetailInfoList[VideoDetailTextInfoSelectedIndex - 1];
                 }
             }
         }
 
         /// <summary>
-        /// 视频信息的后一个文本流信息
+        /// 复制音频信息——基本部分到剪贴板
         /// </summary>
-        private void OnNextVideoDetailTextInfoClicked(object sender, RoutedEventArgs args)
+        private async void OnAudioInformationBasicPartCopyClicked(object sender, RoutedEventArgs args)
         {
-            if (videoInformation is not null && videoInformation.TextDetailInfoList.Count > 0 && Equals(videoInformation.TextDetailInfoList.Count, VideoDetailTextInfoCount) && VideoDetailTextInfoSelectedIndex >= 1 && VideoDetailTextInfoSelectedIndex < VideoDetailTextInfoCount)
+            if (await GetFileInformationContentAsync(new(AudioInformationBasicPartCollection)) is string audioInformationBasicPart && !string.IsNullOrEmpty(audioInformationBasicPart))
             {
-                VideoDetailTextInfoSelectedIndex++;
-                VideoDetailTextInfo = videoInformation.TextDetailInfoList[VideoDetailTextInfoSelectedIndex - 1];
+                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyTextToClipboard(audioInformationBasicPart)));
             }
         }
 
         /// <summary>
-        /// 复制音频基本信息到剪贴板
-        /// </summary>
-        private async void OnAudioGeneralInfoCopyClicked(object sender, RoutedEventArgs args)
-        {
-            string audioGeneralInfo = await Task.Run(() =>
-            {
-                if (audioInformation is not null && audioInformation.GeneralInfo is not null)
-                {
-                    StringBuilder audioGeneralInfoBuilder = new();
-                    audioGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", CompleteNameString, audioInformation.GeneralInfo.CompleteName));
-                    audioGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatString, audioInformation.GeneralInfo.Format));
-                    audioGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatVersionString, audioInformation.GeneralInfo.FormatVersion));
-                    audioGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatProfileString, audioInformation.GeneralInfo.FormatProfile));
-                    audioGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", CodecIDString, audioInformation.GeneralInfo.CodecID));
-                    audioGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", UniqueIDString, audioInformation.GeneralInfo.UniqueID));
-                    audioGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", EncodedDateString, audioInformation.GeneralInfo.EncodedDate));
-                    audioGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", DurationString, audioInformation.GeneralInfo.Duration));
-                    audioGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", OverallBitRateString, audioInformation.GeneralInfo.OverallBitRate));
-                    audioGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", FrameRateString, audioInformation.GeneralInfo.FrameRate));
-                    audioGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", StreamSizeString, audioInformation.GeneralInfo.StreamSize));
-                    audioGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", RecordedDateString, audioInformation.GeneralInfo.RecordedDate));
-                    audioGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", EncodedApplicationString, audioInformation.GeneralInfo.EncodedApplication));
-                    audioGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", EncodedLibraryString, audioInformation.GeneralInfo.EncodedLibrary));
-                    audioGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", AlbumString, audioInformation.GeneralInfo.Album));
-                    audioGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", TrackNameString, audioInformation.GeneralInfo.TrackName));
-                    audioGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", PerformerString, audioInformation.GeneralInfo.Performer));
-                    return audioGeneralInfoBuilder.ToString();
-                }
-                else
-                {
-                    return string.Empty;
-                }
-            });
-
-            await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyToClipboard(audioGeneralInfo)));
-        }
-
-        /// <summary>
-        /// 复制音频音频信息到剪贴板
+        /// 复制音频信息——音频部分到剪贴板
         /// </summary>
         private async void OnAudioDetailAudioInfoCopyClicked(object sender, RoutedEventArgs args)
         {
-            string audioDetailAudioInfo = await Task.Run(() =>
+            if (await GetFileInformationContentAsync(new(AudioInformationAudioPartCollection)) is string audioInformationAudioPart && !string.IsNullOrEmpty(audioInformationAudioPart))
             {
-                if (audioInformation is not null && audioInformation.AudioDetailInfoList.Count > 0)
-                {
-                    StringBuilder audioDetailAudioInfoBuilder = new();
-
-                    foreach (AudioDetailInfo audioDetailInfo in audioInformation.AudioDetailInfoList)
-                    {
-                        audioDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", IDString, audioDetailInfo.ID));
-                        audioDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatString, audioDetailInfo.Format));
-                        audioDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatInfoString, audioDetailInfo.FormatInfo));
-                        audioDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", CodecIDString, audioDetailInfo.CodecID));
-                        audioDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", DurationString, audioDetailInfo.Duration));
-                        audioDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", BitRateModeString, audioDetailInfo.BitRateMode));
-                        audioDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", BitRateString, audioDetailInfo.BitRate));
-                        audioDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", BitRateMaximumString, audioDetailInfo.BitRateMaximum));
-                        audioDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", ChannelString, audioDetailInfo.Channel));
-                        audioDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", ChannelLayoutString, audioDetailInfo.ChannelLayout));
-                        audioDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", SamplingRateString, audioDetailInfo.SamplingRate));
-                        audioDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", FrameRateString, audioDetailInfo.FrameRate));
-                        audioDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", CompressionModeString, audioDetailInfo.CompressionMode));
-                        audioDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", StreamSizeString, audioDetailInfo.StreamSize));
-                        audioDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", DefaultString, audioDetailInfo.Default));
-                        audioDetailAudioInfoBuilder.AppendLine(string.Format("{0}\t{1}", AlternateGroupString, audioDetailInfo.AlternateGroup));
-                        audioDetailAudioInfoBuilder.AppendLine();
-                    }
-
-                    return audioDetailAudioInfoBuilder.ToString();
-                }
-                else
-                {
-                    return string.Empty;
-                }
-            });
-
-            await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyToClipboard(audioDetailAudioInfo)));
+                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyTextToClipboard(audioInformationAudioPart)));
+            }
         }
 
         /// <summary>
@@ -1611,106 +1018,51 @@ namespace ModernFormatConverter.Views.Pages
         /// </summary>
         private async void OnAudioOverviewInfoCopyClicked(object sender, RoutedEventArgs args)
         {
-            if (audioInformation is not null && !string.IsNullOrEmpty(audioInformation.AudioOverviewInformation))
+            if (!string.IsNullOrEmpty(AudioOverviewInformation))
             {
-                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyToClipboard(audioInformation.AudioOverviewInformation)));
+                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyTextToClipboard(AudioOverviewInformation)));
             }
         }
 
         /// <summary>
         /// 音频信息选中项发生变化时触发的事件
         /// </summary>
-        private void OnAudioInformationSelectorBarSelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+        private void OnAudioInformationSelectionChanged(object sender, SelectionChangedEventArgs args)
         {
-            if (!Equals(sender.SelectedItem, AudioInformationSelectedItem))
+            if (sender is TabView tabView && !Equals(AudioInformationSelectedIndex, tabView.SelectedIndex))
             {
-                AudioInformationSelectedItem = sender.SelectedItem;
+                AudioInformationSelectedIndex = tabView.SelectedIndex;
             }
         }
 
         /// <summary>
-        /// 音频信息的前一个音频流信息
+        /// 视频信息——音频部分页面位置发生变化后触发的事件
         /// </summary>
-        private void OnForwardAudioDetailAudioInfoClicked(object sender, RoutedEventArgs args)
+        private void OnAudioInformationAudioPartSelectedIndexChanged(PagerControl sender, PagerControlSelectedIndexChangedEventArgs args)
         {
-            if (audioInformation is not null && audioInformation.AudioDetailInfoList.Count > 0 && Equals(audioInformation.AudioDetailInfoList.Count, AudioDetailAudioInfoCount) && AudioDetailAudioInfoSelectedIndex > 1 && AudioDetailAudioInfoSelectedIndex <= AudioDetailAudioInfoCount)
+            if (!Equals(AudioInformationAudioPartSelectedPageIndex, sender.SelectedPageIndex))
             {
-                AudioDetailAudioInfoSelectedIndex--;
-                AudioDetailAudioInfo = audioInformation.AudioDetailInfoList[AudioDetailAudioInfoSelectedIndex - 1];
-            }
-        }
-
-        /// <summary>
-        /// 音频信息的音频流信息选中值发生变化时触发的事件
-        /// </summary>
-        private void OnAudioDetailAudioInfoSelectedIndexValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
-        {
-            if (args.NewValue is not double.NaN && args.OldValue is not double.NaN)
-            {
-                int newValue = Convert.ToInt32(args.NewValue);
-                AudioDetailAudioInfoSelectedIndex = int.MaxValue;
-                AudioDetailAudioInfoSelectedIndex = Convert.ToInt32(args.OldValue);
-
-                if (audioInformation is not null && audioInformation.AudioDetailInfoList.Count > 0 && Equals(audioInformation.AudioDetailInfoList.Count, AudioDetailAudioInfoCount))
+                AudioInformationAudioPartSelectedPageIndex = sender.SelectedPageIndex;
+                if (AudioInformationAudioPartSelectedPageIndex >= 0 && AudioInformationAudioPartSelectedPageIndex < AudioInformationAudioPartPageList.Count)
                 {
-                    if (newValue > AudioDetailAudioInfoCount)
+                    AudioInformationAudioPartCollection.Clear();
+                    foreach (FileInformationInfoModel audioInformationAudioPart in AudioInformationAudioPartPageList[AudioInformationAudioPartSelectedPageIndex])
                     {
-                        AudioDetailAudioInfoSelectedIndex = AudioDetailAudioInfoCount;
+                        AudioInformationAudioPartCollection.Add(audioInformationAudioPart);
                     }
-                    else if (newValue < 1)
-                    {
-                        AudioDetailAudioInfoSelectedIndex = 1;
-                    }
-                    else
-                    {
-                        AudioDetailAudioInfoSelectedIndex = newValue;
-                    }
-
-                    AudioDetailAudioInfo = audioInformation.AudioDetailInfoList[AudioDetailAudioInfoSelectedIndex - 1];
                 }
             }
         }
 
         /// <summary>
-        /// 音频信息的后一个音频流信息
+        /// 复制文本信息——文本部分到剪贴板
         /// </summary>
-        private void OnNextAudioDetailAudioInfoClicked(object sender, RoutedEventArgs args)
+        private async void OnTextInformationTextPartCopyClicked(object sender, RoutedEventArgs args)
         {
-            if (audioInformation is not null && audioInformation.AudioDetailInfoList.Count > 0 && Equals(audioInformation.AudioDetailInfoList.Count, AudioDetailAudioInfoCount) && AudioDetailAudioInfoSelectedIndex >= 1 && AudioDetailAudioInfoSelectedIndex < AudioDetailAudioInfoCount)
+            if (await GetFileInformationContentAsync(new(TextInformationTextPartCollection)) is string textInformationTextPart && !string.IsNullOrEmpty(textInformationTextPart))
             {
-                AudioDetailAudioInfoSelectedIndex++;
-                AudioDetailAudioInfo = audioInformation.AudioDetailInfoList[AudioDetailAudioInfoSelectedIndex - 1];
+                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyTextToClipboard(textInformationTextPart)));
             }
-        }
-
-        /// <summary>
-        /// 复制文本文本信息到剪贴板
-        /// </summary>
-        private async void OnTextDetailTextInfoCopyClicked(object sender, RoutedEventArgs args)
-        {
-            string textDetailTextInfo = await Task.Run(() =>
-            {
-                if (textInformation is not null)
-                {
-                    StringBuilder textDetailTextInfoBuilder = new();
-                    textDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatString, textInformation.TextDetailInfo.Format));
-                    textDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", DurationString, textInformation.TextDetailInfo.Duration));
-                    textDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", StartTimeString, textInformation.TextDetailInfo.StartTime));
-                    textDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", EndTimeString, textInformation.TextDetailInfo.EndTime));
-                    textDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", CompressionModeString, textInformation.TextDetailInfo.CompressionMode));
-                    textDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", CountOfEventsString, textInformation.TextDetailInfo.CountOfEvents));
-                    textDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", MinimumDurationPerEventString, textInformation.TextDetailInfo.MinimumDurationPerEvent));
-                    textDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", CountOfLinesString, textInformation.TextDetailInfo.CountOfLines));
-                    textDetailTextInfoBuilder.AppendLine(string.Format("{0}\t{1}", MaximumCountOfLinesPerEventString, textInformation.TextDetailInfo.MaximumCountOfLinesPerEvent));
-                    return textDetailTextInfoBuilder.ToString();
-                }
-                else
-                {
-                    return string.Empty;
-                }
-            });
-
-            await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyToClipboard(textDetailTextInfo)));
         }
 
         /// <summary>
@@ -1718,154 +1070,54 @@ namespace ModernFormatConverter.Views.Pages
         /// </summary>
         private async void OnTextOverviewInfoCopyClicked(object sender, RoutedEventArgs args)
         {
-            if (textInformation is not null && !string.IsNullOrEmpty(textInformation.TextOverviewInformation))
+            if (!string.IsNullOrEmpty(TextOverviewInformation))
             {
-                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyToClipboard(textInformation.TextOverviewInformation)));
+                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyTextToClipboard(TextOverviewInformation)));
             }
         }
 
         /// <summary>
         /// 文本信息选中项发生变化时触发的事件
         /// </summary>
-        private void OnTextInformationSelectorBarSelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+        private void OnTextInformationSelectionChanged(object sender, SelectionChangedEventArgs args)
         {
-            if (!Equals(sender.SelectedItem, TextInformationSelectedItem))
+            if (sender is TabView tabView && !Equals(TextInformationSelectedIndex, tabView.SelectedIndex))
             {
-                TextInformationSelectedItem = sender.SelectedItem;
+                TextInformationSelectedIndex = tabView.SelectedIndex;
             }
         }
 
         /// <summary>
-        /// 复制图像基本信息到剪贴板
+        /// 复制图像信息——基本部分到剪贴板
         /// </summary>
-        private async void OnImageGeneralInfoCopyClicked(object sender, RoutedEventArgs args)
+        private async void OnImageInformationBasicPartCopyClicked(object sender, RoutedEventArgs args)
         {
-            string imageGeneralInfo = await Task.Run(() =>
+            if (await GetFileInformationContentAsync(new(ImageInformationBasicPartCollection)) is string imageInformationBasicPart && !string.IsNullOrEmpty(imageInformationBasicPart))
             {
-                if (imageInformation is not null && imageInformation.GeneralInfo is not null)
-                {
-                    StringBuilder imageGeneralInfoBuilder = new();
-                    imageGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", CompleteNameString, imageInformation.GeneralInfo.CompleteName));
-                    imageGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatString, imageInformation.GeneralInfo.Format));
-                    imageGeneralInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatVersionString, imageInformation.GeneralInfo.FileSize));
-                    return imageGeneralInfoBuilder.ToString();
-                }
-                else
-                {
-                    return string.Empty;
-                }
-            });
-
-            await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyToClipboard(imageGeneralInfo)));
+                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyTextToClipboard(imageInformationBasicPart)));
+            }
         }
 
         /// <summary>
-        /// 复制图像图像信息到剪贴板
+        /// 复制图像信息——图像部分到剪贴板
         /// </summary>
-        private async void OnImageDetailInfoCopyClicked(object sender, RoutedEventArgs args)
+        private async void OnImageInformationImagePartCopyClicked(object sender, RoutedEventArgs args)
         {
-            string imageDetailInfo = await Task.Run(() =>
+            if (await GetFileInformationContentAsync(new(ImageInformationImagePartCollection)) is string imageInformationImagePart && !string.IsNullOrEmpty(imageInformationImagePart))
             {
-                if (imageInformation is not null && imageInformation.ImageDetailInfoList.Count > 0)
-                {
-                    StringBuilder imageDetailInfoBuilder = new();
-
-                    foreach (ImageDetailInfo imageDetailInfo in imageInformation.ImageDetailInfoList)
-                    {
-                        imageDetailInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatString, imageDetailInfo.Format));
-                        imageDetailInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatInfoString, imageDetailInfo.FormatInfo));
-                        imageDetailInfoBuilder.AppendLine(string.Format("{0}\t{1}", FormatCompressionString, imageDetailInfo.FormatCompression));
-                        imageDetailInfoBuilder.AppendLine(string.Format("{0}\t{1}", WidthString, imageDetailInfo.Width));
-                        imageDetailInfoBuilder.AppendLine(string.Format("{0}\t{1}", HeightString, imageDetailInfo.Height));
-                        imageDetailInfoBuilder.AppendLine(string.Format("{0}\t{1}", ColorSpaceString, imageDetailInfo.ColorSpace));
-                        imageDetailInfoBuilder.AppendLine(string.Format("{0}\t{1}", ChromaSubsamplingString, imageDetailInfo.ChromaSubsampling));
-                        imageDetailInfoBuilder.AppendLine(string.Format("{0}\t{1}", BitDepthString, imageDetailInfo.BitDepth));
-                        imageDetailInfoBuilder.AppendLine(string.Format("{0}\t{1}", CompressionModeString, imageDetailInfo.CompressionMode));
-                        imageDetailInfoBuilder.AppendLine(string.Format("{0}\t{1}", StreamSizeString, imageDetailInfo.StreamSize));
-                        imageDetailInfoBuilder.AppendLine();
-                    }
-
-                    return imageDetailInfoBuilder.ToString();
-                }
-                else
-                {
-                    return string.Empty;
-                }
-            });
-
-            await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyToClipboard(imageDetailInfo)));
+                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyTextToClipboard(imageInformationImagePart)));
+            }
         }
 
         /// <summary>
-        /// 复制图像 EXIF 信息到剪贴板
+        /// 复制图像信息——EXIF 部分到剪贴板
         /// </summary>
-        private async void OnImageExifInfoCopyClicked(object sender, RoutedEventArgs args)
+        private async void OnImageInformationExifPartCopyClicked(object sender, RoutedEventArgs args)
         {
-            string imageExifInfo = await Task.Run(() =>
+            if (await GetFileInformationGroupContentAsync(new(ImageInformationExifPartCollection)) is string imageInformationExifPart && !string.IsNullOrEmpty(imageInformationExifPart))
             {
-                if (imageInformation is not null && imageInformation.ImageExifInfo is not null)
-                {
-                    StringBuilder imageExifInfoBuilder = new();
-                    imageExifInfoBuilder.AppendLine(IFD0String);
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", CameraManufacturerString, imageInformation.ImageExifInfo.CameraManufacturer));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", CameraModelString, imageInformation.ImageExifInfo.CameraModel));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", DateTakenString, imageInformation.ImageExifInfo.DateTaken));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", XResolutionString, imageInformation.ImageExifInfo.XResolution));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", YResolutionString, imageInformation.ImageExifInfo.YResolution));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", WidthString, imageInformation.ImageExifInfo.Width));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", HeightString, imageInformation.ImageExifInfo.Height));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", ResolutionUnitString, imageInformation.ImageExifInfo.ResolutionUnit));
-                    imageExifInfoBuilder.AppendLine();
-                    imageExifInfoBuilder.AppendLine(ExifIFDString);
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", ExposureTimeString, imageInformation.ImageExifInfo.ExposureTime));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", ShutterSpeedString, imageInformation.ImageExifInfo.ShutterSpeed));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", MeteringModeString, imageInformation.ImageExifInfo.MeteringMode));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", FlashModeString, imageInformation.ImageExifInfo.FlashMode));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", FNumberString, imageInformation.ImageExifInfo.FNumber));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", ExposureProgramString, imageInformation.ImageExifInfo.ExposureProgram));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", SpectralSenseString, imageInformation.ImageExifInfo.SpectralSense));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", ISOSpeedString, imageInformation.ImageExifInfo.ISOSpeed));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", OECFString, imageInformation.ImageExifInfo.OECF));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", VersionString, imageInformation.ImageExifInfo.Version));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", CompressionConfigString, imageInformation.ImageExifInfo.CompressionConfig));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", CompressionBitsPerPixelString, imageInformation.ImageExifInfo.CompressionBitsPerPixel));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", ApertureString, imageInformation.ImageExifInfo.Aperture));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", BrightnessString, imageInformation.ImageExifInfo.Brightness));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", ExposureCompensationString, imageInformation.ImageExifInfo.ExposureCompensation));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", MaxApertureString, imageInformation.ImageExifInfo.MaxAperture));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", SubjectDistanceString, imageInformation.ImageExifInfo.SubjectDistance));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", LightSourceString, imageInformation.ImageExifInfo.LightSource));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", FocalLengthString, imageInformation.ImageExifInfo.FocalLength));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", FlashPixVersionString, imageInformation.ImageExifInfo.FlashPixVersion));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", ColorIndicatesString, imageInformation.ImageExifInfo.ColorIndicates));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", FlashEnergyString, imageInformation.ImageExifInfo.FlashEnergy));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", SpatialFrequencyResponseString, imageInformation.ImageExifInfo.SpatialFrequencyResponse));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", FocalLengthIn35mmFormatString, imageInformation.ImageExifInfo.FocalLengthIn35mmFormat));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", ExposureIndexString, imageInformation.ImageExifInfo.ExposureIndex));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", SenseMethodString, imageInformation.ImageExifInfo.SenseMethod));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", SceneTypeString, imageInformation.ImageExifInfo.SceneType));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", CfaPatternString, imageInformation.ImageExifInfo.CfaPattern));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", WhiteBalanceString, imageInformation.ImageExifInfo.WhiteBalance));
-                    imageExifInfoBuilder.AppendLine();
-                    imageExifInfoBuilder.AppendLine(GPSString);
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", GPSLatitudeRefString, imageInformation.ImageExifInfo.GPSLatitudeRef));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", GPSLatitudeString, imageInformation.ImageExifInfo.GPSLatitude));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", GPSLongitudeRefString, imageInformation.ImageExifInfo.GPSLongitudeRef));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", GPSLongitudeString, imageInformation.ImageExifInfo.GPSLongitude));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", GPSAltitudeRefString, imageInformation.ImageExifInfo.GPSAltitudeRef));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", GPSAltitudeString, imageInformation.ImageExifInfo.GPSAltitude));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", GPSTimeStampString, imageInformation.ImageExifInfo.GPSTimeStamp));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", GPSProcessingMethodString, imageInformation.ImageExifInfo.GPSProcessingMethod));
-                    imageExifInfoBuilder.AppendLine(string.Format("{0}\t{1}", GPSDateStampString, imageInformation.ImageExifInfo.GPSDateStamp));
-                    return imageExifInfoBuilder.ToString();
-                }
-                else
-                {
-                    return string.Empty;
-                }
-            });
-
-            await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyToClipboard(imageExifInfo)));
+                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyTextToClipboard(imageInformationExifPart)));
+            }
         }
 
         /// <summary>
@@ -1873,75 +1125,39 @@ namespace ModernFormatConverter.Views.Pages
         /// </summary>
         private async void OnImageOverviewInfoCopyClicked(object sender, RoutedEventArgs args)
         {
-            if (imageInformation is not null && !string.IsNullOrEmpty(imageInformation.ImageOverviewInformation))
+            if (!string.IsNullOrEmpty(ImageOverviewInformation))
             {
-                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyToClipboard(imageInformation.ImageOverviewInformation)));
+                await MainWindow.Current.ShowNotificationAsync(new CopyPasteNotificationTip(CopyPasteHelper.CopyTextToClipboard(ImageOverviewInformation)));
             }
         }
 
         /// <summary>
         /// 图像信息选中项发生变化时触发的事件
         /// </summary>
-        private void OnImageInformationSelectorBarSelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+        private void OnImageInformationSelectionChanged(object sender, SelectionChangedEventArgs args)
         {
-            if (!Equals(sender.SelectedItem, ImageInformationSelectedItem))
+            if (sender is TabView tabView && !Equals(ImageInformationSelectedIndex, tabView.SelectedIndex))
             {
-                ImageInformationSelectedItem = sender.SelectedItem;
+                ImageInformationSelectedIndex = tabView.SelectedIndex;
             }
         }
 
         /// <summary>
-        /// 图片信息的前一个图片流信息
+        /// 图像信息——图像部分页面位置发生变化后触发的事件
         /// </summary>
-        private void OnForwardImageDetailInfoClicked(object sender, RoutedEventArgs args)
+        private void OnImageInformationImagePartSelectedIndexChanged(PagerControl sender, PagerControlSelectedIndexChangedEventArgs args)
         {
-            if (imageInformation is not null && imageInformation.ImageDetailInfoList.Count > 0 && Equals(imageInformation.ImageDetailInfoList.Count, ImageDetailInfoCount) && ImageDetailInfoSelectedIndex > 1 && ImageDetailInfoSelectedIndex <= ImageDetailInfoCount)
+            if (!Equals(ImageInformationImagePartSelectedPageIndex, sender.SelectedPageIndex))
             {
-                ImageDetailInfoSelectedIndex--;
-                ImageDetailInfo = imageInformation.ImageDetailInfoList[ImageDetailInfoSelectedIndex - 1];
-            }
-        }
-
-        /// <summary>
-        /// 图片信息的图片流选中值发生变化时触发的事件
-        /// </summary>
-        private void OnImageDetailInfoSelectedIndexValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
-        {
-            if (args.NewValue is not double.NaN && args.OldValue is not double.NaN)
-            {
-                int newValue = Convert.ToInt32(args.NewValue);
-                ImageDetailInfoSelectedIndex = int.MaxValue;
-                ImageDetailInfoSelectedIndex = Convert.ToInt32(args.OldValue);
-
-                if (imageInformation is not null && imageInformation.ImageDetailInfoList.Count > 0 && Equals(imageInformation.ImageDetailInfoList.Count, ImageDetailInfoCount))
+                ImageInformationImagePartSelectedPageIndex = sender.SelectedPageIndex;
+                if (ImageInformationImagePartSelectedPageIndex >= 0 && ImageInformationImagePartSelectedPageIndex < ImageInformationImagePartPageList.Count)
                 {
-                    if (newValue > ImageDetailInfoCount)
+                    ImageInformationImagePartCollection.Clear();
+                    foreach (FileInformationInfoModel imageInformationImagePart in ImageInformationImagePartPageList[ImageInformationImagePartSelectedPageIndex])
                     {
-                        ImageDetailInfoSelectedIndex = ImageDetailInfoCount;
+                        ImageInformationImagePartCollection.Add(imageInformationImagePart);
                     }
-                    else if (newValue < 1)
-                    {
-                        ImageDetailInfoSelectedIndex = 1;
-                    }
-                    else
-                    {
-                        ImageDetailInfoSelectedIndex = newValue;
-                    }
-
-                    ImageDetailInfo = imageInformation.ImageDetailInfoList[ImageDetailInfoSelectedIndex - 1];
                 }
-            }
-        }
-
-        /// <summary>
-        /// 图片信息的后一个图片流信息
-        /// </summary>
-        private void OnNextImageDetailInfoClicked(object sender, RoutedEventArgs args)
-        {
-            if (imageInformation is not null && Equals(imageInformation.ImageDetailInfoList.Count, ImageDetailInfoCount) && ImageDetailInfoSelectedIndex >= 1 && ImageDetailInfoSelectedIndex < ImageDetailInfoCount)
-            {
-                ImageDetailInfoSelectedIndex++;
-                ImageDetailInfo = imageInformation.ImageDetailInfoList[ImageDetailInfoSelectedIndex - 1];
             }
         }
 
@@ -1956,7 +1172,106 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        #endregion 第二部分：文件信息页面——挂载的事件
+        /// <summary>
+        /// 在共享操作启动时发生的事件
+        /// </summary>
+        private void OnDataRequested(DataTransferManager sender, DataRequestedEventArgs args, ReadOnlyCollection<StorageFile> fileCollection)
+        {
+            DataRequestDeferral dataRequestDeferral = args.Request.GetDeferral();
+
+            try
+            {
+                args.Request.Data.Properties.Title = FileShareString;
+                args.Request.Data.SetStorageItems(fileCollection);
+            }
+            catch (Exception e)
+            {
+                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(OnDataRequested), 1, e);
+            }
+            finally
+            {
+                dataRequestDeferral.Complete();
+            }
+        }
+
+        #endregion 第五部分：挂载事件处理
+
+        #region 第六部分：数据操作与业务逻辑
+
+        /// <summary>
+        /// 初始化数据
+        /// </summary>
+        private void InitializeData()
+        {
+            VideoInformationTabCollection.Add(BasicString);
+            VideoInformationTabCollection.Add(VideoString);
+            VideoInformationTabCollection.Add(AudioString);
+            VideoInformationTabCollection.Add(TextString);
+            VideoInformationTabCollection.Add(OverviewString);
+            AudioInformationTabCollection.Add(BasicString);
+            AudioInformationTabCollection.Add(AudioString);
+            AudioInformationTabCollection.Add(OverviewString);
+            TextInformationTabCollection.Add(TextString);
+            TextInformationTabCollection.Add(OverviewString);
+            ImageInformationTabCollection.Add(BasicString);
+            ImageInformationTabCollection.Add(ImageString);
+            ImageInformationTabCollection.Add(ExifString);
+            ImageInformationTabCollection.Add(OverviewString);
+        }
+
+        /// <summary>
+        /// 重置数据
+        /// </summary>
+        private void ResetData()
+        {
+            FileTypeKind = FileTypeKind.None;
+            FileInformationFailedContent = string.Empty;
+            FileThumbnailImage = null;
+            FileAssociateIconImage = null;
+
+            BasicInformationCollection.Clear();
+
+            VideoInformationSelectedIndex = 0;
+            VideoInformationVideoPartSelectedPageIndex = 0;
+            VideoInformationAudioPartSelectedPageIndex = 0;
+            VideoInformationTextPartSelectedPageIndex = 0;
+            VideoInformationVideoPartPageCount = 0;
+            VideoInformationAudioPartPageCount = 0;
+            VideoInformationTextPartPageCount = 0;
+            VideoOverviewInformation = string.Empty;
+            IsVideoOverviewInformationExisted = false;
+            VideoInformationVideoPartPageList.Clear();
+            VideoInformationAudioPartPageList.Clear();
+            VideoInformationTextPartPageList.Clear();
+            VideoInformationBasicPartCollection.Clear();
+            VideoInformationVideoPartCollection.Clear();
+            VideoInformationAudioPartCollection.Clear();
+            VideoInformationTextPartCollection.Clear();
+
+            AudioInformationSelectedIndex = 0;
+            AudioInformationAudioPartPageCount = 0;
+            AudioInformationAudioPartSelectedPageIndex = 0;
+            AudioOverviewInformation = string.Empty;
+            IsAudioOverviewInformationExisted = false;
+            AudioInformationAudioPartPageList.Clear();
+            AudioInformationBasicPartCollection.Clear();
+            AudioInformationAudioPartCollection.Clear();
+
+            TextInformationSelectedIndex = 0;
+            TextOverviewInformation = string.Empty;
+            IsTextOverviewInformationExisted = false;
+            TextInformationTextPartCollection.Clear();
+
+            ImageInformationSelectedIndex = 0;
+            ImageInformationImagePartSelectedPageIndex = 0;
+            ImageInformationImagePartPageCount = 0;
+            ImageOverviewInformation = string.Empty;
+            IsImageOverviewInformationExisted = false;
+            ImageInformationImagePartPageList.Clear();
+            ImageInformationBasicPartCollection.Clear();
+            ImageInformationImagePartCollection.Clear();
+            ImageInformationExifPartCollection.Clear();
+        }
 
         /// <summary>
         /// 获取文件信息
@@ -1964,150 +1279,232 @@ namespace ModernFormatConverter.Views.Pages
         private async Task GetFileInformationAsync(string filePath)
         {
             FileInformationResultKind = FileInformationResultKind.Parsing;
-            FileThumbnailImage = null;
-            videoInformation = null;
-            VideoInformationSelectedItem = VideoInformationSelectorBar.Items[0];
-            VideoGeneralInfo = new();
-            VideoDetailVideoInfo = new();
-            VideoDetailVideoInfoSelectedIndex = 0;
-            VideoDetailVideoInfoCount = 0;
-            VideoDetailAudioInfo = new();
-            VideoDetailAudioInfoSelectedIndex = 0;
-            VideoDetailAudioInfoCount = 0;
-            VideoDetailTextInfo = new();
-            VideoDetailTextInfoSelectedIndex = 0;
-            VideoDetailTextInfoCount = 0;
-            VideoOverviewInfo = string.Empty;
-            IsVideoOverviewInfoExisted = false;
-            audioInformation = null;
-            AudioInformationSelectedItem = AudioInformationSelectorBar.Items[0];
-            AudioGeneralInfo = new();
-            AudioDetailAudioInfo = new();
-            AudioDetailAudioInfoSelectedIndex = 0;
-            AudioDetailAudioInfoCount = 0;
-            AudioOverviewInfo = string.Empty;
-            IsAudioOverviewInfoExisted = false;
-            textInformation = null;
-            TextDetailInfo = new();
-            IsTextOverviewInfoExisted = false;
-            TextOverviewInfo = string.Empty;
-            IsTextOverviewInfoExisted = false;
-            imageInformation = null;
-            ImageInformationSelectedItem = ImageInformationSelectorBar.Items[0];
-            ImageGeneralInfo = new();
-            ImageDetailInfo = new();
-            ImageDetailInfoSelectedIndex = 0;
-            ImageDetailInfoCount = 0;
-            ImageExifInfo = new();
-            IsImageExifInfoExisted = false;
-            ImageOverviewInfo = string.Empty;
-            IsImageOverviewInfoExisted = false;
-            await GetThumbnailAsync(filePath);
-            FileInformationModel fileInformation = await GetGeneralInformationAsync(filePath);
-            FileType = string.IsNullOrEmpty(fileInformation.FileType) ? NotAvailableString : fileInformation.FileType;
-            FileSize = string.IsNullOrEmpty(fileInformation.FileSize) ? NotAvailableString : fileInformation.FileSize;
-            FileSpaceUsage = string.IsNullOrEmpty(fileInformation.SpaceUsage) ? NotAvailableString : fileInformation.SpaceUsage;
-            FileCreateTime = string.IsNullOrEmpty(fileInformation.CreateTime) ? NotAvailableString : fileInformation.CreateTime;
-            FileModifyTime = string.IsNullOrEmpty(fileInformation.ModifyTime) ? NotAvailableString : fileInformation.ModifyTime;
-            FileAccessTime = string.IsNullOrEmpty(fileInformation.AccessTime) ? NotAvailableString : fileInformation.AccessTime;
-            FileInformationResultKind fileInformationResultKind = await GetFileTypeAsync(filePath);
-            if (fileInformationResultKind is FileInformationResultKind.VideoFile)
-            {
-                videoInformation = await GetVideoInformationAsync(filePath);
-                VideoGeneralInfo = videoInformation.GeneralInfo;
-                VideoDetailVideoInfoCount = videoInformation.VideoDetailInfoList.Count;
-                VideoDetailVideoInfo = videoInformation.VideoDetailInfoList.Count is 0 ? VideoDetailVideoInfo : videoInformation.VideoDetailInfoList[0];
-                VideoDetailVideoInfoSelectedIndex = 1;
-                VideoDetailAudioInfoCount = videoInformation.AudioDetailInfoList.Count;
-                VideoDetailAudioInfo = videoInformation.AudioDetailInfoList.Count is 0 ? VideoDetailAudioInfo : videoInformation.AudioDetailInfoList[0];
-                VideoDetailAudioInfoSelectedIndex = 1;
-                VideoDetailTextInfoCount = videoInformation.TextDetailInfoList.Count;
-                VideoDetailTextInfo = videoInformation.TextDetailInfoList.Count is 0 ? VideoDetailTextInfo : videoInformation.TextDetailInfoList[0];
-                VideoDetailTextInfoSelectedIndex = 1;
+            UpdateAnimatedVisualState(true);
+            ResetData();
 
-                if (!string.IsNullOrEmpty(videoInformation.VideoOverviewInformation))
-                {
-                    VideoOverviewInfo = videoInformation.VideoOverviewInformation;
-                    IsVideoOverviewInfoExisted = true;
-                }
-            }
-            else if (fileInformationResultKind is FileInformationResultKind.AudioFile)
-            {
-                audioInformation = await GetAudioInformationAsync(filePath);
-                AudioGeneralInfo = audioInformation.GeneralInfo;
-                AudioDetailAudioInfoCount = audioInformation.AudioDetailInfoList.Count;
-                AudioDetailAudioInfo = audioInformation.AudioDetailInfoList.Count is 0 ? AudioDetailAudioInfo : audioInformation.AudioDetailInfoList[0];
-                AudioDetailAudioInfoSelectedIndex = 1;
+            FileThumbnailImage = await GetFileThumbnailImageAsync(filePath);
+            FileAssociateIconImage = await GetFileAssociateIconImageAsync(filePath);
+            FileTypeKind = await GetFileTypeKindAsync(filePath);
 
-                if (!string.IsNullOrEmpty(audioInformation.AudioOverviewInformation))
-                {
-                    AudioOverviewInfo = audioInformation.AudioOverviewInformation;
-                    IsAudioOverviewInfoExisted = true;
-                }
-            }
-            else if (fileInformationResultKind is FileInformationResultKind.TextFile)
+            // 基本信息
+            BasicInformationCollection.Add(new() { ClassName = FileNameString, Content = FileName });
+            if (await GetBasicInformationCollectionAsync(filePath) is ReadOnlyCollection<FileInformationInfoModel> basicInformationCollection)
             {
-                textInformation = await GetTextInformationAsync(filePath);
-                TextInformationSelectedItem = TextInformationSelectorBar.Items[0];
-                if (textInformation.TextDetailInfo is not null)
+                foreach (FileInformationInfoModel basicInformation in basicInformationCollection)
                 {
-                    TextDetailInfo = textInformation.TextDetailInfo;
-                    IsTextDetailInfoExisted = true;
-                }
-
-                if (!string.IsNullOrEmpty(textInformation.TextOverviewInformation))
-                {
-                    TextOverviewInfo = textInformation.TextOverviewInformation;
-                    IsTextOverviewInfoExisted = true;
-                }
-            }
-            else if (fileInformationResultKind is FileInformationResultKind.ImageFile)
-            {
-                imageInformation = await GetImageInformationAsync(filePath);
-                ImageInformationSelectedItem = ImageInformationSelectorBar.Items[0];
-                ImageGeneralInfo = imageInformation.GeneralInfo;
-                ImageDetailInfoCount = imageInformation.ImageDetailInfoList.Count;
-                ImageDetailInfo = imageInformation.ImageDetailInfoList.Count is 0 ? ImageDetailInfo : imageInformation.ImageDetailInfoList[0];
-                ImageDetailInfoSelectedIndex = 1;
-                ImageExifInfo = imageInformation.ImageExifInfo;
-                if (imageInformation.ImageExifInfo is not null)
-                {
-                    ImageExifInfo = imageInformation.ImageExifInfo;
-                    IsImageExifInfoExisted = true;
-                }
-
-                if (!string.IsNullOrEmpty(imageInformation.ImageOverviewInformation))
-                {
-                    ImageOverviewInfo = imageInformation.ImageOverviewInformation;
-                    IsImageOverviewInfoExisted = true;
+                    BasicInformationCollection.Add(basicInformation);
                 }
             }
 
-            FileInformationResultKind = fileInformationResultKind;
+            if (FileTypeKind is FileTypeKind.VideoFile)
+            {
+                if (await GetVideoInformationAsync(filePath) is VideoInformation videoInformation)
+                {
+                    // 视频信息——基本部分
+                    if (videoInformation.BasicPartList is not null && videoInformation.BasicPartList.Count > 0)
+                    {
+                        foreach (FileInformationInfoModel basicInformation in videoInformation.BasicPartList)
+                        {
+                            VideoInformationBasicPartCollection.Add(basicInformation);
+                        }
+                    }
+
+                    // 视频信息——视频部分
+                    if (videoInformation.VideoPartPageList is not null && videoInformation.VideoPartPageList.Count > 0)
+                    {
+                        VideoInformationVideoPartPageCount = videoInformation.VideoPartPageList.Count;
+                        VideoInformationVideoPartPageList.AddRange(videoInformation.VideoPartPageList);
+                        VideoInformationVideoPartSelectedPageIndex = 0;
+
+                        if (VideoInformationVideoPartSelectedPageIndex >= 0 && VideoInformationVideoPartSelectedPageIndex < VideoInformationVideoPartPageList.Count)
+                        {
+                            foreach (FileInformationInfoModel videoInformationVideoPart in VideoInformationVideoPartPageList[VideoInformationVideoPartSelectedPageIndex])
+                            {
+                                VideoInformationVideoPartCollection.Add(videoInformationVideoPart);
+                            }
+                        }
+                    }
+
+                    // 视频信息——音频部分
+                    if (videoInformation.AudioPartPageList is not null && videoInformation.AudioPartPageList.Count > 0)
+                    {
+                        VideoInformationAudioPartPageCount = videoInformation.AudioPartPageList.Count;
+                        VideoInformationAudioPartPageList.AddRange(videoInformation.AudioPartPageList);
+                        VideoInformationAudioPartSelectedPageIndex = 0;
+
+                        if (VideoInformationAudioPartSelectedPageIndex >= 0 && VideoInformationAudioPartSelectedPageIndex < VideoInformationAudioPartPageList.Count)
+                        {
+                            foreach (FileInformationInfoModel videoInformationAudioPart in VideoInformationAudioPartPageList[VideoInformationAudioPartSelectedPageIndex])
+                            {
+                                VideoInformationAudioPartCollection.Add(videoInformationAudioPart);
+                            }
+                        }
+                    }
+
+                    // 视频信息——文本部分
+                    if (videoInformation.TextPartPageList is not null && videoInformation.TextPartPageList.Count > 0)
+                    {
+                        VideoInformationTextPartPageCount = videoInformation.TextPartPageList.Count;
+                        VideoInformationTextPartPageList.AddRange(videoInformation.TextPartPageList);
+                        VideoInformationTextPartSelectedPageIndex = 0;
+
+                        if (VideoInformationTextPartSelectedPageIndex >= 0 && VideoInformationTextPartSelectedPageIndex < VideoInformationTextPartPageList.Count)
+                        {
+                            foreach (FileInformationInfoModel videoInformationTextPart in VideoInformationTextPartPageList[VideoInformationTextPartSelectedPageIndex])
+                            {
+                                VideoInformationTextPartCollection.Add(videoInformationTextPart);
+                            }
+                        }
+                    }
+
+                    // 视频信息——总览部分
+                    if (!string.IsNullOrEmpty(videoInformation.OverviewInformation))
+                    {
+                        VideoOverviewInformation = videoInformation.OverviewInformation;
+                        IsVideoOverviewInformationExisted = true;
+                    }
+                }
+            }
+            else if (FileTypeKind is FileTypeKind.AudioFile)
+            {
+                if (await GetAudioInformationAsync(filePath) is AudioInformation audioInformation)
+                {
+                    // 音频信息——基本部分
+                    if (audioInformation.BasicPartList is not null && audioInformation.BasicPartList.Count > 0)
+                    {
+                        foreach (FileInformationInfoModel basicInformation in audioInformation.BasicPartList)
+                        {
+                            AudioInformationBasicPartCollection.Add(basicInformation);
+                        }
+                    }
+
+                    // 音频信息——音频部分
+                    if (audioInformation.AudioPartPageList is not null && audioInformation.AudioPartPageList.Count > 0)
+                    {
+                        AudioInformationAudioPartPageCount = audioInformation.AudioPartPageList.Count;
+                        AudioInformationAudioPartPageList.AddRange(audioInformation.AudioPartPageList);
+                        AudioInformationAudioPartSelectedPageIndex = 0;
+
+                        if (AudioInformationAudioPartSelectedPageIndex >= 0 && AudioInformationAudioPartSelectedPageIndex < AudioInformationAudioPartPageList.Count)
+                        {
+                            foreach (FileInformationInfoModel audioInformationAudioPart in AudioInformationAudioPartPageList[AudioInformationAudioPartSelectedPageIndex])
+                            {
+                                AudioInformationAudioPartCollection.Add(audioInformationAudioPart);
+                            }
+                        }
+                    }
+
+                    // 音频信息——总览部分
+                    if (!string.IsNullOrEmpty(audioInformation.OverviewInformation))
+                    {
+                        AudioOverviewInformation = audioInformation.OverviewInformation;
+                        IsAudioOverviewInformationExisted = true;
+                    }
+                }
+            }
+            else if (FileTypeKind is FileTypeKind.TextFile)
+            {
+                if (await GetTextInformationAsync(filePath) is TextInformation textInformation)
+                {
+                    // 文本信息——文本部分
+                    if (textInformation.TextPartList is not null && textInformation.TextPartList.Count > 0)
+                    {
+                        foreach (FileInformationInfoModel textInformationTextPart in textInformation.TextPartList)
+                        {
+                            TextInformationTextPartCollection.Add(textInformationTextPart);
+                        }
+                    }
+
+                    // 文本信息——总览部分
+                    if (!string.IsNullOrEmpty(textInformation.OverviewInformation))
+                    {
+                        TextOverviewInformation = textInformation.OverviewInformation;
+                        IsTextOverviewInformationExisted = true;
+                    }
+                }
+            }
+            else if (FileTypeKind is FileTypeKind.ImageFile)
+            {
+                if (await GetImageInformationAsync(filePath) is ImageInformation imageInformation)
+                {
+                    // 图像信息——总览部分
+                    if (imageInformation.BasicPartList is not null && imageInformation.BasicPartList.Count > 0)
+                    {
+                        foreach (FileInformationInfoModel basicInformation in imageInformation.BasicPartList)
+                        {
+                            ImageInformationBasicPartCollection.Add(basicInformation);
+                        }
+                    }
+
+                    // 图像信息——图像部分
+                    if (imageInformation.ImagePartPageList is not null && imageInformation.ImagePartPageList.Count > 0)
+                    {
+                        ImageInformationImagePartPageCount = imageInformation.ImagePartPageList.Count;
+                        ImageInformationImagePartPageList.AddRange(imageInformation.ImagePartPageList);
+                        ImageInformationImagePartSelectedPageIndex = 0;
+
+                        if (ImageInformationImagePartSelectedPageIndex >= 0 && ImageInformationImagePartSelectedPageIndex < ImageInformationImagePartPageList.Count)
+                        {
+                            foreach (FileInformationInfoModel imageInformationImagePart in ImageInformationImagePartPageList[ImageInformationImagePartSelectedPageIndex])
+                            {
+                                ImageInformationImagePartCollection.Add(imageInformationImagePart);
+                            }
+                        }
+                    }
+
+                    // 图像信息——EXIF 部分
+                    if (imageInformation.ExifPartList is not null && imageInformation.ExifPartList.Count > 0)
+                    {
+                        foreach (FileInformationInfoGroupModel exifPart in imageInformation.ExifPartList)
+                        {
+                            ImageInformationExifPartCollection.Add(exifPart);
+                        }
+                    }
+
+                    // 图像信息——总览部分
+                    if (!string.IsNullOrEmpty(imageInformation.OverviewInformation))
+                    {
+                        ImageOverviewInformation = imageInformation.OverviewInformation;
+                        IsImageOverviewInformationExisted = true;
+                    }
+                }
+            }
+
+            FileInformationResultKind = BasicInformationCollection.Count > 0 ? FileInformationResultKind.HasResult : FileInformationResultKind.Failed;
+            UpdateAnimatedVisualState(false);
         }
 
         /// <summary>
         /// 获取文件缩略图
         /// </summary>
-        private async Task GetThumbnailAsync(string filePath)
+        private async Task<Microsoft.UI.Xaml.Media.Imaging.BitmapImage> GetFileThumbnailImageAsync(string filePath)
         {
-            MemoryStream memoryStream = null;
-            try
+            if (string.IsNullOrEmpty(filePath))
             {
-                Bitmap thumbnailBitmap = ThumbnailHelper.GetThumbnailBitmap(filePath, 300);
+                return default;
+            }
 
-                if (thumbnailBitmap is not null)
-                {
-                    memoryStream = new();
-                    thumbnailBitmap.Save(memoryStream, ImageFormat.Png);
-                    memoryStream.Seek(0, SeekOrigin.Begin);
-                    thumbnailBitmap.Dispose();
-                }
-            }
-            catch (Exception e)
+            MemoryStream memoryStream = await Task.Run(() =>
             {
-                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(GetThumbnailAsync), 1, e);
-            }
+                MemoryStream memoryStream = null;
+
+                try
+                {
+                    if (File.Exists(filePath) && ThumbnailHelper.GetThumbnailBitmap(filePath, 300) is Bitmap thumbnailBitmap)
+                    {
+                        memoryStream = new();
+                        thumbnailBitmap.Save(memoryStream, ImageFormat.Png);
+                        memoryStream.Seek(0, SeekOrigin.Begin);
+                        thumbnailBitmap.Dispose();
+                    }
+                }
+                catch (Exception e)
+                {
+                    LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(GetFileThumbnailImageAsync), 1, e);
+                }
+
+                return memoryStream;
+            });
 
             if (memoryStream is not null)
             {
@@ -2115,78 +1512,116 @@ namespace ModernFormatConverter.Views.Pages
                 {
                     Microsoft.UI.Xaml.Media.Imaging.BitmapImage bitmapImage = new();
                     bitmapImage.SetSource(memoryStream.AsRandomAccessStream());
-                    FileThumbnailImage = bitmapImage;
+                    return bitmapImage;
                 }
                 catch (Exception e)
                 {
-                    LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(GetThumbnailAsync), 2, e);
+                    LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(GetFileThumbnailImageAsync), 2, e);
+                    return null;
                 }
                 finally
                 {
                     memoryStream?.Dispose();
                 }
             }
+            else
+            {
+                return null;
+            }
         }
 
         /// <summary>
-        /// 获取文件基本信息
+        /// 获取文件关联的所有图标列表
         /// </summary>
-        private async Task<FileInformationModel> GetGeneralInformationAsync(string filePath)
+        private async Task<Microsoft.UI.Xaml.Media.Imaging.BitmapImage> GetFileAssociateIconImageAsync(string filePath)
         {
-            return await Task.Run(() =>
+            if (string.IsNullOrEmpty(filePath))
             {
-                FileInformationModel fileInformation = new();
+                return default;
+            }
 
-                try
+            try
+            {
+                Icon icon = await GetFileAssociateFixSizeIconAsync(filePath, 48);
+                if (icon is not null)
                 {
-                    if (File.Exists(filePath))
-                    {
-                        // 获取文件类型
-                        Shell32Library.SHGetFileInfo(filePath, 0, out SHFILEINFO shFileInfo, (uint)Marshal.SizeOf<SHFILEINFO>(), SHGFI.SHGFI_TYPENAME);
-                        fileInformation.FileType = string.Format("{0} ({1})", shFileInfo.szTypeName, Path.GetExtension(filePath).ToLowerInvariant());
-
-                        // 获取文件大小
-                        FileInfo fileInfo = new(filePath);
-                        fileInformation.FileSize = string.Format(FileSizeDescriptionString, VolumeSizeHelper.ConvertVolumeSizeToString(fileInfo.Length), fileInfo.Length);
-
-                        // 获取占用空间
-                        string drivePath = Path.GetPathRoot(filePath);
-                        if (!string.IsNullOrEmpty(drivePath))
-                        {
-                            Kernel32Library.GetDiskFreeSpace(drivePath.TrimEnd('\\', '/'), out uint sectorsPerCluster, out uint bytesPerSector, out uint freeClusters, out uint totalClusters);
-                            uint clusterSize = sectorsPerCluster * bytesPerSector;
-                            long clusters = (fileInfo.Length + clusterSize - 1) / clusterSize;
-                            long spaceUsage = clusters * clusterSize;
-                            fileInformation.SpaceUsage = string.Format(SpaceUsageDescriptionString, VolumeSizeHelper.ConvertVolumeSizeToString(spaceUsage), spaceUsage);
-                        }
-
-                        // 获取创建时间
-                        fileInformation.CreateTime = fileInfo.CreationTime.ToString("yyyy/MM/dd HH:mm:ss");
-
-                        // 获取修改时间
-                        fileInformation.ModifyTime = fileInfo.LastWriteTime.ToString("yyyy/MM/dd HH:mm:ss");
-
-                        // 获取访问时间
-                        fileInformation.AccessTime = fileInfo.LastAccessTime.ToString("yyyy/MM/dd HH:mm:ss");
-                    }
+                    MemoryStream memoryStream = new();
+                    icon.ToBitmap().Save(memoryStream, ImageFormat.Png);
+                    memoryStream.Seek(0, SeekOrigin.Begin);
+                    icon.Dispose();
+                    Microsoft.UI.Xaml.Media.Imaging.BitmapImage bitmapImage = new();
+                    bitmapImage.SetSource(memoryStream.AsRandomAccessStream());
+                    return bitmapImage;
                 }
-                catch (Exception e)
+                else
                 {
-                    LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(GetGeneralInformationAsync), 1, e);
+                    return null;
+                }
+            }
+            catch (Exception e)
+            {
+                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(GetFileAssociateIconImageAsync), 1, e);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// 获取文件关联图标固定大小资源
+        /// </summary>
+        private async Task<Icon> GetFileAssociateFixSizeIconAsync(string filePath, int size)
+        {
+            if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
+            {
+                return default;
+            }
+
+            try
+            {
+                SHIL shil = SHIL.SHIL_LARGE;
+                if (size is 16)
+                {
+                    shil = SHIL.SHIL_SMALL;
+                }
+                else if (size is 32)
+                {
+                    shil = SHIL.SHIL_LARGE;
+                }
+                else if (size is 48)
+                {
+                    shil = SHIL.SHIL_EXTRALARGE;
+                }
+                else if (size is 256)
+                {
+                    shil = SHIL.SHIL_JUMBO;
                 }
 
-                return fileInformation;
-            });
+                SHFILEINFO shellInfo = await Task.Run(() =>
+                {
+                    Shell32Library.SHGetFileInfo(filePath, 0, out SHFILEINFO shellInfo, (uint)Marshal.SizeOf<SHFILEINFO>(), SHGFI.SHGFI_SYSICONINDEX);
+                    return shellInfo;
+                });
+                return Shell32Library.SHGetImageList(shil, typeof(IImageList).GUID, out IImageList imageList) is 0 && imageList.GetIcon(shellInfo.iIcon, 0, out nint hIcon) is 0 ? Icon.FromHandle(hIcon) : null;
+            }
+            catch (Exception e)
+            {
+                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(GetFileAssociateFixSizeIconAsync), 1, e);
+                return null;
+            }
         }
 
         /// <summary>
         /// 获取文件类型
         /// </summary>
-        private async Task<FileInformationResultKind> GetFileTypeAsync(string filePath)
+        private async Task<FileTypeKind> GetFileTypeKindAsync(string filePath)
         {
+            if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
+            {
+                return FileTypeKind.None;
+            }
+
             return await Task.Run(() =>
             {
-                FileInformationResultKind fileInformationResultKind = FileInformationResultKind.File;
+                FileTypeKind fileTypeKind = FileTypeKind.None;
 
                 try
                 {
@@ -2196,19 +1631,19 @@ namespace ModernFormatConverter.Views.Pages
                         ShlwapiLibrary.AssocGetPerceivedType(extension, out PERCEIVED type, out _, out _);
                         if (type is PERCEIVED.PERCEIVED_TYPE_VIDEO)
                         {
-                            fileInformationResultKind = FileInformationResultKind.VideoFile;
+                            fileTypeKind = FileTypeKind.VideoFile;
                         }
                         else if (type is PERCEIVED.PERCEIVED_TYPE_AUDIO)
                         {
-                            fileInformationResultKind = FileInformationResultKind.AudioFile;
+                            fileTypeKind = FileTypeKind.AudioFile;
                         }
                         else if (type is PERCEIVED.PERCEIVED_TYPE_TEXT || type is PERCEIVED.PERCEIVED_TYPE_DOCUMENT)
                         {
-                            fileInformationResultKind = FileInformationResultKind.TextFile;
+                            fileTypeKind = FileTypeKind.TextFile;
                         }
                         else if (type is PERCEIVED.PERCEIVED_TYPE_IMAGE)
                         {
-                            fileInformationResultKind = FileInformationResultKind.ImageFile;
+                            fileTypeKind = FileTypeKind.ImageFile;
                         }
                         else
                         {
@@ -2216,28 +1651,19 @@ namespace ModernFormatConverter.Views.Pages
                             {
                                 if (MediaInfoLibrary.MediaInfo_Count_Get(handle, StreamKind.Video, -1) > 0)
                                 {
-                                    fileInformationResultKind = FileInformationResultKind.VideoFile;
+                                    fileTypeKind = FileTypeKind.VideoFile;
                                 }
-                                else
+                                else if (MediaInfoLibrary.MediaInfo_Count_Get(handle, StreamKind.Audio, -1) > 0)
                                 {
-                                    if (MediaInfoLibrary.MediaInfo_Count_Get(handle, StreamKind.Audio, -1) > 0)
-                                    {
-                                        fileInformationResultKind = FileInformationResultKind.AudioFile;
-                                    }
-                                    else
-                                    {
-                                        if (MediaInfoLibrary.MediaInfo_Count_Get(handle, StreamKind.Image, -1) > 0)
-                                        {
-                                            fileInformationResultKind = FileInformationResultKind.ImageFile;
-                                        }
-                                        else
-                                        {
-                                            if (MediaInfoLibrary.MediaInfo_Count_Get(handle, StreamKind.Text, -1) > 0)
-                                            {
-                                                fileInformationResultKind = FileInformationResultKind.TextFile;
-                                            }
-                                        }
-                                    }
+                                    fileTypeKind = FileTypeKind.AudioFile;
+                                }
+                                else if (MediaInfoLibrary.MediaInfo_Count_Get(handle, StreamKind.Image, -1) > 0)
+                                {
+                                    fileTypeKind = FileTypeKind.ImageFile;
+                                }
+                                else if (MediaInfoLibrary.MediaInfo_Count_Get(handle, StreamKind.Text, -1) > 0)
+                                {
+                                    fileTypeKind = FileTypeKind.TextFile;
                                 }
 
                                 MediaInfoLibrary.MediaInfo_Close(handle);
@@ -2248,10 +1674,69 @@ namespace ModernFormatConverter.Views.Pages
                 }
                 catch (Exception e)
                 {
-                    LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(GetFileTypeAsync), 1, e);
+                    LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(GetFileTypeKindAsync), 1, e);
                 }
 
-                return fileInformationResultKind;
+                return fileTypeKind;
+            });
+        }
+
+        /// <summary>
+        /// 获取文件基本信息
+        /// </summary>
+        private async Task<ReadOnlyCollection<FileInformationInfoModel>> GetBasicInformationCollectionAsync(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath))
+            {
+                return default;
+            }
+
+            return await Task.Run(() =>
+            {
+                List<FileInformationInfoModel> basicInformationList = [];
+
+                try
+                {
+                    if (File.Exists(filePath))
+                    {
+                        // 获取文件类型
+                        Shell32Library.SHGetFileInfo(filePath, 0, out SHFILEINFO shFileInfo, (uint)Marshal.SizeOf<SHFILEINFO>(), SHGFI.SHGFI_TYPENAME);
+                        if (!string.IsNullOrEmpty(shFileInfo.szTypeName))
+                        {
+                            basicInformationList.Add(new() { ClassName = FileTypeString, Content = string.Format("{0} ({1})", shFileInfo.szTypeName, Path.GetExtension(filePath).ToLowerInvariant()) });
+                        }
+
+                        // 获取文件大小
+                        FileInfo fileInfo = new(filePath);
+                        basicInformationList.Add(new() { ClassName = FileSizeString, Content = string.Format(FileSizeDescriptionString, VolumeSizeHelper.ConvertVolumeSizeToString(fileInfo.Length), fileInfo.Length) });
+
+                        // 获取占用空间
+                        string drivePath = Path.GetPathRoot(filePath);
+                        if (!string.IsNullOrEmpty(drivePath))
+                        {
+                            Kernel32Library.GetDiskFreeSpace(drivePath.TrimEnd('\\', '/'), out uint sectorsPerCluster, out uint bytesPerSector, out uint freeClusters, out uint totalClusters);
+                            uint clusterSize = sectorsPerCluster * bytesPerSector;
+                            long clusters = (fileInfo.Length + clusterSize - 1) / clusterSize;
+                            long spaceUsage = clusters * clusterSize;
+                            basicInformationList.Add(new() { ClassName = FileSpaceUsageString, Content = string.Format(SpaceUsageDescriptionString, VolumeSizeHelper.ConvertVolumeSizeToString(spaceUsage), spaceUsage) });
+                        }
+
+                        // 获取创建时间
+                        basicInformationList.Add(new() { ClassName = FileCreateTimeString, Content = fileInfo.CreationTime.ToString("yyyy/MM/dd HH:mm:ss") });
+
+                        // 获取修改时间
+                        basicInformationList.Add(new() { ClassName = FileModifyTimeString, Content = fileInfo.LastWriteTime.ToString("yyyy/MM/dd HH:mm:ss") });
+
+                        // 获取访问时间
+                        basicInformationList.Add(new() { ClassName = FileAccessTimeString, Content = fileInfo.LastAccessTime.ToString("yyyy/MM/dd HH:mm:ss") });
+                    }
+                }
+                catch (Exception e)
+                {
+                    LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(GetBasicInformationCollectionAsync), 1, e);
+                }
+
+                return basicInformationList.AsReadOnly();
             });
         }
 
@@ -2260,6 +1745,11 @@ namespace ModernFormatConverter.Views.Pages
         /// </summary>
         private async Task<VideoInformation> GetVideoInformationAsync(string filePath)
         {
+            if (string.IsNullOrEmpty(filePath))
+            {
+                return default;
+            }
+
             return await Task.Run(async () =>
             {
                 VideoInformation videoInformation = new();
@@ -2268,250 +1758,444 @@ namespace ModernFormatConverter.Views.Pages
                 {
                     if (MediaInfoLibrary.MediaInfo_New() is nint handle && handle is not 0 && MediaInfoLibrary.MediaInfo_Open(handle, filePath) is not 0)
                     {
-                        GeneralInfo generalInfo = new();
+                        // 视频信息——基本部分
                         string completeName = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "CompleteName", InfoKind.Text, InfoKind.Name));
-                        generalInfo.CompleteName = string.IsNullOrEmpty(completeName) ? NotAvailableString : completeName;
+                        if (!string.IsNullOrEmpty(completeName))
+                        {
+                            videoInformation.BasicPartList.Add(new() { ClassName = CompleteNameString, Content = completeName });
+                        }
                         string generalFormat = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Format", InfoKind.Text, InfoKind.Name));
-                        generalInfo.Format = string.IsNullOrEmpty(generalFormat) ? NotAvailableString : generalFormat;
+                        if (!string.IsNullOrEmpty(generalFormat))
+                        {
+                            videoInformation.BasicPartList.Add(new() { ClassName = FormatString, Content = generalFormat });
+                        }
                         string generalFormatVersion = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Format_Version", InfoKind.Text, InfoKind.Name));
-                        generalInfo.FormatVersion = string.IsNullOrEmpty(generalFormatVersion) ? NotAvailableString : generalFormatVersion;
+                        if (!string.IsNullOrEmpty(generalFormatVersion))
+                        {
+                            videoInformation.BasicPartList.Add(new() { ClassName = FormatVersionString, Content = generalFormatVersion });
+                        }
                         string generalFormatProfile = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Format_Profile", InfoKind.Text, InfoKind.Name));
-                        generalInfo.FormatProfile = string.IsNullOrEmpty(generalFormatProfile) ? NotAvailableString : generalFormatProfile;
+                        if (!string.IsNullOrEmpty(generalFormatProfile))
+                        {
+                            videoInformation.BasicPartList.Add(new() { ClassName = FormatProfileString, Content = generalFormatProfile });
+                        }
                         string generalCodecID = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "CodecID/String", InfoKind.Text, InfoKind.Name));
-                        generalInfo.CodecID = string.IsNullOrEmpty(generalCodecID) ? NotAvailableString : generalCodecID;
+                        if (!string.IsNullOrEmpty(generalCodecID))
+                        {
+                            videoInformation.BasicPartList.Add(new() { ClassName = CodecIDString, Content = generalCodecID });
+                        }
                         string fileSize = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "FileSize", InfoKind.Text, InfoKind.Name));
-                        generalInfo.FileSize = int.TryParse(fileSize, out int fileSizeValue) ? VolumeSizeHelper.ConvertVolumeSizeToString(fileSizeValue) : string.IsNullOrEmpty(fileSize) ? NotAvailableString : fileSize;
+                        if (int.TryParse(fileSize, out int fileSizeValue))
+                        {
+                            videoInformation.BasicPartList.Add(new() { ClassName = FileSizeString, Content = VolumeSizeHelper.ConvertVolumeSizeToString(fileSizeValue) });
+                        }
+                        else if (!string.IsNullOrEmpty(fileSize))
+                        {
+                            videoInformation.BasicPartList.Add(new() { ClassName = FileSizeString, Content = fileSize });
+                        }
                         string uniqueID = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "UniqueID", InfoKind.Text, InfoKind.Name));
-                        generalInfo.UniqueID = string.IsNullOrEmpty(uniqueID) ? NotAvailableString : uniqueID;
+                        if (!string.IsNullOrEmpty(uniqueID))
+                        {
+                            videoInformation.BasicPartList.Add(new() { ClassName = UniqueIDString, Content = uniqueID });
+                        }
                         string encodedDate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Encoded_Date", InfoKind.Text, InfoKind.Name));
-                        generalInfo.EncodedDate = string.IsNullOrEmpty(encodedDate) ? NotAvailableString : encodedDate;
+                        if (!string.IsNullOrEmpty(encodedDate))
+                        {
+                            videoInformation.BasicPartList.Add(new() { ClassName = EncodedDateString, Content = encodedDate });
+                        }
                         string generalDuration = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Duration", InfoKind.Text, InfoKind.Name));
                         if (double.TryParse(generalDuration, out double generalDurationValue))
                         {
                             TimeSpan generalDurationTimeSpan = TimeSpan.FromMilliseconds(generalDurationValue);
-                            generalInfo.Duration = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(generalDurationTimeSpan.TotalHours), generalDurationTimeSpan.Minutes, generalDurationTimeSpan.Minutes, generalDurationTimeSpan.Milliseconds);
+                            videoInformation.BasicPartList.Add(new() { ClassName = DurationString, Content = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(generalDurationTimeSpan.TotalHours), generalDurationTimeSpan.Minutes, generalDurationTimeSpan.Minutes, generalDurationTimeSpan.Milliseconds) });
                         }
-                        else
+                        else if (!string.IsNullOrEmpty(generalDuration))
                         {
-                            generalInfo.Duration = string.IsNullOrEmpty(generalDuration) ? NotAvailableString : generalDuration;
+                            videoInformation.BasicPartList.Add(new() { ClassName = DurationString, Content = generalDuration });
                         }
                         string overallBitRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "OverallBitRate/String", InfoKind.Text, InfoKind.Name));
-                        generalInfo.OverallBitRate = string.IsNullOrEmpty(overallBitRate) ? NotAvailableString : overallBitRate;
+                        if (!string.IsNullOrEmpty(overallBitRate))
+                        {
+                            videoInformation.BasicPartList.Add(new() { ClassName = OverallBitRateString, Content = overallBitRate });
+                        }
                         string generalFrameRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "FrameRate/String", InfoKind.Text, InfoKind.Name));
-                        generalInfo.FrameRate = string.IsNullOrEmpty(generalFrameRate) ? NotAvailableString : generalFrameRate;
+                        if (!string.IsNullOrEmpty(generalFrameRate))
+                        {
+                            videoInformation.BasicPartList.Add(new() { ClassName = FrameRateString, Content = generalFrameRate });
+                        }
                         string generalStreamSize = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "StreamSize", InfoKind.Text, InfoKind.Name));
-                        generalInfo.StreamSize = int.TryParse(generalStreamSize, out int generalStreamSizeValue) ? VolumeSizeHelper.ConvertVolumeSizeToString(generalStreamSizeValue) : string.IsNullOrEmpty(generalStreamSize) ? NotAvailableString : generalStreamSize;
+                        if (int.TryParse(generalStreamSize, out int generalStreamSizeValue))
+                        {
+                            videoInformation.BasicPartList.Add(new() { ClassName = StreamSizeString, Content = VolumeSizeHelper.ConvertVolumeSizeToString(generalStreamSizeValue) });
+                        }
+                        else if (!string.IsNullOrEmpty(generalStreamSize))
+                        {
+                            videoInformation.BasicPartList.Add(new() { ClassName = StreamSizeString, Content = generalStreamSize });
+                        }
                         string recordedDate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Recorded_Date", InfoKind.Text, InfoKind.Name));
-                        generalInfo.RecordedDate = string.IsNullOrEmpty(recordedDate) ? NotAvailableString : recordedDate;
+                        if (!string.IsNullOrEmpty(recordedDate))
+                        {
+                            videoInformation.BasicPartList.Add(new() { ClassName = RecordedDateString, Content = recordedDate });
+                        }
                         string encodedApplication = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Encoded_Application", InfoKind.Text, InfoKind.Name));
-                        generalInfo.EncodedApplication = string.IsNullOrEmpty(encodedApplication) ? NotAvailableString : encodedApplication;
+                        if (!string.IsNullOrEmpty(encodedApplication))
+                        {
+                            videoInformation.BasicPartList.Add(new() { ClassName = EncodedApplicationString, Content = encodedApplication });
+                        }
                         string generalEncodedLibrary = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Encoded_Library", InfoKind.Text, InfoKind.Name));
-                        generalInfo.EncodedLibrary = string.IsNullOrEmpty(generalEncodedLibrary) ? NotAvailableString : generalEncodedLibrary;
-                        videoInformation.GeneralInfo = generalInfo;
+                        if (!string.IsNullOrEmpty(generalEncodedLibrary))
+                        {
+                            videoInformation.BasicPartList.Add(new() { ClassName = EncodedLibraryString, Content = generalEncodedLibrary });
+                        }
 
+                        // 视频信息——视频部分
                         int videoCount = MediaInfoLibrary.MediaInfo_Count_Get(handle, StreamKind.Video, -1);
                         for (int index = 0; index < videoCount; index++)
                         {
-                            VideoDetailInfo videoDetailInfo = new();
+                            List<FileInformationInfoModel> videoPartList = [];
                             string id = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "ID", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.ID = string.IsNullOrEmpty(id) ? NotAvailableString : id;
+                            if (!string.IsNullOrEmpty(id))
+                            {
+                                videoPartList.Add(new() { ClassName = IDString, Content = id });
+                            }
                             string videoFormat = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "Format", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.Format = string.IsNullOrEmpty(videoFormat) ? NotAvailableString : videoFormat;
+                            if (!string.IsNullOrEmpty(videoFormat))
+                            {
+                                videoPartList.Add(new() { ClassName = FormatString, Content = videoFormat });
+                            }
                             string formatInfo = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "Format/Info", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.FormatInfo = string.IsNullOrEmpty(formatInfo) ? NotAvailableString : formatInfo;
+                            if (!string.IsNullOrEmpty(formatInfo))
+                            {
+                                videoPartList.Add(new() { ClassName = FormatInfoString, Content = formatInfo });
+                            }
                             string videoFormatProfile = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "Format_Profile", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.FormatProfile = string.IsNullOrEmpty(videoFormatProfile) ? NotAvailableString : videoFormatProfile;
+                            if (!string.IsNullOrEmpty(videoFormatProfile))
+                            {
+                                videoPartList.Add(new() { ClassName = FormatProfileString, Content = videoFormatProfile });
+                            }
                             string videoCodecID = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "CodecID/String", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.CodecID = string.IsNullOrEmpty(videoCodecID) ? NotAvailableString : videoCodecID;
+                            if (!string.IsNullOrEmpty(videoCodecID))
+                            {
+                                videoPartList.Add(new() { ClassName = CodecIDString, Content = videoCodecID });
+                            }
                             string codecIDInfo = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "CodecID/Info", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.CodecIDInfo = string.IsNullOrEmpty(codecIDInfo) ? NotAvailableString : codecIDInfo;
+                            if (!string.IsNullOrEmpty(codecIDInfo))
+                            {
+                                videoPartList.Add(new() { ClassName = CodecIDInfoString, Content = codecIDInfo });
+                            }
                             string videoDuration = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "Duration", InfoKind.Text, InfoKind.Name));
                             if (double.TryParse(videoDuration, out double videoDurationValue))
                             {
                                 TimeSpan videoDurationTimeSpan = TimeSpan.FromMilliseconds(videoDurationValue);
-                                videoDetailInfo.Duration = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(videoDurationTimeSpan.TotalHours), videoDurationTimeSpan.Minutes, videoDurationTimeSpan.Minutes, videoDurationTimeSpan.Milliseconds);
+                                videoPartList.Add(new() { ClassName = DurationString, Content = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(videoDurationTimeSpan.TotalHours), videoDurationTimeSpan.Minutes, videoDurationTimeSpan.Minutes, videoDurationTimeSpan.Milliseconds) });
                             }
-                            else
+                            else if (!string.IsNullOrEmpty(videoDuration))
                             {
-                                videoDetailInfo.Duration = string.IsNullOrEmpty(videoDuration) ? NotAvailableString : videoDuration;
+                                videoPartList.Add(new() { ClassName = DurationString, Content = videoDuration });
                             }
                             string sourceDuration = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "Source_Duration", InfoKind.Text, InfoKind.Name));
                             if (double.TryParse(sourceDuration, out double sourceDurationValue))
                             {
                                 TimeSpan sourceDurationTimeSpan = TimeSpan.FromMilliseconds(sourceDurationValue);
-                                videoDetailInfo.SourceDuration = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(sourceDurationTimeSpan.TotalHours), sourceDurationTimeSpan.Minutes, sourceDurationTimeSpan.Minutes, sourceDurationTimeSpan.Milliseconds);
+                                videoPartList.Add(new() { ClassName = SourceDurationString, Content = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(sourceDurationTimeSpan.TotalHours), sourceDurationTimeSpan.Minutes, sourceDurationTimeSpan.Minutes, sourceDurationTimeSpan.Milliseconds) });
                             }
-                            else
+                            else if (!string.IsNullOrEmpty(sourceDuration))
                             {
-                                videoDetailInfo.SourceDuration = string.IsNullOrEmpty(sourceDuration) ? NotAvailableString : sourceDuration;
+                                videoPartList.Add(new() { ClassName = SourceDurationString, Content = sourceDuration });
                             }
                             string bitRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "BitRate/String", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.BitRate = string.IsNullOrEmpty(bitRate) ? NotAvailableString : bitRate;
+                            if (!string.IsNullOrEmpty(bitRate))
+                            {
+                                videoPartList.Add(new() { ClassName = BitRateString, Content = bitRate });
+                            }
                             string width = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "Width", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.Width = string.IsNullOrEmpty(width) ? NotAvailableString : width;
+                            if (!string.IsNullOrEmpty(width))
+                            {
+                                videoPartList.Add(new() { ClassName = WidthString, Content = width });
+                            }
                             string height = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "Height", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.Height = string.IsNullOrEmpty(height) ? NotAvailableString : height;
+                            if (!string.IsNullOrEmpty(height))
+                            {
+                                videoPartList.Add(new() { ClassName = HeightString, Content = height });
+                            }
                             string displayAspectRatio = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "DisplayAspectRatio/String", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.DisplayAspectRatio = string.IsNullOrEmpty(displayAspectRatio) ? NotAvailableString : displayAspectRatio;
+                            if (!string.IsNullOrEmpty(displayAspectRatio))
+                            {
+                                videoPartList.Add(new() { ClassName = DisplayAspectRatioString, Content = displayAspectRatio });
+                            }
                             string frameRateMode = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "FrameRate_Mode/String", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.FrameRateMode = string.IsNullOrEmpty(frameRateMode) ? NotAvailableString : frameRateMode;
+                            if (!string.IsNullOrEmpty(frameRateMode))
+                            {
+                                videoPartList.Add(new() { ClassName = FrameRateModeString, Content = frameRateMode });
+                            }
                             string videoFrameRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "FrameRate/String", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.FrameRate = string.IsNullOrEmpty(videoFrameRate) ? NotAvailableString : videoFrameRate;
+                            if (!string.IsNullOrEmpty(videoFrameRate))
+                            {
+                                videoPartList.Add(new() { ClassName = FrameRateString, Content = videoFrameRate });
+                            }
                             string minimumFrameRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "FrameRate_Minimum/String", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.MinimumFrameRate = string.IsNullOrEmpty(minimumFrameRate) ? NotAvailableString : minimumFrameRate;
+                            if (!string.IsNullOrEmpty(minimumFrameRate))
+                            {
+                                videoPartList.Add(new() { ClassName = MinimumFrameRateString, Content = minimumFrameRate });
+                            }
                             string maximumFrameRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "FrameRate_Maximum/String", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.MaximumFrameRate = string.IsNullOrEmpty(maximumFrameRate) ? NotAvailableString : maximumFrameRate;
+                            if (!string.IsNullOrEmpty(maximumFrameRate))
+                            {
+                                videoPartList.Add(new() { ClassName = MaximumFrameRateString, Content = maximumFrameRate });
+                            }
                             string colorSpace = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "ColorSpace", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.ColorSpace = string.IsNullOrEmpty(colorSpace) ? NotAvailableString : colorSpace;
+                            if (!string.IsNullOrEmpty(colorSpace))
+                            {
+                                videoPartList.Add(new() { ClassName = ColorSpaceString, Content = colorSpace });
+                            }
                             string chromaSubsampling = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "ChromaSubsampling", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.ChromaSubsampling = string.IsNullOrEmpty(chromaSubsampling) ? NotAvailableString : chromaSubsampling;
+                            if (!string.IsNullOrEmpty(chromaSubsampling))
+                            {
+                                videoPartList.Add(new() { ClassName = ChromaSubsamplingString, Content = chromaSubsampling });
+                            }
                             string bitDepth = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "BitDepth/String", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.BitDepth = string.IsNullOrEmpty(bitDepth) ? NotAvailableString : bitDepth;
+                            if (!string.IsNullOrEmpty(bitDepth))
+                            {
+                                videoPartList.Add(new() { ClassName = BitDepthString, Content = bitDepth });
+                            }
                             string bitsPxixelFrame = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "Bits-(Pixel*Frame)", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.BitsPixelFrame = string.IsNullOrEmpty(bitsPxixelFrame) ? NotAvailableString : bitsPxixelFrame;
+                            if (!string.IsNullOrEmpty(bitsPxixelFrame))
+                            {
+                                videoPartList.Add(new() { ClassName = BitsPixelFrameString, Content = bitsPxixelFrame });
+                            }
                             string videoStreamSize = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "StreamSize", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.StreamSize = int.TryParse(videoStreamSize, out int videoStreamSizeValue) ? VolumeSizeHelper.ConvertVolumeSizeToString(videoStreamSizeValue) : string.IsNullOrEmpty(videoStreamSize) ? NotAvailableString : videoStreamSize;
+                            if (int.TryParse(videoStreamSize, out int videoStreamSizeValue))
+                            {
+                                videoPartList.Add(new() { ClassName = StreamSizeString, Content = VolumeSizeHelper.ConvertVolumeSizeToString(videoStreamSizeValue) });
+                            }
+                            else if (!string.IsNullOrEmpty(videoStreamSize))
+                            {
+                                videoPartList.Add(new() { ClassName = StreamSizeString, Content = videoStreamSize });
+                            }
                             string sourceStreamSize = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "Source_StreamSize", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.SourceStreamSize = int.TryParse(sourceStreamSize, out int sourceStreamSizeValue) ? VolumeSizeHelper.ConvertVolumeSizeToString(sourceStreamSizeValue) : string.IsNullOrEmpty(sourceStreamSize) ? NotAvailableString : sourceStreamSize;
+                            if (int.TryParse(sourceStreamSize, out int sourceStreamSizeValue))
+                            {
+                                videoPartList.Add(new() { ClassName = SourceStreamSizeString, Content = VolumeSizeHelper.ConvertVolumeSizeToString(sourceStreamSizeValue) });
+                            }
+                            else if (!string.IsNullOrEmpty(sourceStreamSize))
+                            {
+                                videoPartList.Add(new() { ClassName = SourceStreamSizeString, Content = sourceStreamSize });
+                            }
                             string colorRange = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "colour_range", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.ColorRange = string.IsNullOrEmpty(colorRange) ? NotAvailableString : colorRange;
+                            if (!string.IsNullOrEmpty(colorRange))
+                            {
+                                videoPartList.Add(new() { ClassName = ColorRangeString, Content = colorRange });
+                            }
                             string videoEncodedLibrary = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "Encoded_Library", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.EncodedLibrary = string.IsNullOrEmpty(videoEncodedLibrary) ? NotAvailableString : videoEncodedLibrary;
+                            if (!string.IsNullOrEmpty(videoEncodedLibrary))
+                            {
+                                videoPartList.Add(new() { ClassName = EncodedLibraryString, Content = videoEncodedLibrary });
+                            }
                             string colorParimaries = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "colour_primaries", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.ColorParimaries = string.IsNullOrEmpty(colorParimaries) ? NotAvailableString : colorParimaries;
+                            if (!string.IsNullOrEmpty(colorParimaries))
+                            {
+                                videoPartList.Add(new() { ClassName = ColorParimariesString, Content = colorParimaries });
+                            }
                             string transferCharacteristics = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "transfer_characteristics", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.TransferCharacteristics = string.IsNullOrEmpty(transferCharacteristics) ? NotAvailableString : transferCharacteristics;
+                            if (!string.IsNullOrEmpty(transferCharacteristics))
+                            {
+                                videoPartList.Add(new() { ClassName = TransferCharacteristicsString, Content = transferCharacteristics });
+                            }
                             string matrixCoefficients = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "matrix_coefficients", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.MatrixCoefficients = string.IsNullOrEmpty(matrixCoefficients) ? NotAvailableString : matrixCoefficients;
+                            if (!string.IsNullOrEmpty(matrixCoefficients))
+                            {
+                                videoPartList.Add(new() { ClassName = MatrixCoefficientsString, Content = matrixCoefficients });
+                            }
                             string codecConfigurationBox = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, index, "CodecConfigurationBox", InfoKind.Text, InfoKind.Name));
-                            videoDetailInfo.CodecConfigurationBox = string.IsNullOrEmpty(codecConfigurationBox) ? NotAvailableString : codecConfigurationBox;
-                            videoInformation.VideoDetailInfoList.Add(videoDetailInfo);
+                            if (!string.IsNullOrEmpty(codecConfigurationBox))
+                            {
+                                videoPartList.Add(new() { ClassName = CodecConfigurationBoxString, Content = codecConfigurationBox });
+                            }
+                            videoInformation.VideoPartPageList.Add(videoPartList);
                         }
 
+                        // 视频信息——音频部分
                         int audioCount = MediaInfoLibrary.MediaInfo_Count_Get(handle, StreamKind.Audio, -1);
                         for (int index = 0; index < audioCount; index++)
                         {
-                            AudioDetailInfo audioDetailInfo = new();
+                            List<FileInformationInfoModel> audioPartList = [];
                             string id = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "ID", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.ID = string.IsNullOrEmpty(id) ? NotAvailableString : id;
+                            if (!string.IsNullOrEmpty(id))
+                            {
+                                audioPartList.Add(new() { ClassName = IDString, Content = id });
+                            }
                             string audioFormat = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "Format", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.Format = string.IsNullOrEmpty(audioFormat) ? NotAvailableString : audioFormat;
+                            if (!string.IsNullOrEmpty(audioFormat))
+                            {
+                                audioPartList.Add(new() { ClassName = FormatString, Content = audioFormat });
+                            }
                             string formatInfo = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "Format/Info", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.FormatInfo = string.IsNullOrEmpty(formatInfo) ? NotAvailableString : formatInfo;
+                            if (!string.IsNullOrEmpty(formatInfo))
+                            {
+                                audioPartList.Add(new() { ClassName = FormatInfoString, Content = formatInfo });
+                            }
                             string audioCodecID = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "CodecID/String", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.CodecID = string.IsNullOrEmpty(audioCodecID) ? NotAvailableString : audioCodecID;
+                            if (!string.IsNullOrEmpty(audioCodecID))
+                            {
+                                audioPartList.Add(new() { ClassName = CodecIDString, Content = audioCodecID });
+                            }
                             string audioDuration = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "Duration", InfoKind.Text, InfoKind.Name));
                             if (double.TryParse(audioDuration, out double audioDurationValue))
                             {
                                 TimeSpan audioDurationTimeSpan = TimeSpan.FromMilliseconds(audioDurationValue);
-                                audioDetailInfo.Duration = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(audioDurationTimeSpan.TotalHours), audioDurationTimeSpan.Minutes, audioDurationTimeSpan.Minutes, audioDurationTimeSpan.Milliseconds);
+                                audioPartList.Add(new() { ClassName = DurationString, Content = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(audioDurationTimeSpan.TotalHours), audioDurationTimeSpan.Minutes, audioDurationTimeSpan.Minutes, audioDurationTimeSpan.Milliseconds) });
                             }
-                            else
+                            else if (!string.IsNullOrEmpty(audioDuration))
                             {
-                                audioDetailInfo.Duration = string.IsNullOrEmpty(audioDuration) ? NotAvailableString : audioDuration;
+                                audioPartList.Add(new() { ClassName = DurationString, Content = audioDuration });
                             }
                             string bitRateMode = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "BitRate_Mode/String", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.BitRateMode = string.IsNullOrEmpty(bitRateMode) ? NotAvailableString : bitRateMode;
+                            if (!string.IsNullOrEmpty(bitRateMode))
+                            {
+                                audioPartList.Add(new() { ClassName = BitRateModeString, Content = bitRateMode });
+                            }
                             string bitRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "BitRate/String", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.BitRate = string.IsNullOrEmpty(bitRate) ? NotAvailableString : bitRate;
+                            if (!string.IsNullOrEmpty(bitRate))
+                            {
+                                audioPartList.Add(new() { ClassName = BitRateString, Content = bitRate });
+                            }
                             string bitRateMaximum = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "BitRate_Maximum/String", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.BitRateMaximum = string.IsNullOrEmpty(bitRateMaximum) ? NotAvailableString : bitRateMaximum;
+                            if (!string.IsNullOrEmpty(bitRateMaximum))
+                            {
+                                audioPartList.Add(new() { ClassName = BitRateMaximumString, Content = bitRateMaximum });
+                            }
                             string channel = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "Channel(s)/String", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.Channel = string.IsNullOrEmpty(channel) ? NotAvailableString : channel;
+                            if (!string.IsNullOrEmpty(channel))
+                            {
+                                audioPartList.Add(new() { ClassName = ChannelString, Content = channel });
+                            }
                             string channelLayout = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "ChannelLayout", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.ChannelLayout = string.IsNullOrEmpty(channelLayout) ? NotAvailableString : channelLayout;
+                            if (!string.IsNullOrEmpty(channelLayout))
+                            {
+                                audioPartList.Add(new() { ClassName = ChannelLayoutString, Content = channelLayout });
+                            }
                             string samplingRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "SamplingRate/String", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.SamplingRate = string.IsNullOrEmpty(samplingRate) ? NotAvailableString : samplingRate;
+                            if (!string.IsNullOrEmpty(samplingRate))
+                            {
+                                audioPartList.Add(new() { ClassName = SamplingRateString, Content = samplingRate });
+                            }
                             string audioFrameRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "FrameRate/String", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.FrameRate = string.IsNullOrEmpty(audioFrameRate) ? NotAvailableString : audioFrameRate;
+                            if (!string.IsNullOrEmpty(audioFrameRate))
+                            {
+                                audioPartList.Add(new() { ClassName = FrameRateString, Content = audioFrameRate });
+                            }
                             string compressionMode = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "Compression_Mode", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.CompressionMode = string.IsNullOrEmpty(compressionMode) ? NotAvailableString : compressionMode;
+                            if (!string.IsNullOrEmpty(compressionMode))
+                            {
+                                audioPartList.Add(new() { ClassName = CompressionModeString, Content = compressionMode });
+                            }
                             string audioStreamSize = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "StreamSize", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.StreamSize = int.TryParse(fileSize, out int audioStreamSizeValue) ? VolumeSizeHelper.ConvertVolumeSizeToString(audioStreamSizeValue) : string.IsNullOrEmpty(audioStreamSize) ? NotAvailableString : audioStreamSize;
+                            if (int.TryParse(fileSize, out int audioStreamSizeValue))
+                            {
+                                audioPartList.Add(new() { ClassName = StreamSizeString, Content = VolumeSizeHelper.ConvertVolumeSizeToString(audioStreamSizeValue) });
+                            }
+                            else if (!string.IsNullOrEmpty(audioStreamSize))
+                            {
+                                audioPartList.Add(new() { ClassName = StreamSizeString, Content = audioStreamSize });
+                            }
                             string @default = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "Default", InfoKind.Text, InfoKind.Name));
                             if (!string.IsNullOrEmpty(@default))
                             {
                                 if (string.Equals(@default, "Yes", StringComparison.OrdinalIgnoreCase))
                                 {
-                                    audioDetailInfo.Default = YesString;
+                                    audioPartList.Add(new() { ClassName = DefaultString, Content = YesString });
                                 }
                                 else if (string.Equals(@default, "No", StringComparison.OrdinalIgnoreCase))
                                 {
-                                    audioDetailInfo.Default = NoString;
+                                    audioPartList.Add(new() { ClassName = DefaultString, Content = NoString });
                                 }
-                                else
-                                {
-                                    audioDetailInfo.Default = NotAvailableString;
-                                }
-                            }
-                            else
-                            {
-                                audioDetailInfo.Default = NotAvailableString;
                             }
                             string alternateGroup = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "AlternateGroup", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.AlternateGroup = string.IsNullOrEmpty(alternateGroup) ? NotAvailableString : alternateGroup;
-                            videoInformation.AudioDetailInfoList.Add(audioDetailInfo);
+                            if (!string.IsNullOrEmpty(alternateGroup))
+                            {
+                                audioPartList.Add(new() { ClassName = AlternateGroupString, Content = alternateGroup });
+                            }
+                            videoInformation.AudioPartPageList.Add(audioPartList);
                         }
 
+                        // 视频信息——文本部分
                         int textCount = MediaInfoLibrary.MediaInfo_Count_Get(handle, StreamKind.Text, -1);
                         for (int index = 0; index < textCount; index++)
                         {
-                            TextDetailInfo textDetailInfo = new();
+                            List<FileInformationInfoModel> textPartList = [];
                             string textFormat = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, index, "Format", InfoKind.Text, InfoKind.Name));
-                            textDetailInfo.Format = string.IsNullOrEmpty(textFormat) ? NotAvailableString : textFormat;
+                            if (!string.IsNullOrEmpty(textFormat))
+                            {
+                                textPartList.Add(new() { ClassName = FormatString, Content = textFormat });
+                            }
                             string textDuration = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, index, "Duration", InfoKind.Text, InfoKind.Name));
                             if (double.TryParse(textDuration, out double textDurationValue))
                             {
                                 TimeSpan textDurationTimeSpan = TimeSpan.FromMilliseconds(textDurationValue);
-                                textDetailInfo.Duration = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(textDurationTimeSpan.TotalHours), textDurationTimeSpan.Minutes, textDurationTimeSpan.Minutes, textDurationTimeSpan.Milliseconds);
+                                textPartList.Add(new() { ClassName = DurationString, Content = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(textDurationTimeSpan.TotalHours), textDurationTimeSpan.Minutes, textDurationTimeSpan.Minutes, textDurationTimeSpan.Milliseconds) });
                             }
-                            else
+                            else if (!string.IsNullOrEmpty(textDuration))
                             {
-                                textDetailInfo.Duration = string.IsNullOrEmpty(textDuration) ? NotAvailableString : textDuration;
+                                textPartList.Add(new() { ClassName = DurationString, Content = textDuration });
                             }
                             string startTime = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, index, "Duration_Start", InfoKind.Text, InfoKind.Name));
                             if (double.TryParse(startTime, out double startTimeValue))
                             {
                                 TimeSpan startTimeSpan = TimeSpan.FromMilliseconds(startTimeValue);
-                                textDetailInfo.StartTime = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(startTimeSpan.TotalHours), startTimeSpan.Minutes, startTimeSpan.Minutes, startTimeSpan.Milliseconds);
+                                textPartList.Add(new() { ClassName = StartTimeString, Content = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(startTimeSpan.TotalHours), startTimeSpan.Minutes, startTimeSpan.Minutes, startTimeSpan.Milliseconds) });
                             }
-                            else
+                            else if (!string.IsNullOrEmpty(startTime))
                             {
-                                textDetailInfo.StartTime = string.IsNullOrEmpty(startTime) ? NotAvailableString : startTime;
+                                textPartList.Add(new() { ClassName = StartTimeString, Content = startTime });
                             }
                             string endTime = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, index, "Duration_End", InfoKind.Text, InfoKind.Name));
                             if (double.TryParse(endTime, out double endTimeValue))
                             {
                                 TimeSpan endTimeSpan = TimeSpan.FromMilliseconds(endTimeValue);
-                                textDetailInfo.EndTime = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(endTimeSpan.TotalHours), endTimeSpan.Minutes, endTimeSpan.Minutes, endTimeSpan.Milliseconds);
+                                textPartList.Add(new() { ClassName = EndTimeString, Content = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(endTimeSpan.TotalHours), endTimeSpan.Minutes, endTimeSpan.Minutes, endTimeSpan.Milliseconds) });
                             }
-                            else
+                            else if (!string.IsNullOrEmpty(endTime))
                             {
-                                textDetailInfo.EndTime = string.IsNullOrEmpty(endTime) ? NotAvailableString : endTime;
+                                textPartList.Add(new() { ClassName = EndTimeString, Content = endTime });
                             }
                             string compressionMode = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, index, "Compression_Mode", InfoKind.Text, InfoKind.Name));
-                            textDetailInfo.CompressionMode = string.IsNullOrEmpty(compressionMode) ? NotAvailableString : compressionMode;
+                            if (!string.IsNullOrEmpty(compressionMode))
+                            {
+                                textPartList.Add(new() { ClassName = CompressionModeString, Content = compressionMode });
+                            }
                             string countOfEvents = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, index, "Events_Total", InfoKind.Text, InfoKind.Name));
-                            textDetailInfo.CountOfEvents = string.IsNullOrEmpty(countOfEvents) ? NotAvailableString : countOfEvents;
+                            if (!string.IsNullOrEmpty(countOfEvents))
+                            {
+                                textPartList.Add(new() { ClassName = CountOfEventsString, Content = countOfEvents });
+                            }
                             string minimumDurationPerEvent = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, index, "Events_MinDuration", InfoKind.Text, InfoKind.Name));
                             if (double.TryParse(minimumDurationPerEvent, out double minimumDurationPerEventValue))
                             {
                                 TimeSpan minimumDurationPerEventTimeSpan = TimeSpan.FromMilliseconds(minimumDurationPerEventValue);
-                                textDetailInfo.MinimumDurationPerEvent = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(minimumDurationPerEventTimeSpan.TotalHours), minimumDurationPerEventTimeSpan.Minutes, minimumDurationPerEventTimeSpan.Minutes, minimumDurationPerEventTimeSpan.Milliseconds);
+                                textPartList.Add(new() { ClassName = MinimumDurationPerEventString, Content = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(minimumDurationPerEventTimeSpan.TotalHours), minimumDurationPerEventTimeSpan.Minutes, minimumDurationPerEventTimeSpan.Minutes, minimumDurationPerEventTimeSpan.Milliseconds) });
                             }
-                            else
+                            else if (!string.IsNullOrEmpty(minimumDurationPerEvent))
                             {
-                                textDetailInfo.MinimumDurationPerEvent = string.IsNullOrEmpty(minimumDurationPerEvent) ? NotAvailableString : minimumDurationPerEvent;
+                                textPartList.Add(new() { ClassName = MinimumDurationPerEventString, Content = minimumDurationPerEvent });
                             }
                             string countOfLines = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, index, "Lines_Count", InfoKind.Text, InfoKind.Name));
-                            textDetailInfo.CountOfLines = string.IsNullOrEmpty(countOfLines) ? NotAvailableString : countOfLines;
+                            if (!string.IsNullOrEmpty(countOfLines))
+                            {
+                                textPartList.Add(new() { ClassName = CountOfLinesString, Content = countOfLines });
+                            }
                             string maximumCountOfLinesPerEvent = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, index, "Lines_MaxCountPerEvent", InfoKind.Text, InfoKind.Name));
-                            textDetailInfo.MaximumCountOfLinesPerEvent = string.IsNullOrEmpty(maximumCountOfLinesPerEvent) ? NotAvailableString : maximumCountOfLinesPerEvent;
-                            videoInformation.TextDetailInfoList.Add(textDetailInfo);
+                            if (!string.IsNullOrEmpty(maximumCountOfLinesPerEvent))
+                            {
+                                textPartList.Add(new() { ClassName = MaximumCountOfLinesPerEventString, Content = maximumCountOfLinesPerEvent });
+                            }
+                            videoInformation.TextPartPageList.Add(textPartList);
                         }
 
-                        string videoOverviewInformation = await GetOverviewInformationAsync(handle);
-                        videoInformation.VideoOverviewInformation = string.IsNullOrEmpty(videoOverviewInformation) ? NotAvailableString : videoOverviewInformation;
+                        // 视频信息——总览部分
+                        if (await GetOverviewInformationAsync(handle) is string videoOverviewInformation && !string.IsNullOrEmpty(videoOverviewInformation))
+                        {
+                            videoInformation.OverviewInformation = videoOverviewInformation;
+                        }
 
                         MediaInfoLibrary.MediaInfo_Close(handle);
                         MediaInfoLibrary.MediaInfo_Delete(handle);
@@ -2521,7 +2205,6 @@ namespace ModernFormatConverter.Views.Pages
                 {
                     LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(GetVideoInformationAsync), 1, e);
                 }
-
                 return videoInformation;
             });
         }
@@ -2531,6 +2214,11 @@ namespace ModernFormatConverter.Views.Pages
         /// </summary>
         private async Task<AudioInformation> GetAudioInformationAsync(string filePath)
         {
+            if (string.IsNullOrEmpty(filePath))
+            {
+                return default;
+            }
+
             return await Task.Run(async () =>
             {
                 AudioInformation audioInformation = new();
@@ -2539,120 +2227,208 @@ namespace ModernFormatConverter.Views.Pages
                 {
                     if (MediaInfoLibrary.MediaInfo_New() is nint handle && handle is not 0 && MediaInfoLibrary.MediaInfo_Open(handle, filePath) is not 0)
                     {
-                        GeneralInfo generalInfo = new();
+                        // 音频信息——基本部分
                         string completeName = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "CompleteName", InfoKind.Text, InfoKind.Name));
-                        generalInfo.CompleteName = string.IsNullOrEmpty(completeName) ? NotAvailableString : completeName;
+                        if (!string.IsNullOrEmpty(completeName))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = CompleteNameString, Content = completeName });
+                        }
                         string generalFormat = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Format", InfoKind.Text, InfoKind.Name));
-                        generalInfo.Format = string.IsNullOrEmpty(generalFormat) ? NotAvailableString : generalFormat;
+                        if (!string.IsNullOrEmpty(generalFormat))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = FormatString, Content = generalFormat });
+                        }
                         string generalFormatVersion = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Format_Version", InfoKind.Text, InfoKind.Name));
-                        generalInfo.FormatVersion = string.IsNullOrEmpty(generalFormatVersion) ? NotAvailableString : generalFormatVersion;
+                        if (!string.IsNullOrEmpty(generalFormatVersion))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = FormatVersionString, Content = generalFormatVersion });
+                        }
                         string generalFormatProfile = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Format_Profile", InfoKind.Text, InfoKind.Name));
-                        generalInfo.FormatProfile = string.IsNullOrEmpty(generalFormatProfile) ? NotAvailableString : generalFormatProfile;
+                        if (!string.IsNullOrEmpty(generalFormatProfile))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = FormatProfileString, Content = generalFormatProfile });
+                        }
                         string generalCodecID = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "CodecID/String", InfoKind.Text, InfoKind.Name));
-                        generalInfo.CodecID = string.IsNullOrEmpty(generalCodecID) ? NotAvailableString : generalCodecID;
+                        if (!string.IsNullOrEmpty(generalCodecID))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = CodecIDString, Content = generalCodecID });
+                        }
                         string fileSize = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "FileSize", InfoKind.Text, InfoKind.Name));
-                        generalInfo.FileSize = int.TryParse(fileSize, out int fileSizeValue) ? VolumeSizeHelper.ConvertVolumeSizeToString(fileSizeValue) : string.IsNullOrEmpty(fileSize) ? NotAvailableString : fileSize;
+                        if (int.TryParse(fileSize, out int fileSizeValue))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = FileSizeString, Content = VolumeSizeHelper.ConvertVolumeSizeToString(fileSizeValue) });
+                        }
+                        else if (!string.IsNullOrEmpty(fileSize))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = FileSizeString, Content = fileSize });
+                        }
                         string uniqueID = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "UniqueID", InfoKind.Text, InfoKind.Name));
-                        generalInfo.UniqueID = string.IsNullOrEmpty(uniqueID) ? NotAvailableString : uniqueID;
+                        if (!string.IsNullOrEmpty(uniqueID))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = UniqueIDString, Content = uniqueID });
+                        }
                         string encodedDate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Encoded_Date", InfoKind.Text, InfoKind.Name));
-                        generalInfo.EncodedDate = string.IsNullOrEmpty(encodedDate) ? NotAvailableString : encodedDate;
+                        if (!string.IsNullOrEmpty(encodedDate))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = EncodedDateString, Content = encodedDate });
+                        }
                         string generalDuration = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Duration", InfoKind.Text, InfoKind.Name));
                         if (double.TryParse(generalDuration, out double generalDurationValue))
                         {
                             TimeSpan generalDurationTimeSpan = TimeSpan.FromMilliseconds(generalDurationValue);
-                            generalInfo.Duration = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(generalDurationTimeSpan.TotalHours), generalDurationTimeSpan.Minutes, generalDurationTimeSpan.Minutes, generalDurationTimeSpan.Milliseconds);
+                            audioInformation.BasicPartList.Add(new() { ClassName = DurationString, Content = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(generalDurationTimeSpan.TotalHours), generalDurationTimeSpan.Minutes, generalDurationTimeSpan.Minutes, generalDurationTimeSpan.Milliseconds) });
                         }
-                        else
+                        else if (!string.IsNullOrEmpty(generalDuration))
                         {
-                            generalInfo.Duration = string.IsNullOrEmpty(generalDuration) ? NotAvailableString : generalDuration;
+                            audioInformation.BasicPartList.Add(new() { ClassName = DurationString, Content = generalDuration });
                         }
                         string overallBitRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "OverallBitRate/String", InfoKind.Text, InfoKind.Name));
-                        generalInfo.OverallBitRate = string.IsNullOrEmpty(overallBitRate) ? NotAvailableString : overallBitRate;
+                        if (!string.IsNullOrEmpty(overallBitRate))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = OverallBitRateString, Content = overallBitRate });
+                        }
                         string generalFrameRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "FrameRate/String", InfoKind.Text, InfoKind.Name));
-                        generalInfo.FrameRate = string.IsNullOrEmpty(generalFrameRate) ? NotAvailableString : generalFrameRate;
+                        if (!string.IsNullOrEmpty(generalFrameRate))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = FrameRateString, Content = generalFrameRate });
+                        }
                         string generalStreamSize = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "StreamSize", InfoKind.Text, InfoKind.Name));
-                        generalInfo.StreamSize = int.TryParse(fileSize, out int generalStreamSizeValue) ? VolumeSizeHelper.ConvertVolumeSizeToString(generalStreamSizeValue) : string.IsNullOrEmpty(generalStreamSize) ? NotAvailableString : generalStreamSize;
+                        if (int.TryParse(generalStreamSize, out int generalStreamSizeValue))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = StreamSizeString, Content = VolumeSizeHelper.ConvertVolumeSizeToString(generalStreamSizeValue) });
+                        }
+                        else if (!string.IsNullOrEmpty(generalStreamSize))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = StreamSizeString, Content = generalStreamSize });
+                        }
                         string recordedDate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Recorded_Date", InfoKind.Text, InfoKind.Name));
-                        generalInfo.RecordedDate = string.IsNullOrEmpty(recordedDate) ? NotAvailableString : recordedDate;
+                        if (!string.IsNullOrEmpty(recordedDate))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = RecordedDateString, Content = recordedDate });
+                        }
                         string encodedApplication = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Encoded_Application", InfoKind.Text, InfoKind.Name));
-                        generalInfo.EncodedApplication = string.IsNullOrEmpty(encodedApplication) ? NotAvailableString : encodedApplication;
+                        if (!string.IsNullOrEmpty(encodedApplication))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = EncodedApplicationString, Content = encodedApplication });
+                        }
                         string generalEncodedLibrary = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Encoded_Library", InfoKind.Text, InfoKind.Name));
-                        generalInfo.EncodedLibrary = string.IsNullOrEmpty(generalEncodedLibrary) ? NotAvailableString : generalEncodedLibrary;
+                        if (!string.IsNullOrEmpty(generalEncodedLibrary))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = EncodedLibraryString, Content = generalEncodedLibrary });
+                        }
                         string album = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Album", InfoKind.Text, InfoKind.Name));
-                        generalInfo.Album = string.IsNullOrEmpty(album) ? NotAvailableString : album;
+                        if (!string.IsNullOrEmpty(generalEncodedLibrary))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = AlbumString, Content = album });
+                        }
                         string trackName = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "TrackName", InfoKind.Text, InfoKind.Name));
-                        generalInfo.TrackName = string.IsNullOrEmpty(trackName) ? NotAvailableString : trackName;
+                        if (!string.IsNullOrEmpty(trackName))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = TrackNameString, Content = trackName });
+                        }
                         string performer = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Performer", InfoKind.Text, InfoKind.Name));
-                        generalInfo.Performer = string.IsNullOrEmpty(performer) ? NotAvailableString : performer;
-                        audioInformation.GeneralInfo = generalInfo;
+                        if (!string.IsNullOrEmpty(performer))
+                        {
+                            audioInformation.BasicPartList.Add(new() { ClassName = PerformerString, Content = performer });
+                        }
 
+                        // 音频信息——音频部分
                         int audioCount = MediaInfoLibrary.MediaInfo_Count_Get(handle, StreamKind.Audio, -1);
                         for (int index = 0; index < audioCount; index++)
                         {
-                            AudioDetailInfo audioDetailInfo = new();
+                            List<FileInformationInfoModel> audioPartList = [];
                             string id = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "ID", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.ID = string.IsNullOrEmpty(id) ? NotAvailableString : id;
+                            if (!string.IsNullOrEmpty(id))
+                            {
+                                audioPartList.Add(new() { ClassName = IDString, Content = id });
+                            }
                             string audioFormat = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "Format", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.Format = string.IsNullOrEmpty(audioFormat) ? NotAvailableString : audioFormat;
+                            if (!string.IsNullOrEmpty(audioFormat))
+                            {
+                                audioPartList.Add(new() { ClassName = FormatString, Content = audioFormat });
+                            }
                             string formatInfo = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "Format/Info", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.FormatInfo = string.IsNullOrEmpty(formatInfo) ? NotAvailableString : formatInfo;
+                            if (!string.IsNullOrEmpty(formatInfo))
+                            {
+                                audioPartList.Add(new() { ClassName = FormatInfoString, Content = formatInfo });
+                            }
                             string audioCodecID = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "CodecID/String", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.CodecID = string.IsNullOrEmpty(audioCodecID) ? NotAvailableString : audioCodecID;
+                            if (!string.IsNullOrEmpty(audioCodecID))
+                            {
+                                audioPartList.Add(new() { ClassName = CodecIDString, Content = audioCodecID });
+                            }
                             string audioDuration = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "Duration", InfoKind.Text, InfoKind.Name));
                             if (double.TryParse(audioDuration, out double audioDurationValue))
                             {
                                 TimeSpan audioDurationTimeSpan = TimeSpan.FromMilliseconds(audioDurationValue);
-                                audioDetailInfo.Duration = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(audioDurationTimeSpan.TotalHours), audioDurationTimeSpan.Minutes, audioDurationTimeSpan.Minutes, audioDurationTimeSpan.Milliseconds);
+                                audioPartList.Add(new() { ClassName = DurationString, Content = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(audioDurationTimeSpan.TotalHours), audioDurationTimeSpan.Minutes, audioDurationTimeSpan.Minutes, audioDurationTimeSpan.Milliseconds) });
                             }
-                            else
+                            else if (!string.IsNullOrEmpty(audioDuration))
                             {
-                                audioDetailInfo.Duration = string.IsNullOrEmpty(audioDuration) ? NotAvailableString : audioDuration;
+                                audioPartList.Add(new() { ClassName = DurationString, Content = audioDuration });
                             }
                             string bitRateMode = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "BitRate_Mode/String", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.BitRateMode = string.IsNullOrEmpty(bitRateMode) ? NotAvailableString : bitRateMode;
-                            string bitRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "BitRate/String", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.BitRate = string.IsNullOrEmpty(bitRate) ? NotAvailableString : bitRate;
-                            string bitRateMaximum = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "BitRate_Maximum/String", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.BitRateMaximum = string.IsNullOrEmpty(bitRateMaximum) ? NotAvailableString : bitRateMaximum;
-                            string channel = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "Channel(s)/String", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.Channel = string.IsNullOrEmpty(channel) ? NotAvailableString : channel;
-                            string channelLayout = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "ChannelLayout", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.ChannelLayout = string.IsNullOrEmpty(channelLayout) ? NotAvailableString : channelLayout;
-                            string samplingRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "SamplingRate/String", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.SamplingRate = string.IsNullOrEmpty(samplingRate) ? NotAvailableString : samplingRate;
-                            string audioFrameRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "FrameRate/String", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.FrameRate = string.IsNullOrEmpty(audioFrameRate) ? NotAvailableString : audioFrameRate;
-                            string compressionMode = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "Compression_Mode", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.CompressionMode = string.IsNullOrEmpty(compressionMode) ? NotAvailableString : compressionMode;
-                            string audioStreamSize = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "StreamSize", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.StreamSize = int.TryParse(fileSize, out int audioStreamSizeValue) ? VolumeSizeHelper.ConvertVolumeSizeToString(audioStreamSizeValue) : string.IsNullOrEmpty(audioStreamSize) ? NotAvailableString : audioStreamSize;
-                            string @default = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "Default", InfoKind.Text, InfoKind.Name));
-                            if (!string.IsNullOrEmpty(@default))
+                            if (!string.IsNullOrEmpty(bitRateMode))
                             {
-                                if (string.Equals(@default, "Yes", StringComparison.OrdinalIgnoreCase))
-                                {
-                                    audioDetailInfo.Default = YesString;
-                                }
-                                else if (string.Equals(@default, "No", StringComparison.OrdinalIgnoreCase))
-                                {
-                                    audioDetailInfo.Default = NoString;
-                                }
-                                else
-                                {
-                                    audioDetailInfo.Default = NotAvailableString;
-                                }
+                                audioPartList.Add(new() { ClassName = BitRateModeString, Content = bitRateMode });
                             }
-                            else
+                            string bitRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "BitRate/String", InfoKind.Text, InfoKind.Name));
+                            if (!string.IsNullOrEmpty(bitRate))
                             {
-                                audioDetailInfo.Default = NotAvailableString;
+                                audioPartList.Add(new() { ClassName = BitRateString, Content = bitRate });
+                            }
+                            string bitRateMaximum = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "BitRate_Maximum/String", InfoKind.Text, InfoKind.Name));
+                            if (!string.IsNullOrEmpty(bitRateMaximum))
+                            {
+                                audioPartList.Add(new() { ClassName = BitRateMaximumString, Content = bitRateMaximum });
+                            }
+                            string channel = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "Channel(s)/String", InfoKind.Text, InfoKind.Name));
+                            if (!string.IsNullOrEmpty(channel))
+                            {
+                                audioPartList.Add(new() { ClassName = ChannelString, Content = channel });
+                            }
+                            string channelLayout = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "ChannelLayout", InfoKind.Text, InfoKind.Name));
+                            if (!string.IsNullOrEmpty(channelLayout))
+                            {
+                                audioPartList.Add(new() { ClassName = ChannelLayoutString, Content = channelLayout });
+                            }
+                            string samplingRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "SamplingRate/String", InfoKind.Text, InfoKind.Name));
+                            if (!string.IsNullOrEmpty(samplingRate))
+                            {
+                                audioPartList.Add(new() { ClassName = SamplingRateString, Content = samplingRate });
+                            }
+                            string audioFrameRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "FrameRate/String", InfoKind.Text, InfoKind.Name));
+                            if (!string.IsNullOrEmpty(audioFrameRate))
+                            {
+                                audioPartList.Add(new() { ClassName = FrameRateString, Content = audioFrameRate });
+                            }
+                            string compressionMode = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "Compression_Mode", InfoKind.Text, InfoKind.Name));
+                            if (!string.IsNullOrEmpty(compressionMode))
+                            {
+                                audioPartList.Add(new() { ClassName = CompressionModeString, Content = compressionMode });
+                            }
+                            string audioStreamSize = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "StreamSize", InfoKind.Text, InfoKind.Name));
+                            if (int.TryParse(audioStreamSize, out int audioStreamSizeValue))
+                            {
+                                audioPartList.Add(new() { ClassName = StreamSizeString, Content = VolumeSizeHelper.ConvertVolumeSizeToString(audioStreamSizeValue) });
+                            }
+                            else if (!string.IsNullOrEmpty(audioStreamSize))
+                            {
+                                audioPartList.Add(new() { ClassName = StreamSizeString, Content = audioStreamSize });
                             }
                             string alternateGroup = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, index, "AlternateGroup", InfoKind.Text, InfoKind.Name));
-                            audioDetailInfo.AlternateGroup = string.IsNullOrEmpty(alternateGroup) ? NotAvailableString : alternateGroup;
-                            audioInformation.AudioDetailInfoList.Add(audioDetailInfo);
+                            if (!string.IsNullOrEmpty(alternateGroup))
+                            {
+                                audioPartList.Add(new() { ClassName = AlternateGroupString, Content = alternateGroup });
+                            }
+                            audioInformation.AudioPartPageList.Add(audioPartList);
                         }
 
-                        string audioOverviewInformation = await GetOverviewInformationAsync(handle);
-                        audioInformation.AudioOverviewInformation = string.IsNullOrEmpty(audioOverviewInformation) ? NotAvailableString : audioOverviewInformation;
+                        // 音频信息——总览部分
+                        if (await GetOverviewInformationAsync(handle) is string audioOverviewInformation && !string.IsNullOrEmpty(audioOverviewInformation))
+                        {
+                            audioInformation.OverviewInformation = audioOverviewInformation;
+                        }
 
                         MediaInfoLibrary.MediaInfo_Close(handle);
                         MediaInfoLibrary.MediaInfo_Delete(handle);
@@ -2662,7 +2438,6 @@ namespace ModernFormatConverter.Views.Pages
                 {
                     LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(GetAudioInformationAsync), 1, e);
                 }
-
                 return audioInformation;
             });
         }
@@ -2672,6 +2447,11 @@ namespace ModernFormatConverter.Views.Pages
         /// </summary>
         private async Task<TextInformation> GetTextInformationAsync(string filePath)
         {
+            if (string.IsNullOrEmpty(filePath))
+            {
+                return default;
+            }
+
             return await Task.Run(async () =>
             {
                 TextInformation textInformation = new();
@@ -2680,61 +2460,78 @@ namespace ModernFormatConverter.Views.Pages
                 {
                     if (MediaInfoLibrary.MediaInfo_New() is nint handle && handle is not 0 && MediaInfoLibrary.MediaInfo_Open(handle, filePath) is not 0)
                     {
-                        TextDetailInfo textDetailInfo = new();
+                        // 文本信息——文本部分
                         string format = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, 0, "Format", InfoKind.Text, InfoKind.Name));
-                        textDetailInfo.Format = string.IsNullOrEmpty(format) ? NotAvailableString : format;
+                        if (!string.IsNullOrEmpty(format))
+                        {
+                            textInformation.TextPartList.Add(new() { ClassName = FormatString, Content = format });
+                        }
                         string duration = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, 0, "Duration", InfoKind.Text, InfoKind.Name));
                         if (double.TryParse(duration, out double durationValue))
                         {
-                            TimeSpan durationTimeSpan = TimeSpan.FromMilliseconds(durationValue);
-                            textDetailInfo.Duration = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(durationTimeSpan.TotalHours), durationTimeSpan.Minutes, durationTimeSpan.Minutes, durationTimeSpan.Milliseconds);
+                            TimeSpan textDurationTimeSpan = TimeSpan.FromMilliseconds(durationValue);
+                            textInformation.TextPartList.Add(new() { ClassName = DurationString, Content = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(textDurationTimeSpan.TotalHours), textDurationTimeSpan.Minutes, textDurationTimeSpan.Minutes, textDurationTimeSpan.Milliseconds) });
                         }
-                        else
+                        else if (!string.IsNullOrEmpty(duration))
                         {
-                            textDetailInfo.Duration = string.IsNullOrEmpty(duration) ? NotAvailableString : duration;
+                            textInformation.TextPartList.Add(new() { ClassName = DurationString, Content = duration });
                         }
                         string startTime = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, 0, "Duration_Start", InfoKind.Text, InfoKind.Name));
                         if (double.TryParse(startTime, out double startTimeValue))
                         {
                             TimeSpan startTimeSpan = TimeSpan.FromMilliseconds(startTimeValue);
-                            textDetailInfo.StartTime = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(startTimeSpan.TotalHours), startTimeSpan.Minutes, startTimeSpan.Minutes, startTimeSpan.Milliseconds);
+                            textInformation.TextPartList.Add(new() { ClassName = StartTimeString, Content = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(startTimeSpan.TotalHours), startTimeSpan.Minutes, startTimeSpan.Minutes, startTimeSpan.Milliseconds) });
                         }
-                        else
+                        else if (!string.IsNullOrEmpty(startTime))
                         {
-                            textDetailInfo.StartTime = string.IsNullOrEmpty(startTime) ? NotAvailableString : startTime;
+                            textInformation.TextPartList.Add(new() { ClassName = StartTimeString, Content = startTime });
                         }
                         string endTime = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, 0, "Duration_End", InfoKind.Text, InfoKind.Name));
                         if (double.TryParse(endTime, out double endTimeValue))
                         {
                             TimeSpan endTimeSpan = TimeSpan.FromMilliseconds(endTimeValue);
-                            textDetailInfo.EndTime = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(endTimeSpan.TotalHours), endTimeSpan.Minutes, endTimeSpan.Minutes, endTimeSpan.Milliseconds);
+                            textInformation.TextPartList.Add(new() { ClassName = EndTimeString, Content = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(endTimeSpan.TotalHours), endTimeSpan.Minutes, endTimeSpan.Minutes, endTimeSpan.Milliseconds) });
                         }
-                        else
+                        else if (!string.IsNullOrEmpty(endTime))
                         {
-                            textDetailInfo.EndTime = string.IsNullOrEmpty(endTime) ? NotAvailableString : endTime;
+                            textInformation.TextPartList.Add(new() { ClassName = EndTimeString, Content = endTime });
                         }
                         string compressionMode = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, 0, "Compression_Mode", InfoKind.Text, InfoKind.Name));
-                        textDetailInfo.CompressionMode = string.IsNullOrEmpty(compressionMode) ? NotAvailableString : compressionMode;
+                        if (!string.IsNullOrEmpty(compressionMode))
+                        {
+                            textInformation.TextPartList.Add(new() { ClassName = CompressionModeString, Content = compressionMode });
+                        }
                         string countOfEvents = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, 0, "Events_Total", InfoKind.Text, InfoKind.Name));
-                        textDetailInfo.CountOfEvents = string.IsNullOrEmpty(countOfEvents) ? NotAvailableString : countOfEvents;
+                        if (!string.IsNullOrEmpty(countOfEvents))
+                        {
+                            textInformation.TextPartList.Add(new() { ClassName = CountOfEventsString, Content = countOfEvents });
+                        }
                         string minimumDurationPerEvent = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, 0, "Events_MinDuration", InfoKind.Text, InfoKind.Name));
                         if (double.TryParse(minimumDurationPerEvent, out double minimumDurationPerEventValue))
                         {
                             TimeSpan minimumDurationPerEventTimeSpan = TimeSpan.FromMilliseconds(minimumDurationPerEventValue);
-                            textDetailInfo.MinimumDurationPerEvent = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(minimumDurationPerEventTimeSpan.TotalHours), minimumDurationPerEventTimeSpan.Minutes, minimumDurationPerEventTimeSpan.Minutes, minimumDurationPerEventTimeSpan.Milliseconds);
+                            textInformation.TextPartList.Add(new() { ClassName = MinimumDurationPerEventString, Content = string.Format(@"{0:00}:{1:00}:{2:00}:{3:00}", Math.Truncate(minimumDurationPerEventTimeSpan.TotalHours), minimumDurationPerEventTimeSpan.Minutes, minimumDurationPerEventTimeSpan.Minutes, minimumDurationPerEventTimeSpan.Milliseconds) });
                         }
-                        else
+                        else if (!string.IsNullOrEmpty(minimumDurationPerEvent))
                         {
-                            textDetailInfo.MinimumDurationPerEvent = string.IsNullOrEmpty(minimumDurationPerEvent) ? NotAvailableString : minimumDurationPerEvent;
+                            textInformation.TextPartList.Add(new() { ClassName = MinimumDurationPerEventString, Content = minimumDurationPerEvent });
                         }
                         string countOfLines = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, 0, "Lines_Count", InfoKind.Text, InfoKind.Name));
-                        textDetailInfo.CountOfLines = string.IsNullOrEmpty(countOfLines) ? NotAvailableString : countOfLines;
+                        if (!string.IsNullOrEmpty(countOfLines))
+                        {
+                            textInformation.TextPartList.Add(new() { ClassName = CountOfLinesString, Content = countOfLines });
+                        }
                         string maximumCountOfLinesPerEvent = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Text, 0, "Lines_MaxCountPerEvent", InfoKind.Text, InfoKind.Name));
-                        textDetailInfo.MaximumCountOfLinesPerEvent = string.IsNullOrEmpty(maximumCountOfLinesPerEvent) ? NotAvailableString : maximumCountOfLinesPerEvent;
-                        textInformation.TextDetailInfo = textDetailInfo;
+                        if (!string.IsNullOrEmpty(maximumCountOfLinesPerEvent))
+                        {
+                            textInformation.TextPartList.Add(new() { ClassName = MaximumCountOfLinesPerEventString, Content = maximumCountOfLinesPerEvent });
+                        }
 
-                        string textOverviewInformation = await GetOverviewInformationAsync(handle);
-                        textInformation.TextOverviewInformation = string.IsNullOrEmpty(textOverviewInformation) ? NotAvailableString : textOverviewInformation;
+                        // 文本信息——总览部分
+                        if (await GetOverviewInformationAsync(handle) is string textOverviewInformation && !string.IsNullOrEmpty(textOverviewInformation))
+                        {
+                            textInformation.OverviewInformation = textOverviewInformation;
+                        }
 
                         MediaInfoLibrary.MediaInfo_Close(handle);
                         MediaInfoLibrary.MediaInfo_Delete(handle);
@@ -2744,16 +2541,20 @@ namespace ModernFormatConverter.Views.Pages
                 {
                     LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(GetTextInformationAsync), 1, e);
                 }
-
                 return textInformation;
             });
         }
 
         /// <summary>
-        /// 获取图片文件基本信息
+        /// 获取图像文件基本信息
         /// </summary>
         private async Task<ImageInformation> GetImageInformationAsync(string filePath)
         {
+            if (string.IsNullOrEmpty(filePath))
+            {
+                return default;
+            }
+
             return await Task.Run(async () =>
             {
                 ImageInformation imageInformation = new();
@@ -2762,56 +2563,109 @@ namespace ModernFormatConverter.Views.Pages
                 {
                     if (MediaInfoLibrary.MediaInfo_New() is nint handle && handle is not 0 && MediaInfoLibrary.MediaInfo_Open(handle, filePath) is not 0)
                     {
-                        GeneralInfo generalInfo = new();
+                        // 图像信息——基本部分
                         string completeName = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "CompleteName", InfoKind.Text, InfoKind.Name));
-                        generalInfo.CompleteName = string.IsNullOrEmpty(completeName) ? NotAvailableString : completeName;
+                        if (!string.IsNullOrEmpty(completeName))
+                        {
+                            imageInformation.BasicPartList.Add(new() { ClassName = CompleteNameString, Content = completeName });
+                        }
                         string generalFormat = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Format", InfoKind.Text, InfoKind.Name));
-                        generalInfo.Format = string.IsNullOrEmpty(generalFormat) ? NotAvailableString : generalFormat;
+                        if (!string.IsNullOrEmpty(generalFormat))
+                        {
+                            imageInformation.BasicPartList.Add(new() { ClassName = FormatString, Content = generalFormat });
+                        }
                         string fileSize = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "FileSize", InfoKind.Text, InfoKind.Name));
-                        generalInfo.FileSize = int.TryParse(fileSize, out int fileSizeValue) ? VolumeSizeHelper.ConvertVolumeSizeToString(fileSizeValue) : string.IsNullOrEmpty(fileSize) ? NotAvailableString : fileSize;
-                        imageInformation.GeneralInfo = generalInfo;
+                        if (int.TryParse(fileSize, out int fileSizeValue))
+                        {
+                            imageInformation.BasicPartList.Add(new() { ClassName = FileSizeString, Content = VolumeSizeHelper.ConvertVolumeSizeToString(fileSizeValue) });
+                        }
+                        else if (!string.IsNullOrEmpty(fileSize))
+                        {
+                            imageInformation.BasicPartList.Add(new() { ClassName = FileSizeString, Content = fileSize });
+                        }
 
+                        // 图像信息——图像部分
                         int imageCount = MediaInfoLibrary.MediaInfo_Count_Get(handle, StreamKind.Image, -1);
                         for (int index = 0; index < imageCount; index++)
                         {
-                            ImageDetailInfo imageDetailInfo = new();
+                            List<FileInformationInfoModel> imagePartList = [];
                             string imageFormat = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Image, index, "Format", InfoKind.Text, InfoKind.Name));
-                            imageDetailInfo.Format = string.IsNullOrEmpty(imageFormat) ? NotAvailableString : imageFormat;
+                            if (!string.IsNullOrEmpty(imageFormat))
+                            {
+                                imagePartList.Add(new() { ClassName = FormatString, Content = imageFormat });
+                            }
                             string formatInfo = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Image, index, "Format/Info", InfoKind.Text, InfoKind.Name));
-                            imageDetailInfo.FormatInfo = string.IsNullOrEmpty(formatInfo) ? NotAvailableString : formatInfo;
+                            if (!string.IsNullOrEmpty(formatInfo))
+                            {
+                                imagePartList.Add(new() { ClassName = FormatInfoString, Content = formatInfo });
+                            }
                             string formatCompression = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Image, index, "Format_Compression", InfoKind.Text, InfoKind.Name));
-                            imageDetailInfo.FormatCompression = string.IsNullOrEmpty(formatCompression) ? NotAvailableString : formatCompression;
+                            if (!string.IsNullOrEmpty(formatCompression))
+                            {
+                                imagePartList.Add(new() { ClassName = FormatCompressionString, Content = formatCompression });
+                            }
                             string width = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Image, index, "Width", InfoKind.Text, InfoKind.Name));
-                            imageDetailInfo.Width = string.IsNullOrEmpty(width) ? NotAvailableString : width;
+                            if (!string.IsNullOrEmpty(width))
+                            {
+                                imagePartList.Add(new() { ClassName = WidthString, Content = width });
+                            }
                             string height = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Image, index, "Height", InfoKind.Text, InfoKind.Name));
-                            imageDetailInfo.Height = string.IsNullOrEmpty(height) ? NotAvailableString : height;
+                            if (!string.IsNullOrEmpty(height))
+                            {
+                                imagePartList.Add(new() { ClassName = HeightString, Content = height });
+                            }
                             string colorSpace = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Image, index, "ColorSpace", InfoKind.Text, InfoKind.Name));
-                            imageDetailInfo.ColorSpace = string.IsNullOrEmpty(colorSpace) ? NotAvailableString : colorSpace;
+                            if (!string.IsNullOrEmpty(colorSpace))
+                            {
+                                imagePartList.Add(new() { ClassName = ColorSpaceString, Content = colorSpace });
+                            }
                             string chromaSubsampling = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Image, index, "ChromaSubsampling", InfoKind.Text, InfoKind.Name));
-                            imageDetailInfo.ChromaSubsampling = string.IsNullOrEmpty(chromaSubsampling) ? NotAvailableString : chromaSubsampling;
+                            if (!string.IsNullOrEmpty(chromaSubsampling))
+                            {
+                                imagePartList.Add(new() { ClassName = ChromaSubsamplingString, Content = chromaSubsampling });
+                            }
                             string bitDepth = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Image, index, "BitDepth/String", InfoKind.Text, InfoKind.Name));
-                            imageDetailInfo.BitDepth = string.IsNullOrEmpty(bitDepth) ? NotAvailableString : bitDepth;
+                            if (!string.IsNullOrEmpty(bitDepth))
+                            {
+                                imagePartList.Add(new() { ClassName = BitDepthString, Content = bitDepth });
+                            }
                             string compressionMode = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Image, 0, "Compression_Mode", InfoKind.Text, InfoKind.Name));
-                            imageDetailInfo.CompressionMode = string.IsNullOrEmpty(compressionMode) ? NotAvailableString : compressionMode;
+                            if (!string.IsNullOrEmpty(compressionMode))
+                            {
+                                imagePartList.Add(new() { ClassName = CompressionModeString, Content = compressionMode });
+                            }
                             string imageStreamSize = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Image, index, "StreamSize", InfoKind.Text, InfoKind.Name));
-                            imageDetailInfo.StreamSize = int.TryParse(imageStreamSize, out int imageStreamSizeValue) ? VolumeSizeHelper.ConvertVolumeSizeToString(imageStreamSizeValue) : string.IsNullOrEmpty(imageStreamSize) ? NotAvailableString : imageStreamSize;
-                            imageInformation.ImageDetailInfoList.Add(imageDetailInfo);
+                            if (int.TryParse(imageStreamSize, out int imageStreamSizeValue))
+                            {
+                                imagePartList.Add(new() { ClassName = StreamSizeString, Content = VolumeSizeHelper.ConvertVolumeSizeToString(imageStreamSizeValue) });
+                            }
+                            else if (!string.IsNullOrEmpty(imageStreamSize))
+                            {
+                                imagePartList.Add(new() { ClassName = StreamSizeString, Content = imageStreamSize });
+                            }
+                            imageInformation.ImagePartPageList.Add(imagePartList);
                         }
 
-                        if (GetExifMetadata(filePath) is ImageExifInfo imageExifInfo)
+                        // 图像信息——EXIF 部分
+                        if (GetExifInformationCollection(filePath) is ReadOnlyCollection<FileInformationInfoGroupModel> exifInformationCollection)
                         {
-                            imageInformation.ImageExifInfo = imageExifInfo;
+                            foreach (FileInformationInfoGroupModel fileInformationInfoGroupItem in exifInformationCollection)
+                            {
+                                imageInformation.ExifPartList.Add(fileInformationInfoGroupItem);
+                            }
                         }
 
-                        string imageOverviewInformation = await GetOverviewInformationAsync(handle);
-                        imageInformation.ImageOverviewInformation = string.IsNullOrEmpty(imageOverviewInformation) ? NotAvailableString : imageOverviewInformation;
+                        // 图像信息——总览部分
+                        if (await GetOverviewInformationAsync(handle) is string imageOverviewInformation && !string.IsNullOrEmpty(imageOverviewInformation))
+                        {
+                            imageInformation.OverviewInformation = imageOverviewInformation;
+                        }
                     }
                 }
                 catch (Exception e)
                 {
                     LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(GetImageInformationAsync), 1, e);
                 }
-
                 return imageInformation;
             });
         }
@@ -2887,7 +2741,6 @@ namespace ModernFormatConverter.Views.Pages
                 {
                     overviewInformation = rawOverviewInformation;
                 }
-
                 return overviewInformation;
             });
         }
@@ -2895,595 +2748,543 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 获取图片的 EXIF 信息
         /// </summary>
-        private ImageExifInfo GetExifMetadata(string imagePath)
+        private ReadOnlyCollection<FileInformationInfoGroupModel> GetExifInformationCollection(string imagePath)
         {
             try
             {
-                if (File.Exists(imagePath))
+                if (string.IsNullOrEmpty(imagePath) || !File.Exists(imagePath))
                 {
-                    BitmapDecoder bitmapDecoder = BitmapDecoder.Create(new Uri(filePath), BitmapCreateOptions.None, BitmapCacheOption.Default);
-                    if (bitmapDecoder.Frames.Count > 0)
+                    return default;
+                }
+
+                if (BitmapDecoder.Create(new Uri(filePath), BitmapCreateOptions.None, BitmapCacheOption.Default) is BitmapDecoder bitmapDecoder && bitmapDecoder.Frames.Count > 0)
+                {
+                    BitmapFrame bitmapFrame = bitmapDecoder.Frames[0];
+                    BitmapMetadata bitmapMetadata = bitmapFrame.Metadata as BitmapMetadata;
+                    List<FileInformationInfoGroupModel> exifInformationList = [];
+                    List<FileInformationInfoModel> ifd0List = [];
+                    List<FileInformationInfoModel> ifdList = [];
+                    List<FileInformationInfoModel> gpsList = [];
+
+                    // EXIF 信息——IFD0 部分
+                    if (!string.IsNullOrEmpty(bitmapMetadata.CameraManufacturer))
                     {
-                        BitmapFrame bitmapFrame = bitmapDecoder.Frames[0];
-                        BitmapMetadata bitmapMetadata = bitmapFrame.Metadata as BitmapMetadata;
-                        ImageExifInfo imageExifInfo = new()
+                        ifd0List.Add(new() { ClassName = CameraManufacturerString, Content = bitmapMetadata.CameraManufacturer });
+                    }
+                    if (!string.IsNullOrEmpty(bitmapMetadata.CameraModel))
+                    {
+                        ifd0List.Add(new() { ClassName = CameraModelString, Content = bitmapMetadata.CameraModel });
+                    }
+                    if (!string.IsNullOrEmpty(bitmapMetadata.DateTaken))
+                    {
+                        ifd0List.Add(new() { ClassName = DateTakenString, Content = bitmapMetadata.DateTaken });
+                    }
+                    ifd0List.Add(new() { ClassName = XResolutionString, Content = Convert.ToString(Convert.ToInt32(bitmapFrame.DpiX)) });
+                    ifd0List.Add(new() { ClassName = YResolutionString, Content = Convert.ToString(Convert.ToInt32(bitmapFrame.DpiY)) });
+                    ifd0List.Add(new() { ClassName = WidthString, Content = Convert.ToString(bitmapFrame.PixelWidth) });
+                    ifd0List.Add(new() { ClassName = HeightString, Content = Convert.ToString(bitmapFrame.PixelHeight) });
+                    string resolutionUnitQueryContent = GenerateWICQueryContent(bitmapMetadata, "ResolutionUnit");
+                    if (!string.IsNullOrEmpty(resolutionUnitQueryContent) && bitmapMetadata.ContainsQuery(resolutionUnitQueryContent) && bitmapMetadata.GetQuery(resolutionUnitQueryContent) is ushort resolutionUnit)
+                    {
+                        string resolutionUnitString = resolutionUnit switch
                         {
-                            CameraManufacturer = string.IsNullOrEmpty(bitmapMetadata.CameraManufacturer) ? NotAvailableString : bitmapMetadata.CameraManufacturer,
-                            CameraModel = string.IsNullOrEmpty(bitmapMetadata.CameraModel) ? NotAvailableString : bitmapMetadata.CameraModel,
-                            DateTaken = string.IsNullOrEmpty(bitmapMetadata.DateTaken) ? NotAvailableString : bitmapMetadata.DateTaken,
-                            XResolution = Convert.ToString(Convert.ToInt32(bitmapFrame.DpiX)),
-                            YResolution = Convert.ToString(Convert.ToInt32(bitmapFrame.DpiY)),
-                            Width = Convert.ToString(bitmapFrame.PixelWidth),
-                            Height = Convert.ToString(bitmapFrame.PixelHeight)
+                            1 => NoUnitString,
+                            2 => InchString,
+                            3 => CentimeterString,
+                            _ => string.Empty,
                         };
-                        string resolutionUnitQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.ResolutionUnit));
-                        if (bitmapMetadata.ContainsQuery(resolutionUnitQueryContent) && bitmapMetadata.GetQuery(resolutionUnitQueryContent) is ushort resolutionUnit)
+                        if (!string.IsNullOrEmpty(resolutionUnitString))
                         {
-                            imageExifInfo.ResolutionUnit = resolutionUnit switch
-                            {
-                                1 => NoUnitString,
-                                2 => InchString,
-                                3 => CentimeterString,
-                                _ => NotAvailableString,
-                            };
+                            ifd0List.Add(new() { ClassName = ResolutionUnitString, Content = resolutionUnitString });
                         }
-                        else
-                        {
-                            imageExifInfo.ResolutionUnit = NotAvailableString;
-                        }
-                        string exposureTimeQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.ExposureTime));
-                        if (bitmapMetadata.ContainsQuery(exposureTimeQueryContent) && bitmapMetadata.GetQuery(exposureTimeQueryContent) is ulong exposureTime)
-                        {
-                            uint numerator = (uint)(exposureTime & 0xFFFFFFFFF);
-                            uint denominator = (uint)(exposureTime >> 32);
-                            string exposureTimeString;
-                            if (denominator is not 0)
-                            {
-                                double exposure = (double)numerator / denominator;
-                                if (exposure >= 1)
-                                {
-                                    exposureTimeString = string.Format("{0:0.###} {1}", exposure, SecondString);
-                                }
-                                else
-                                {
-                                    int reciprocal = (int)Math.Round(1.0 / exposure);
-                                    exposureTimeString = string.Format("1/{0} {1}", reciprocal, SecondString);
-                                }
-                                imageExifInfo.ExposureTime = exposureTimeString;
-                            }
-                            else
-                            {
-                                imageExifInfo.ExposureTime = NotAvailableString;
-                            }
-                        }
-                        else
-                        {
-                            imageExifInfo.ExposureTime = NotAvailableString;
-                        }
-                        string shutterSpeedQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.ShutterSpeed));
-                        if (bitmapMetadata.ContainsQuery(shutterSpeedQueryContent) && bitmapMetadata.GetQuery(shutterSpeedQueryContent) is long shutterSpeed)
-                        {
-                            uint numerator = (uint)(shutterSpeed & 0xFFFFFFFFF);
-                            uint denominator = (uint)(shutterSpeed >> 32);
-                            string shutterSpeedString;
-                            if (denominator is not 0)
-                            {
-                                double apex = (double)numerator / denominator;
-                                double exposure = 1.0 / Math.Pow(2, apex);
-                                if (exposure >= 1)
-                                {
-                                    shutterSpeedString = string.Format("{0:0.###} {1}", exposure, SecondString);
-                                }
-                                else
-                                {
-                                    int reciprocal = (int)Math.Round(1.0 / exposure);
-                                    shutterSpeedString = string.Format("1/{0} {1}", reciprocal, SecondString);
-                                }
-                                imageExifInfo.ShutterSpeed = NotAvailableString;
-                            }
-                            else
-                            {
-                                imageExifInfo.ShutterSpeed = "0";
-                            }
-                        }
-                        else
-                        {
-                            imageExifInfo.ShutterSpeed = NotAvailableString;
-                        }
-                        string meteringModeQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.MeteringMode));
-                        if (bitmapMetadata.ContainsQuery(meteringModeQueryContent) && bitmapMetadata.GetQuery(meteringModeQueryContent) is ushort meteringMode)
-                        {
-                            imageExifInfo.MeteringMode = meteringMode switch
-                            {
-                                0 => UnknownString,
-                                1 => AverageString,
-                                2 => BimodalAverageString,
-                                3 => SpotString,
-                                4 => MultiSpotString,
-                                5 => PatternString,
-                                6 => PartialString,
-                                255 => OtherString,
-                                _ => UnknownString,
-                            };
-                        }
-                        else
-                        {
-                            imageExifInfo.MeteringMode = NotAvailableString;
-                        }
-                        string flashModeQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.FlashMode));
-                        if (bitmapMetadata.ContainsQuery(flashModeQueryContent) && bitmapMetadata.GetQuery(flashModeQueryContent) is ushort flashMode)
-                        {
-                            imageExifInfo.FlashMode = flashMode switch
-                            {
-                                0 => NoFlashString,
-                                1 => FlashString,
-                                5 => FlashNoStrobeReturnLightString,
-                                7 => FlashStrobeReturnLightString,
-                                9 => FlashForceString,
-                                13 => FlashForceNoStrobeReturnLightString,
-                                15 => FlashForceStrobeReturnLightString,
-                                16 => NoFlashForceString,
-                                24 => NoFlashAutoString,
-                                25 => FlashAutoString,
-                                29 => FlashAutoNoStrobeReturnLightString,
-                                31 => FlashAutoStrobeReturnLightString,
-                                32 => NoFlashFeatureString,
-                                65 => FlashRedEyeString,
-                                69 => FlashRedEyeNoStrobeReturnLightString,
-                                71 => FlashRedEyeStrobeReturnLightString,
-                                73 => FlashForceRedEyeString,
-                                77 => FlashForceRedEyeNoStrobeReturnLightString,
-                                79 => FlashForceRedEyeStrobeReturnLightString,
-                                89 => FlashAutoRedEyeString,
-                                93 => FlashAutoRedEyeNoStrobeReturnLightString,
-                                95 => FlashAutoRedEyeStrobeReturnLightString,
-                                _ => NotAvailableString,
-                            };
-                        }
-                        else
-                        {
-                            imageExifInfo.FlashMode = NotAvailableString;
-                        }
-                        string fNumberQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.FNumber));
-                        if (bitmapMetadata.ContainsQuery(fNumberQueryContent) && bitmapMetadata.GetQuery(fNumberQueryContent) is ulong fNumber)
-                        {
-                            uint numerator = (uint)(fNumber & 0xFFFFFFFF);
-                            uint denominator = (uint)(fNumber >> 32);
-                            imageExifInfo.FNumber = denominator > 0 ? string.Format("F/{0:0.0}", (double)numerator / denominator) : NotAvailableString;
-                        }
-                        else
-                        {
-                            imageExifInfo.FNumber = NotAvailableString;
-                        }
-                        string exposureProgramQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.ExposureProgram));
-                        if (bitmapMetadata.ContainsQuery(exposureProgramQueryContent) && bitmapMetadata.GetQuery(exposureProgramQueryContent) is ushort exposureProgram)
-                        {
-                            imageExifInfo.ExposureProgram = exposureProgram switch
-                            {
-                                0 => UnknownString,
-                                1 => ManualString,
-                                2 => NormalString,
-                                3 => AperturePriorityString,
-                                4 => ShutterPriorityString,
-                                5 => CreateProgramString,
-                                6 => OperationProgramString,
-                                7 => VerticalModeString,
-                                8 => HorizontalModeString,
-                                9 => ReservedString,
-                                _ => NotAvailableString,
-                            };
-                        }
-                        string spectralSenseQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.SpectralSense));
-                        imageExifInfo.SpectralSense = bitmapMetadata.ContainsQuery(spectralSenseQueryContent) && bitmapMetadata.GetQuery(spectralSenseQueryContent) is string spectralSense ? spectralSense : NotAvailableString;
-                        string isoSpeedQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.ISOSpeed));
-                        imageExifInfo.ISOSpeed = bitmapMetadata.ContainsQuery(isoSpeedQueryContent) && bitmapMetadata.GetQuery(isoSpeedQueryContent) is ushort isoSpeed ? Convert.ToString(isoSpeed) : NotAvailableString;
-                        string ocefQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.OECF));
-                        if (bitmapMetadata.ContainsQuery(ocefQueryContent) && bitmapMetadata.GetQuery(ocefQueryContent) is BitmapMetadataBlob ocefMetadataBlob)
-                        {
-                            byte[] ocefBlobBytes = ocefMetadataBlob.GetBlobValue();
-                            imageExifInfo.OECF = Encoding.ASCII.GetString(ocefBlobBytes);
-                        }
-                        else
-                        {
-                            imageExifInfo.OECF = NotAvailableString;
-                        }
-                        string versionQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.Version));
-                        imageExifInfo.Version = bitmapMetadata.ContainsQuery(versionQueryContent) && bitmapMetadata.GetQuery(versionQueryContent) is string version ? version : NotAvailableString;
-                        if (bitmapMetadata.ContainsQuery(versionQueryContent) && bitmapMetadata.GetQuery(versionQueryContent) is object versionObject)
-                        {
-                            if (versionObject is string versionString)
-                            {
-                                imageExifInfo.Version = versionString;
-                            }
-                            else if (versionObject is BitmapMetadataBlob verMetadataBlob)
-                            {
-                                byte[] versionBytes = verMetadataBlob.GetBlobValue();
-                                imageExifInfo.Version = Encoding.ASCII.GetString(versionBytes, 0, 4);
-                            }
-                            else
-                            {
-                                imageExifInfo.Version = NotAvailableString;
-                            }
-                        }
-                        string compressionConfigQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.CompressionConfig));
-                        if (bitmapMetadata.ContainsQuery(compressionConfigQueryContent) && bitmapMetadata.GetQuery(compressionConfigQueryContent) is BitmapMetadataBlob compressionConfigMetadataBlob)
-                        {
-                            byte[] compressionConfigBytes = compressionConfigMetadataBlob.GetBlobValue();
-                            string[] bitmap = ["", "Y", "Cb", "Cr", "R", "G", "B"];
-                            StringBuilder compConfigBuilder = new();
-
-                            foreach (byte compressionConfig in compressionConfigBytes)
-                            {
-                                if (compressionConfig is 0)
-                                {
-                                    continue;
-                                }
-
-                                if (compressionConfig < bitmap.Length)
-                                {
-                                    compConfigBuilder.Append(bitmap[compressionConfig] + " ");
-                                }
-                                else
-                                {
-                                    compConfigBuilder.Append($"[{compressionConfig}] ");
-                                }
-                            }
-                            imageExifInfo.CompressionConfig = compConfigBuilder.ToString();
-                        }
-                        else
-                        {
-                            imageExifInfo.CompressionConfig = NotAvailableString;
-                        }
-                        string compressionBitsPerPixelQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.CompressionBitsPerPixel));
-                        if (bitmapMetadata.ContainsQuery(compressionBitsPerPixelQueryContent) && bitmapMetadata.GetQuery(compressionBitsPerPixelQueryContent) is ulong compressionBitsPerPixel)
-                        {
-                            uint numerator = (uint)(compressionBitsPerPixel & 0xFFFFFFFF);
-                            uint denominator = (uint)(compressionBitsPerPixel >> 32);
-                            imageExifInfo.CompressionBitsPerPixel = denominator > 0 ? string.Format("{0:0.##}", (double)numerator / denominator) : "0";
-                        }
-                        else
-                        {
-                            imageExifInfo.CompressionBitsPerPixel = NotAvailableString;
-                        }
-                        string apertureQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.Aperture));
-                        if (bitmapMetadata.ContainsQuery(apertureQueryContent) && bitmapMetadata.GetQuery(apertureQueryContent) is ulong aperture)
-                        {
-                            uint numerator = (uint)(aperture & 0xFFFFFFFF);
-                            uint denominator = (uint)(aperture >> 32);
-                            imageExifInfo.Aperture = denominator is not 0 ? Convert.ToString((double)numerator / denominator) : "0";
-                        }
-                        else
-                        {
-                            imageExifInfo.Aperture = NotAvailableString;
-                        }
-                        string brightnessQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.Brightness));
-                        if (bitmapMetadata.ContainsQuery(brightnessQueryContent) && bitmapMetadata.GetQuery(brightnessQueryContent) is long brightness)
-                        {
-                            uint numerator = (uint)(brightness & 0xFFFFFFFF);
-                            uint denominator = (uint)(brightness >> 32);
-                            imageExifInfo.Brightness = denominator is not 0 ? Convert.ToString((double)numerator / denominator) : "0";
-                        }
-                        else
-                        {
-                            imageExifInfo.Brightness = NotAvailableString;
-                        }
-                        string exposureCompensationQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.ExposureCompensation));
-                        if (bitmapMetadata.ContainsQuery(exposureCompensationQueryContent) && bitmapMetadata.GetQuery(exposureCompensationQueryContent) is long exposureCompensation)
-                        {
-                            uint numerator = (uint)(exposureCompensation & 0xFFFFFFFF);
-                            uint denominator = (uint)(exposureCompensation >> 32);
-                            imageExifInfo.ExposureCompensation = denominator is not 0 ? Convert.ToString((double)numerator / denominator) : "0";
-                        }
-                        else
-                        {
-                            imageExifInfo.ExposureCompensation = NotAvailableString;
-                        }
-                        string maxApertureQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.MaxAperture));
-                        if (bitmapMetadata.ContainsQuery(maxApertureQueryContent) && bitmapMetadata.GetQuery(maxApertureQueryContent) is ulong maxAperture)
-                        {
-                            uint numerator = (uint)(maxAperture & 0xFFFFFFFF);
-                            uint denominator = (uint)(maxAperture >> 32);
-                            imageExifInfo.MaxAperture = denominator is not 0 ? Convert.ToString((double)numerator / denominator) : "0";
-                        }
-                        else
-                        {
-                            imageExifInfo.MaxAperture = NotAvailableString;
-                        }
-                        string subjectDistQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.SubjectDistance));
-                        if (bitmapMetadata.ContainsQuery(subjectDistQueryContent) && bitmapMetadata.GetQuery(subjectDistQueryContent) is ulong subjectDist)
-                        {
-                            uint numerator = (uint)(subjectDist & 0xFFFFFFFF);
-                            uint denominator = (uint)(subjectDist >> 32);
-                            imageExifInfo.SubjectDistance = denominator is not 0 ? string.Format("{0} {1}", Convert.ToString((double)numerator / denominator), MeterString) : string.Format("{0} {1}", "0", MeterString);
-                        }
-                        else
-                        {
-                            imageExifInfo.SubjectDistance = NotAvailableString;
-                        }
-                        string lightSourceQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.LightSource));
-                        if (bitmapMetadata.ContainsQuery(lightSourceQueryContent) && bitmapMetadata.GetQuery(lightSourceQueryContent) is ushort lightSource)
-                        {
-                            imageExifInfo.LightSource = lightSource switch
-                            {
-                                0 => UnknownString,
-                                1 => SunlightString,
-                                2 => FluorescentLampString,
-                                3 => IncandescentLampString,
-                                10 => FlashLampString,
-                                17 => StandardLightAString,
-                                18 => StandardLightBString,
-                                19 => StandardLightCString,
-                                20 => StandardLightD55String,
-                                21 => StandardLightD65String,
-                                22 => StandardLightD75String,
-                                255 => OtherString,
-                                _ => NotAvailableString,
-                            };
-                        }
-                        else
-                        {
-                            imageExifInfo.LightSource = NotAvailableString;
-                        }
-                        string focalLengthQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.FocalLength));
-                        if (bitmapMetadata.ContainsQuery(focalLengthQueryContent) && bitmapMetadata.GetQuery(focalLengthQueryContent) is ulong focalLength)
-                        {
-                            uint numerator = (uint)(focalLength & 0xFFFFFFFF);
-                            uint denominator = (uint)(focalLength >> 32);
-                            imageExifInfo.FocalLength = denominator is not 0 ? string.Format("{0} {1}", Convert.ToString((double)numerator / denominator), MillimeterString) : string.Format("{0} {1}", "0", MillimeterString);
-                        }
-                        else
-                        {
-                            imageExifInfo.FocalLength = NotAvailableString;
-                        }
-                        string flashPixVersionQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.FlashPixVersion));
-                        if (bitmapMetadata.ContainsQuery(flashPixVersionQueryContent) && bitmapMetadata.GetQuery(flashPixVersionQueryContent) is object flashPixVersionObject)
-                        {
-                            if (flashPixVersionObject is string flashPixVersionString)
-                            {
-                                imageExifInfo.FlashPixVersion = flashPixVersionString;
-                            }
-                            else if (flashPixVersionObject is BitmapMetadataBlob flashPixVersionMetadataBlob)
-                            {
-                                byte[] flashPixVersionBytes = flashPixVersionMetadataBlob.GetBlobValue();
-                                imageExifInfo.FlashPixVersion = Encoding.ASCII.GetString(flashPixVersionBytes, 0, 4);
-                            }
-                            else
-                            {
-                                imageExifInfo.FlashPixVersion = NotAvailableString;
-                            }
-                        }
-                        else
-                        {
-                            imageExifInfo.FlashPixVersion = NotAvailableString;
-                        }
-                        string colorIndicatesQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.ColorIndicates));
-                        if (bitmapMetadata.ContainsQuery(colorIndicatesQueryContent) && bitmapMetadata.GetQuery(colorIndicatesQueryContent) is ushort colorIndicates)
-                        {
-                            imageExifInfo.ColorIndicates = colorIndicates switch
-                            {
-                                1 => "sRGB",
-                                65535 => "Uncalibrated",
-                                _ => UnknownString,
-                            };
-                        }
-                        else
-                        {
-                            imageExifInfo.ColorIndicates = NotAvailableString;
-                        }
-                        string flashEnergyQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.FlashEnergy));
-                        if (bitmapMetadata.ContainsQuery(flashEnergyQueryContent) && bitmapMetadata.GetQuery(flashEnergyQueryContent) is ulong flashEnergy)
-                        {
-                            uint numerator = (uint)(flashEnergy & 0xFFFFFFFF);
-                            uint denominator = (uint)(flashEnergy >> 32);
-                            imageExifInfo.FlashEnergy = denominator is not 0 ? Convert.ToString((double)numerator / denominator) : "0";
-                        }
-                        else
-                        {
-                            imageExifInfo.FlashEnergy = NotAvailableString;
-                        }
-                        string spatialFrequencyResponseQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.SpatialFrequencyResponse));
-                        if (bitmapMetadata.ContainsQuery(spatialFrequencyResponseQueryContent) && bitmapMetadata.GetQuery(spatialFrequencyResponseQueryContent) is BitmapMetadataBlob spatialFrequencyResponseMetadataBlob)
-                        {
-                            byte[] spatialFrequencyResponseBytes = spatialFrequencyResponseMetadataBlob.GetBlobValue();
-                            imageExifInfo.SpatialFrequencyResponse = Encoding.ASCII.GetString(spatialFrequencyResponseBytes);
-                        }
-                        else
-                        {
-                            imageExifInfo.SpatialFrequencyResponse = NotAvailableString;
-                        }
-                        string focalLengthIn35mmFormatQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.FocalLengthIn35mmFormat));
-                        imageExifInfo.FocalLengthIn35mmFormat = bitmapMetadata.ContainsQuery(focalLengthIn35mmFormatQueryContent) && bitmapMetadata.GetQuery(focalLengthIn35mmFormatQueryContent) is ushort focalLengthIn35mmFormat ? string.Format("{0} {1}", focalLengthIn35mmFormat, MillimeterString) : NotAvailableString;
-                        string exposureIndexQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.ExposureIndex));
-                        if (bitmapMetadata.ContainsQuery(exposureIndexQueryContent) && bitmapMetadata.GetQuery(exposureIndexQueryContent) is ulong exposureIndex)
-                        {
-                            uint numerator = (uint)(exposureIndex & 0xFFFFFFFFF);
-                            uint denominator = (uint)(exposureIndex >> 32);
-                            imageExifInfo.ExposureIndex = denominator is not 0 ? Convert.ToString((double)numerator / denominator) : "0";
-                        }
-                        else
-                        {
-                            imageExifInfo.ExposureIndex = NotAvailableString;
-                        }
-                        string senseMethodQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.SenseMethod));
-                        if (bitmapMetadata.ContainsQuery(senseMethodQueryContent) && bitmapMetadata.GetQuery(senseMethodQueryContent) is ushort senseMethod)
-                        {
-                            imageExifInfo.SenseMethod = senseMethod switch
-                            {
-                                1 => UnknownString,
-                                2 => OneChipColorAreaSensorString,
-                                3 => TwoChipColorAreaSensorString,
-                                4 => ThreeChipColorAreaSensorString,
-                                5 => ColorSequentialAreaSensorString,
-                                7 => TrilinearSensorString,
-                                8 => ColorSequentialLinearSensorString,
-                                _ => NotAvailableString,
-                            };
-                        }
-                        else
-                        {
-                            imageExifInfo.SenseMethod = NotAvailableString;
-                        }
-                        string senceTypeQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.SceneType));
-                        if (bitmapMetadata.ContainsQuery(senceTypeQueryContent) && bitmapMetadata.GetQuery(senceTypeQueryContent) is byte senceType)
-                        {
-                            imageExifInfo.SceneType = senceType switch
-                            {
-                                1 => DirectlyPhotographedString,
-                                _ => UnknownString,
-                            };
-                        }
-                        else
-                        {
-                            imageExifInfo.SceneType = NotAvailableString;
-                        }
-                        string cfaPatternQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.CfaPattern));
-                        if (bitmapMetadata.ContainsQuery(cfaPatternQueryContent) && bitmapMetadata.GetQuery(cfaPatternQueryContent) is BitmapMetadataBlob cfaPatternMetadataBlob)
-                        {
-                            byte[] cfaPatternBytes = cfaPatternMetadataBlob.GetBlobValue();
-                            imageExifInfo.CfaPattern = Encoding.ASCII.GetString(cfaPatternBytes);
-                        }
-                        else
-                        {
-                            imageExifInfo.CfaPattern = NotAvailableString;
-                        }
-                        string whiteBalanceQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.WhiteBalance));
-                        if (bitmapMetadata.ContainsQuery(whiteBalanceQueryContent) && bitmapMetadata.GetQuery(whiteBalanceQueryContent) is ushort whiteBalance)
-                        {
-                            imageExifInfo.WhiteBalance = whiteBalance switch
-                            {
-                                0 => AutoString,
-                                1 => ManualString,
-                                _ => NotAvailableString,
-                            };
-                        }
-                        else
-                        {
-                            imageExifInfo.WhiteBalance = NotAvailableString;
-                        }
-                        string gpsLatitudeRefQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.GPSLatitudeRef));
-                        if (bitmapMetadata.ContainsQuery(gpsLatitudeRefQueryContent) && bitmapMetadata.GetQuery(gpsLatitudeRefQueryContent) is string gpsLatitudeRef)
-                        {
-                            imageExifInfo.GPSLatitudeRef = gpsLatitudeRef switch
-                            {
-                                "N" => NorthLatitudeString,
-                                "S" => SouthLatitudeString,
-                                _ => NotAvailableString,
-                            };
-                        }
-                        else
-                        {
-                            imageExifInfo.GPSLatitudeRef = NotAvailableString;
-                        }
-                        string gpsLatitudeQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.GPSLatitude));
-                        if (bitmapMetadata.ContainsQuery(gpsLatitudeQueryContent) && bitmapMetadata.GetQuery(gpsLatitudeQueryContent) is ulong[] gpsLatitude && gpsLatitude.Length is 3)
-                        {
-                            uint degreeNumerator = (uint)(gpsLatitude[0] >> 32);
-                            uint degreeDenominator = (uint)(gpsLatitude[0] & 0xFFFFFFFF);
-                            uint minuteNumerator = (uint)(gpsLatitude[1] >> 32);
-                            uint minuteDenominator = (uint)(gpsLatitude[1] & 0xFFFFFFFF);
-                            uint secondNumerator = (uint)(gpsLatitude[2] >> 32);
-                            uint secondDenominator = (uint)(gpsLatitude[2] & 0xFFFFFFFF);
-                            uint degree = degreeNumerator is not 0 ? degreeDenominator / degreeNumerator : 0;
-                            uint minute = minuteNumerator is not 0 ? minuteDenominator / minuteNumerator : 0;
-                            uint second = secondNumerator is not 0 ? secondDenominator / secondNumerator : 0;
-                            imageExifInfo.GPSLatitude = (degree + minute / 60.0 + second / 3600.0).ToString("F6", CultureInfo.InvariantCulture);
-                        }
-                        else
-                        {
-                            imageExifInfo.GPSLatitude = NotAvailableString;
-                        }
-                        string gpsLongitudeRefQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.GPSLongitudeRef));
-                        if (bitmapMetadata.ContainsQuery(gpsLongitudeRefQueryContent) && bitmapMetadata.GetQuery(gpsLongitudeRefQueryContent) is string gpsLongitudeRef)
-                        {
-                            imageExifInfo.GPSLongitudeRef = gpsLongitudeRef switch
-                            {
-                                "W" => WestLongitudeString,
-                                "E" => EastLongitudeString,
-                                _ => NotAvailableString,
-                            };
-                        }
-                        else
-                        {
-                            imageExifInfo.GPSLongitudeRef = NotAvailableString;
-                        }
-                        string gpsLongitudeQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.GPSLongitude));
-                        if (bitmapMetadata.ContainsQuery(gpsLongitudeQueryContent) && bitmapMetadata.GetQuery(gpsLongitudeQueryContent) is ulong[] gpsLongitude && gpsLongitude.Length is 3)
-                        {
-                            uint degreeNumerator = (uint)(gpsLongitude[0] >> 32);
-                            uint degreeDenominator = (uint)(gpsLongitude[0] & 0xFFFFFFFF);
-                            uint minuteNumerator = (uint)(gpsLongitude[1] >> 32);
-                            uint minuteDenominator = (uint)(gpsLongitude[1] & 0xFFFFFFFF);
-                            uint secondNumerator = (uint)(gpsLongitude[2] >> 32);
-                            uint secondDenominator = (uint)(gpsLongitude[2] & 0xFFFFFFFF);
-                            uint degree = degreeNumerator is not 0 ? degreeDenominator / degreeNumerator : 0;
-                            uint minute = minuteNumerator is not 0 ? minuteDenominator / minuteNumerator : 0;
-                            uint second = secondNumerator is not 0 ? secondDenominator / secondNumerator : 0;
-                            imageExifInfo.GPSLongitude = (degree + minute / 60.0 + second / 3600.0).ToString("F6", CultureInfo.InvariantCulture);
-                        }
-                        else
-                        {
-                            imageExifInfo.GPSLongitude = NotAvailableString;
-                        }
-                        string gpsAltitudeRefQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.GPSAltitudeRef));
-                        if (bitmapMetadata.ContainsQuery(gpsAltitudeRefQueryContent) && bitmapMetadata.GetQuery(gpsAltitudeRefQueryContent) is byte gpsAltitudeRef)
-                        {
-                            imageExifInfo.GPSAltitudeRef = gpsAltitudeRef switch
-                            {
-                                0 => SeaLevelAboveString,
-                                1 => SeaLevelBelowString,
-                                _ => NotAvailableString,
-                            };
-                        }
-                        else
-                        {
-                            imageExifInfo.GPSAltitudeRef = NotAvailableString;
-                        }
-                        string gpsAltitudeQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.GPSAltitude));
-                        if (bitmapMetadata.ContainsQuery(gpsAltitudeQueryContent) && bitmapMetadata.GetQuery(gpsAltitudeQueryContent) is ulong gpsAltitude)
-                        {
-                            uint numerator = (uint)(gpsAltitude >> 32);
-                            uint denominator = (uint)(gpsAltitude & 0xFFFFFFFF);
-                            imageExifInfo.GPSAltitude = denominator is not 0 ? string.Format("{0} {1}", Convert.ToString((double)numerator / denominator), MeterString) : string.Format("{0} {1}", "0", MeterString);
-                        }
-                        else
-                        {
-                            imageExifInfo.GPSAltitude = NotAvailableString;
-                        }
-                        string gpsTimeStampQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.GPSTimeStamp));
-                        if (bitmapMetadata.ContainsQuery(gpsTimeStampQueryContent) && bitmapMetadata.GetQuery(gpsTimeStampQueryContent) is ulong[] gpsTimeStamp && gpsTimeStamp.Length is 3)
-                        {
-                            uint hourNumerator = (uint)(gpsTimeStamp[0] >> 32);
-                            uint hourDenominator = (uint)(gpsTimeStamp[0] & 0xFFFFFFFF);
-                            uint minuteNumerator = (uint)(gpsTimeStamp[1] >> 32);
-                            uint minuteDenominator = (uint)(gpsTimeStamp[1] & 0xFFFFFFFF);
-                            uint secondNumerator = (uint)(gpsTimeStamp[2] >> 32);
-                            uint secondDenominator = (uint)(gpsTimeStamp[2] & 0xFFFFFFFF);
-                            if (hourNumerator is 0 || minuteNumerator is 0 || secondNumerator is 0)
-                            {
-                                imageExifInfo.GPSTimeStamp = NotAvailableString;
-                            }
-                            else
-                            {
-                                uint hour = hourNumerator is not 0 ? hourDenominator / hourNumerator : 0;
-                                uint minute = minuteNumerator is not 0 ? minuteDenominator / minuteNumerator : 0;
-                                uint second = secondNumerator is not 0 ? secondDenominator / secondNumerator : 0;
-                                imageExifInfo.GPSTimeStamp = string.Format("{0}:{1}:{2}", hour, minute, second);
-                            }
-                        }
-                        else
-                        {
-                            imageExifInfo.GPSTimeStamp = NotAvailableString;
-                        }
-                        string gpsProcessingMethodQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.GPSProcessingMethod));
-                        imageExifInfo.GPSProcessingMethod = bitmapMetadata.ContainsQuery(gpsProcessingMethodQueryContent) && bitmapMetadata.GetQuery(gpsProcessingMethodQueryContent) is string gpsProcessingMethod ? gpsProcessingMethod : NotAvailableString;
-                        string gpsDateStampQueryContent = GenerateWICQueryContent(bitmapMetadata, nameof(imageExifInfo.GPSDateStamp));
-                        imageExifInfo.GPSDateStamp = bitmapMetadata.ContainsQuery(gpsDateStampQueryContent) && bitmapMetadata.GetQuery(gpsDateStampQueryContent) is string gpsDateStamp && DateTime.TryParseExact(gpsDateStamp, "yyyy:MM:dd", null, DateTimeStyles.None, out DateTime gpsDate) ? gpsDate.ToString("yyyy/MM/dd") : NotAvailableString;
-                        return imageExifInfo;
                     }
-                    else
+                    if (ifd0List.Count > 0)
                     {
-                        return null;
+                        exifInformationList.Add(new() { GroupName = IFD0String, FileInformationInfoList = ifd0List });
                     }
+
+                    // EXIF 信息——ExifIFD 部分
+                    string exposureTimeQueryContent = GenerateWICQueryContent(bitmapMetadata, "ExposureTime");
+                    if (!string.IsNullOrEmpty(exposureTimeQueryContent) && bitmapMetadata.ContainsQuery(exposureTimeQueryContent) && bitmapMetadata.GetQuery(exposureTimeQueryContent) is ulong exposureTime)
+                    {
+                        uint numerator = (uint)(exposureTime & 0xFFFFFFFFF);
+                        uint denominator = (uint)(exposureTime >> 32);
+                        string exposureTimeString = string.Empty;
+                        if (denominator is not 0)
+                        {
+                            double exposure = (double)numerator / denominator;
+                            if (exposure >= 1)
+                            {
+                                exposureTimeString = string.Format("{0:0.###} {1}", exposure, SecondString);
+                            }
+                            else
+                            {
+                                int reciprocal = (int)Math.Round(1.0 / exposure);
+                                exposureTimeString = string.Format("1/{0} {1}", reciprocal, SecondString);
+                            }
+                        }
+                        if (!string.IsNullOrEmpty(exposureTimeString))
+                        {
+                            ifdList.Add(new() { ClassName = ExposureTimeString, Content = exposureTimeString });
+                        }
+                    }
+                    string shutterSpeedQueryContent = GenerateWICQueryContent(bitmapMetadata, "ShutterSpeed");
+                    if (!string.IsNullOrEmpty(shutterSpeedQueryContent) && bitmapMetadata.ContainsQuery(shutterSpeedQueryContent) && bitmapMetadata.GetQuery(shutterSpeedQueryContent) is long shutterSpeed)
+                    {
+                        uint numerator = (uint)(shutterSpeed & 0xFFFFFFFFF);
+                        uint denominator = (uint)(shutterSpeed >> 32);
+                        string shutterSpeedString = string.Empty;
+                        if (denominator is not 0)
+                        {
+                            double apex = (double)numerator / denominator;
+                            double exposure = 1.0 / Math.Pow(2, apex);
+                            if (exposure >= 1)
+                            {
+                                shutterSpeedString = string.Format("{0:0.###} {1}", exposure, SecondString);
+                            }
+                            else
+                            {
+                                int reciprocal = (int)Math.Round(1.0 / exposure);
+                                shutterSpeedString = string.Format("1/{0} {1}", reciprocal, SecondString);
+                            }
+                        }
+                        if (!string.IsNullOrEmpty(shutterSpeedString))
+                        {
+                            ifdList.Add(new() { ClassName = ShutterSpeedString, Content = shutterSpeedString });
+                        }
+                    }
+                    string meteringModeQueryContent = GenerateWICQueryContent(bitmapMetadata, "MeteringMode");
+                    if (!string.IsNullOrEmpty(meteringModeQueryContent) && bitmapMetadata.ContainsQuery(meteringModeQueryContent) && bitmapMetadata.GetQuery(meteringModeQueryContent) is ushort meteringMode)
+                    {
+                        string meteringModeString = meteringMode switch
+                        {
+                            0 => UnknownString,
+                            1 => AverageString,
+                            2 => BimodalAverageString,
+                            3 => SpotString,
+                            4 => MultiSpotString,
+                            5 => PatternString,
+                            6 => PartialString,
+                            255 => OtherString,
+                            _ => string.Empty,
+                        };
+                        if (!string.IsNullOrEmpty(meteringModeString))
+                        {
+                            ifdList.Add(new() { ClassName = MeteringModeString, Content = meteringModeString });
+                        }
+                    }
+                    string flashModeQueryContent = GenerateWICQueryContent(bitmapMetadata, "FlashMode");
+                    if (!string.IsNullOrEmpty(flashModeQueryContent) && bitmapMetadata.ContainsQuery(flashModeQueryContent) && bitmapMetadata.GetQuery(flashModeQueryContent) is ushort flashMode)
+                    {
+                        string flashModeString = flashMode switch
+                        {
+                            0 => NoFlashString,
+                            1 => FlashString,
+                            5 => FlashNoStrobeReturnLightString,
+                            7 => FlashStrobeReturnLightString,
+                            9 => FlashForceString,
+                            13 => FlashForceNoStrobeReturnLightString,
+                            15 => FlashForceStrobeReturnLightString,
+                            16 => NoFlashForceString,
+                            24 => NoFlashAutoString,
+                            25 => FlashAutoString,
+                            29 => FlashAutoNoStrobeReturnLightString,
+                            31 => FlashAutoStrobeReturnLightString,
+                            32 => NoFlashFeatureString,
+                            65 => FlashRedEyeString,
+                            69 => FlashRedEyeNoStrobeReturnLightString,
+                            71 => FlashRedEyeStrobeReturnLightString,
+                            73 => FlashForceRedEyeString,
+                            77 => FlashForceRedEyeNoStrobeReturnLightString,
+                            79 => FlashForceRedEyeStrobeReturnLightString,
+                            89 => FlashAutoRedEyeString,
+                            93 => FlashAutoRedEyeNoStrobeReturnLightString,
+                            95 => FlashAutoRedEyeStrobeReturnLightString,
+                            _ => string.Empty,
+                        };
+                        if (!string.IsNullOrEmpty(flashModeString))
+                        {
+                            ifdList.Add(new() { ClassName = FlashModeString, Content = flashModeString });
+                        }
+                    }
+                    string fNumberQueryContent = GenerateWICQueryContent(bitmapMetadata, "FNumber");
+                    if (!string.IsNullOrEmpty(fNumberQueryContent) && bitmapMetadata.ContainsQuery(fNumberQueryContent) && bitmapMetadata.GetQuery(fNumberQueryContent) is ulong fNumber)
+                    {
+                        uint numerator = (uint)(fNumber & 0xFFFFFFFF);
+                        uint denominator = (uint)(fNumber >> 32);
+                        if (denominator > 0)
+                        {
+                            ifdList.Add(new() { ClassName = FNumberString, Content = string.Format("F/{0:0.0}", (double)numerator / denominator) });
+                        }
+                    }
+                    string exposureProgramQueryContent = GenerateWICQueryContent(bitmapMetadata, "ExposureProgram");
+                    if (!string.IsNullOrEmpty(exposureProgramQueryContent) && bitmapMetadata.ContainsQuery(exposureProgramQueryContent) && bitmapMetadata.GetQuery(exposureProgramQueryContent) is ushort exposureProgram)
+                    {
+                        string exposureProgramString = exposureProgram switch
+                        {
+                            0 => UnknownString,
+                            1 => ManualString,
+                            2 => NormalString,
+                            3 => AperturePriorityString,
+                            4 => ShutterPriorityString,
+                            5 => CreateProgramString,
+                            6 => OperationProgramString,
+                            7 => VerticalModeString,
+                            8 => HorizontalModeString,
+                            9 => ReservedString,
+                            _ => string.Empty,
+                        };
+                        if (!string.IsNullOrEmpty(exposureProgramString))
+                        {
+                            ifdList.Add(new() { ClassName = ExposureProgramString, Content = exposureProgramString });
+                        }
+                    }
+                    string spectralSenseQueryContent = GenerateWICQueryContent(bitmapMetadata, "SpectralSense");
+                    if (!string.IsNullOrEmpty(spectralSenseQueryContent) && bitmapMetadata.ContainsQuery(spectralSenseQueryContent) && bitmapMetadata.GetQuery(spectralSenseQueryContent) is string spectralSense && !string.IsNullOrEmpty(spectralSense))
+                    {
+                        ifdList.Add(new() { ClassName = SpectralSenseString, Content = spectralSense });
+                    }
+                    string isoSpeedQueryContent = GenerateWICQueryContent(bitmapMetadata, "ISOSpeed");
+                    if (!string.IsNullOrEmpty(isoSpeedQueryContent) && bitmapMetadata.ContainsQuery(isoSpeedQueryContent) && bitmapMetadata.GetQuery(isoSpeedQueryContent) is ushort isoSpeed)
+                    {
+                        ifdList.Add(new() { ClassName = ISOSpeedString, Content = Convert.ToString(isoSpeed) });
+                    }
+                    string ocefQueryContent = GenerateWICQueryContent(bitmapMetadata, "OECF");
+                    if (!string.IsNullOrEmpty(ocefQueryContent) && bitmapMetadata.ContainsQuery(ocefQueryContent) && bitmapMetadata.GetQuery(ocefQueryContent) is BitmapMetadataBlob ocefMetadataBlob)
+                    {
+                        byte[] ocefBlobBytes = ocefMetadataBlob.GetBlobValue();
+                        ifdList.Add(new() { ClassName = OECFString, Content = Encoding.ASCII.GetString(ocefBlobBytes) });
+                    }
+                    string versionQueryContent = GenerateWICQueryContent(bitmapMetadata, "Version");
+                    if (!string.IsNullOrEmpty(versionQueryContent) && bitmapMetadata.ContainsQuery(versionQueryContent) && bitmapMetadata.GetQuery(versionQueryContent) is object versionObject)
+                    {
+                        if (versionObject is string versionString)
+                        {
+                            ifdList.Add(new() { ClassName = VersionString, Content = versionString });
+                        }
+                        else if (versionObject is BitmapMetadataBlob verMetadataBlob)
+                        {
+                            byte[] versionBytes = verMetadataBlob.GetBlobValue();
+                            ifdList.Add(new() { ClassName = VersionString, Content = Encoding.ASCII.GetString(versionBytes, 0, 4) });
+                        }
+                    }
+                    string compressionConfigQueryContent = GenerateWICQueryContent(bitmapMetadata, "CompressionConfig");
+                    if (!string.IsNullOrEmpty(compressionConfigQueryContent) && bitmapMetadata.ContainsQuery(compressionConfigQueryContent) && bitmapMetadata.GetQuery(compressionConfigQueryContent) is BitmapMetadataBlob compressionConfigMetadataBlob)
+                    {
+                        byte[] compressionConfigBytes = compressionConfigMetadataBlob.GetBlobValue();
+                        string[] bitmap = ["", "Y", "Cb", "Cr", "R", "G", "B"];
+                        StringBuilder compConfigBuilder = new();
+
+                        foreach (byte compressionConfig in compressionConfigBytes)
+                        {
+                            if (compressionConfig is 0)
+                            {
+                                continue;
+                            }
+
+                            if (compressionConfig < bitmap.Length)
+                            {
+                                compConfigBuilder.Append(bitmap[compressionConfig] + " ");
+                            }
+                            else
+                            {
+                                compConfigBuilder.Append($"[{compressionConfig}] ");
+                            }
+                        }
+                        ifdList.Add(new() { ClassName = CompressionConfigString, Content = compConfigBuilder.ToString() });
+                    }
+                    string compressionBitsPerPixelQueryContent = GenerateWICQueryContent(bitmapMetadata, "CompressionBitsPerPixel");
+                    if (!string.IsNullOrEmpty(compressionBitsPerPixelQueryContent) && bitmapMetadata.ContainsQuery(compressionBitsPerPixelQueryContent) && bitmapMetadata.GetQuery(compressionBitsPerPixelQueryContent) is ulong compressionBitsPerPixel)
+                    {
+                        uint numerator = (uint)(compressionBitsPerPixel & 0xFFFFFFFF);
+                        uint denominator = (uint)(compressionBitsPerPixel >> 32);
+                        ifdList.Add(new() { ClassName = CompressionBitsPerPixelString, Content = denominator > 0 ? string.Format("{0:0.##}", (double)numerator / denominator) : "0" });
+                    }
+                    string apertureQueryContent = GenerateWICQueryContent(bitmapMetadata, "Aperture");
+                    if (!string.IsNullOrEmpty(apertureQueryContent) && bitmapMetadata.ContainsQuery(apertureQueryContent) && bitmapMetadata.GetQuery(apertureQueryContent) is ulong aperture)
+                    {
+                        uint numerator = (uint)(aperture & 0xFFFFFFFF);
+                        uint denominator = (uint)(aperture >> 32);
+                        ifdList.Add(new() { ClassName = ApertureString, Content = denominator is not 0 ? Convert.ToString((double)numerator / denominator) : "0" });
+                    }
+                    string brightnessQueryContent = GenerateWICQueryContent(bitmapMetadata, "Brightness");
+                    if (!string.IsNullOrEmpty(brightnessQueryContent) && bitmapMetadata.ContainsQuery(brightnessQueryContent) && bitmapMetadata.GetQuery(brightnessQueryContent) is long brightness)
+                    {
+                        uint numerator = (uint)(brightness & 0xFFFFFFFF);
+                        uint denominator = (uint)(brightness >> 32);
+                        ifdList.Add(new() { ClassName = BrightnessString, Content = denominator is not 0 ? Convert.ToString((double)numerator / denominator) : "0" });
+                    }
+                    string exposureCompensationQueryContent = GenerateWICQueryContent(bitmapMetadata, "ExposureCompensation");
+                    if (!string.IsNullOrEmpty(exposureCompensationQueryContent) && bitmapMetadata.ContainsQuery(exposureCompensationQueryContent) && bitmapMetadata.GetQuery(exposureCompensationQueryContent) is long exposureCompensation)
+                    {
+                        uint numerator = (uint)(exposureCompensation & 0xFFFFFFFF);
+                        uint denominator = (uint)(exposureCompensation >> 32);
+                        ifdList.Add(new() { ClassName = ExposureCompensationString, Content = denominator is not 0 ? Convert.ToString((double)numerator / denominator) : "0" });
+                    }
+                    string maxApertureQueryContent = GenerateWICQueryContent(bitmapMetadata, "MaxAperture");
+                    if (!string.IsNullOrEmpty(maxApertureQueryContent) && bitmapMetadata.ContainsQuery(maxApertureQueryContent) && bitmapMetadata.GetQuery(maxApertureQueryContent) is ulong maxAperture)
+                    {
+                        uint numerator = (uint)(maxAperture & 0xFFFFFFFF);
+                        uint denominator = (uint)(maxAperture >> 32);
+                        ifdList.Add(new() { ClassName = MaxApertureString, Content = denominator is not 0 ? Convert.ToString((double)numerator / denominator) : "0" });
+                    }
+                    string subjectDistQueryContent = GenerateWICQueryContent(bitmapMetadata, "SubjectDistance");
+                    if (!string.IsNullOrEmpty(subjectDistQueryContent) && bitmapMetadata.ContainsQuery(subjectDistQueryContent) && bitmapMetadata.GetQuery(subjectDistQueryContent) is ulong subjectDist)
+                    {
+                        uint numerator = (uint)(subjectDist & 0xFFFFFFFF);
+                        uint denominator = (uint)(subjectDist >> 32);
+                        ifdList.Add(new() { ClassName = SubjectDistanceString, Content = denominator is not 0 ? string.Format("{0} {1}", Convert.ToString((double)numerator / denominator), MeterString) : string.Format("{0} {1}", "0", MeterString) });
+                    }
+                    string lightSourceQueryContent = GenerateWICQueryContent(bitmapMetadata, "LightSource");
+                    if (!string.IsNullOrEmpty(lightSourceQueryContent) && bitmapMetadata.ContainsQuery(lightSourceQueryContent) && bitmapMetadata.GetQuery(lightSourceQueryContent) is ushort lightSource)
+                    {
+                        string lightSourceString = lightSource switch
+                        {
+                            0 => UnknownString,
+                            1 => SunlightString,
+                            2 => FluorescentLampString,
+                            3 => IncandescentLampString,
+                            10 => FlashLampString,
+                            17 => StandardLightAString,
+                            18 => StandardLightBString,
+                            19 => StandardLightCString,
+                            20 => StandardLightD55String,
+                            21 => StandardLightD65String,
+                            22 => StandardLightD75String,
+                            255 => OtherString,
+                            _ => string.Empty,
+                        };
+                        if (!string.IsNullOrEmpty(lightSourceString))
+                        {
+                            ifdList.Add(new() { ClassName = LightSourceString, Content = lightSourceString });
+                        }
+                    }
+                    string focalLengthQueryContent = GenerateWICQueryContent(bitmapMetadata, "FocalLength");
+                    if (!string.IsNullOrEmpty(focalLengthQueryContent) && bitmapMetadata.ContainsQuery(focalLengthQueryContent) && bitmapMetadata.GetQuery(focalLengthQueryContent) is ulong focalLength)
+                    {
+                        uint numerator = (uint)(focalLength & 0xFFFFFFFF);
+                        uint denominator = (uint)(focalLength >> 32);
+                        ifdList.Add(new() { ClassName = FocalLengthString, Content = denominator is not 0 ? string.Format("{0} {1}", Convert.ToString((double)numerator / denominator), MillimeterString) : string.Format("{0} {1}", "0", MillimeterString) });
+                    }
+                    string flashPixVersionQueryContent = GenerateWICQueryContent(bitmapMetadata, "FlashPixVersion");
+                    if (!string.IsNullOrEmpty(flashPixVersionQueryContent) && bitmapMetadata.ContainsQuery(flashPixVersionQueryContent) && bitmapMetadata.GetQuery(flashPixVersionQueryContent) is object flashPixVersionObject)
+                    {
+                        if (flashPixVersionObject is string flashPixVersionString)
+                        {
+                            ifdList.Add(new() { ClassName = FlashPixVersionString, Content = flashPixVersionString });
+                        }
+                        else if (flashPixVersionObject is BitmapMetadataBlob flashPixVersionMetadataBlob)
+                        {
+                            byte[] flashPixVersionBytes = flashPixVersionMetadataBlob.GetBlobValue();
+                            ifdList.Add(new() { ClassName = FlashPixVersionString, Content = Encoding.ASCII.GetString(flashPixVersionBytes, 0, 4) });
+                        }
+                    }
+                    string colorIndicatesQueryContent = GenerateWICQueryContent(bitmapMetadata, "ColorIndicates");
+                    if (!string.IsNullOrEmpty(colorIndicatesQueryContent) && bitmapMetadata.ContainsQuery(colorIndicatesQueryContent) && bitmapMetadata.GetQuery(colorIndicatesQueryContent) is ushort colorIndicates)
+                    {
+                        string colorIndicatesString = colorIndicates switch
+                        {
+                            1 => "sRGB",
+                            65535 => "Uncalibrated",
+                            _ => UnknownString,
+                        };
+                        if (!string.IsNullOrEmpty(colorIndicatesString))
+                        {
+                            ifdList.Add(new() { ClassName = ColorIndicatesString, Content = colorIndicatesString });
+                        }
+                    }
+                    string flashEnergyQueryContent = GenerateWICQueryContent(bitmapMetadata, "FlashEnergy");
+                    if (!string.IsNullOrEmpty(flashEnergyQueryContent) && bitmapMetadata.ContainsQuery(flashEnergyQueryContent) && bitmapMetadata.GetQuery(flashEnergyQueryContent) is ulong flashEnergy)
+                    {
+                        uint numerator = (uint)(flashEnergy & 0xFFFFFFFF);
+                        uint denominator = (uint)(flashEnergy >> 32);
+                        ifdList.Add(new() { ClassName = FlashEnergyString, Content = denominator is not 0 ? Convert.ToString((double)numerator / denominator) : "0" });
+                    }
+                    string spatialFrequencyResponseQueryContent = GenerateWICQueryContent(bitmapMetadata, "SpatialFrequencyResponse");
+                    if (!string.IsNullOrEmpty(spatialFrequencyResponseQueryContent) && bitmapMetadata.ContainsQuery(spatialFrequencyResponseQueryContent) && bitmapMetadata.GetQuery(spatialFrequencyResponseQueryContent) is BitmapMetadataBlob spatialFrequencyResponseMetadataBlob)
+                    {
+                        byte[] spatialFrequencyResponseBytes = spatialFrequencyResponseMetadataBlob.GetBlobValue();
+                        ifdList.Add(new() { ClassName = SpatialFrequencyResponseString, Content = Encoding.ASCII.GetString(spatialFrequencyResponseBytes) });
+                    }
+                    string focalLengthIn35mmFormatQueryContent = GenerateWICQueryContent(bitmapMetadata, "FocalLengthIn35mmFormat");
+                    if (!string.IsNullOrEmpty(focalLengthIn35mmFormatQueryContent) && bitmapMetadata.ContainsQuery(focalLengthIn35mmFormatQueryContent) && bitmapMetadata.GetQuery(focalLengthIn35mmFormatQueryContent) is ushort focalLengthIn35mmFormat)
+                    {
+                        ifdList.Add(new() { ClassName = FocalLengthIn35mmFormatString, Content = string.Format("{0} {1}", focalLengthIn35mmFormat, MillimeterString) });
+                    }
+                    string exposureIndexQueryContent = GenerateWICQueryContent(bitmapMetadata, "ExposureIndex");
+                    if (!string.IsNullOrEmpty(exposureIndexQueryContent) && bitmapMetadata.ContainsQuery(exposureIndexQueryContent) && bitmapMetadata.GetQuery(exposureIndexQueryContent) is ulong exposureIndex)
+                    {
+                        uint numerator = (uint)(exposureIndex & 0xFFFFFFFFF);
+                        uint denominator = (uint)(exposureIndex >> 32);
+                        ifdList.Add(new() { ClassName = ExposureIndexString, Content = denominator is not 0 ? Convert.ToString((double)numerator / denominator) : "0" });
+                    }
+                    string senseMethodQueryContent = GenerateWICQueryContent(bitmapMetadata, "SenseMethod");
+                    if (!string.IsNullOrEmpty(senseMethodQueryContent) && bitmapMetadata.ContainsQuery(senseMethodQueryContent) && bitmapMetadata.GetQuery(senseMethodQueryContent) is ushort senseMethod)
+                    {
+                        string senseMethodString = senseMethod switch
+                        {
+                            1 => UnknownString,
+                            2 => OneChipColorAreaSensorString,
+                            3 => TwoChipColorAreaSensorString,
+                            4 => ThreeChipColorAreaSensorString,
+                            5 => ColorSequentialAreaSensorString,
+                            7 => TrilinearSensorString,
+                            8 => ColorSequentialLinearSensorString,
+                            _ => string.Empty,
+                        };
+                        if (!string.IsNullOrEmpty(senseMethodString))
+                        {
+                            ifdList.Add(new() { ClassName = SenseMethodString, Content = senseMethodString });
+                        }
+                    }
+                    string sceneTypeQueryContent = GenerateWICQueryContent(bitmapMetadata, "SceneType");
+                    if (!string.IsNullOrEmpty(sceneTypeQueryContent) && bitmapMetadata.ContainsQuery(sceneTypeQueryContent) && bitmapMetadata.GetQuery(sceneTypeQueryContent) is byte senceType)
+                    {
+                        string sceneTypeString = senceType switch
+                        {
+                            1 => DirectlyPhotographedString,
+                            _ => UnknownString,
+                        };
+                        if (!string.IsNullOrEmpty(sceneTypeString))
+                        {
+                            ifdList.Add(new() { ClassName = SceneTypeString, Content = sceneTypeString });
+                        }
+                    }
+                    string cfaPatternQueryContent = GenerateWICQueryContent(bitmapMetadata, "CfaPattern");
+                    if (!string.IsNullOrEmpty(cfaPatternQueryContent) && bitmapMetadata.ContainsQuery(cfaPatternQueryContent) && bitmapMetadata.GetQuery(cfaPatternQueryContent) is BitmapMetadataBlob cfaPatternMetadataBlob)
+                    {
+                        byte[] cfaPatternBytes = cfaPatternMetadataBlob.GetBlobValue();
+                        ifdList.Add(new() { ClassName = CfaPatternString, Content = Encoding.ASCII.GetString(cfaPatternBytes) });
+                    }
+                    string whiteBalanceQueryContent = GenerateWICQueryContent(bitmapMetadata, "WhiteBalance");
+                    if (!string.IsNullOrEmpty(whiteBalanceQueryContent) && bitmapMetadata.ContainsQuery(whiteBalanceQueryContent) && bitmapMetadata.GetQuery(whiteBalanceQueryContent) is ushort whiteBalance)
+                    {
+                        string whiteBalanceString = whiteBalance switch
+                        {
+                            0 => AutoString,
+                            1 => ManualString,
+                            _ => string.Empty,
+                        };
+                        if (!string.IsNullOrEmpty(whiteBalanceString))
+                        {
+                            ifdList.Add(new() { ClassName = WhiteBalanceString, Content = whiteBalanceString });
+                        }
+                    }
+                    if (ifdList.Count > 0)
+                    {
+                        exifInformationList.Add(new() { GroupName = ExifIFDString, FileInformationInfoList = ifdList });
+                    }
+
+                    // EXIF 信息——GPS 部分
+                    string gpsLatitudeRefQueryContent = GenerateWICQueryContent(bitmapMetadata, "GPSLatitudeRef");
+                    if (!string.IsNullOrEmpty(gpsLatitudeRefQueryContent) && bitmapMetadata.ContainsQuery(gpsLatitudeRefQueryContent) && bitmapMetadata.GetQuery(gpsLatitudeRefQueryContent) is string gpsLatitudeRef)
+                    {
+                        string gpsLatitudeRefString = gpsLatitudeRef switch
+                        {
+                            "N" => NorthLatitudeString,
+                            "S" => SouthLatitudeString,
+                            _ => string.Empty,
+                        };
+                        if (!string.IsNullOrEmpty(gpsLatitudeRefString))
+                        {
+                            gpsList.Add(new() { ClassName = GPSLatitudeRefString, Content = gpsLatitudeRefString });
+                        }
+                    }
+                    string gpsLatitudeQueryContent = GenerateWICQueryContent(bitmapMetadata, "GPSLatitude");
+                    if (!string.IsNullOrEmpty(gpsLatitudeQueryContent) && bitmapMetadata.ContainsQuery(gpsLatitudeQueryContent) && bitmapMetadata.GetQuery(gpsLatitudeQueryContent) is ulong[] gpsLatitude && gpsLatitude.Length is 3)
+                    {
+                        uint degreeNumerator = (uint)(gpsLatitude[0] >> 32);
+                        uint degreeDenominator = (uint)(gpsLatitude[0] & 0xFFFFFFFF);
+                        uint minuteNumerator = (uint)(gpsLatitude[1] >> 32);
+                        uint minuteDenominator = (uint)(gpsLatitude[1] & 0xFFFFFFFF);
+                        uint secondNumerator = (uint)(gpsLatitude[2] >> 32);
+                        uint secondDenominator = (uint)(gpsLatitude[2] & 0xFFFFFFFF);
+                        uint degree = degreeNumerator is not 0 ? degreeDenominator / degreeNumerator : 0;
+                        uint minute = minuteNumerator is not 0 ? minuteDenominator / minuteNumerator : 0;
+                        uint second = secondNumerator is not 0 ? secondDenominator / secondNumerator : 0;
+                        gpsList.Add(new() { ClassName = GPSLatitudeString, Content = (degree + minute / 60.0 + second / 3600.0).ToString("F6", CultureInfo.InvariantCulture) });
+                    }
+                    string gpsLongitudeRefQueryContent = GenerateWICQueryContent(bitmapMetadata, "GPSLongitudeRef");
+                    if (!string.IsNullOrEmpty(gpsLongitudeRefQueryContent) && bitmapMetadata.ContainsQuery(gpsLongitudeRefQueryContent) && bitmapMetadata.GetQuery(gpsLongitudeRefQueryContent) is string gpsLongitudeRef)
+                    {
+                        string gpsLongitudeRefString = gpsLongitudeRef switch
+                        {
+                            "W" => WestLongitudeString,
+                            "E" => EastLongitudeString,
+                            _ => string.Empty,
+                        };
+                        if (!string.IsNullOrEmpty(gpsLongitudeRefString))
+                        {
+                            gpsList.Add(new() { ClassName = GPSLongitudeRefString, Content = gpsLongitudeRefString });
+                        }
+                    }
+                    string gpsLongitudeQueryContent = GenerateWICQueryContent(bitmapMetadata, "GPSLongitude");
+                    if (!string.IsNullOrEmpty(gpsLongitudeQueryContent) && bitmapMetadata.ContainsQuery(gpsLongitudeQueryContent) && bitmapMetadata.GetQuery(gpsLongitudeQueryContent) is ulong[] gpsLongitude && gpsLongitude.Length is 3)
+                    {
+                        uint degreeNumerator = (uint)(gpsLongitude[0] >> 32);
+                        uint degreeDenominator = (uint)(gpsLongitude[0] & 0xFFFFFFFF);
+                        uint minuteNumerator = (uint)(gpsLongitude[1] >> 32);
+                        uint minuteDenominator = (uint)(gpsLongitude[1] & 0xFFFFFFFF);
+                        uint secondNumerator = (uint)(gpsLongitude[2] >> 32);
+                        uint secondDenominator = (uint)(gpsLongitude[2] & 0xFFFFFFFF);
+                        uint degree = degreeNumerator is not 0 ? degreeDenominator / degreeNumerator : 0;
+                        uint minute = minuteNumerator is not 0 ? minuteDenominator / minuteNumerator : 0;
+                        uint second = secondNumerator is not 0 ? secondDenominator / secondNumerator : 0;
+                        gpsList.Add(new() { ClassName = GPSLongitudeString, Content = (degree + minute / 60.0 + second / 3600.0).ToString("F6", CultureInfo.InvariantCulture) });
+                    }
+                    string gpsAltitudeRefQueryContent = GenerateWICQueryContent(bitmapMetadata, "GPSAltitudeRef");
+                    if (!string.IsNullOrEmpty(gpsAltitudeRefQueryContent) && bitmapMetadata.ContainsQuery(gpsAltitudeRefQueryContent) && bitmapMetadata.GetQuery(gpsAltitudeRefQueryContent) is byte gpsAltitudeRef)
+                    {
+                        string gpsAltitudeRefString = gpsAltitudeRef switch
+                        {
+                            0 => SeaLevelAboveString,
+                            1 => SeaLevelBelowString,
+                            _ => string.Empty,
+                        };
+                        if (!string.IsNullOrEmpty(gpsAltitudeRefString))
+                        {
+                            gpsList.Add(new() { ClassName = GPSAltitudeRefString, Content = gpsAltitudeRefString });
+                        }
+                    }
+                    string gpsAltitudeQueryContent = GenerateWICQueryContent(bitmapMetadata, "GPSAltitude");
+                    if (!string.IsNullOrEmpty(gpsAltitudeRefQueryContent) && bitmapMetadata.ContainsQuery(gpsAltitudeQueryContent) && bitmapMetadata.GetQuery(gpsAltitudeQueryContent) is ulong gpsAltitude)
+                    {
+                        uint numerator = (uint)(gpsAltitude >> 32);
+                        uint denominator = (uint)(gpsAltitude & 0xFFFFFFFF);
+                        gpsList.Add(new() { ClassName = GPSAltitudeString, Content = denominator is not 0 ? string.Format("{0} {1}", Convert.ToString((double)numerator / denominator), MeterString) : string.Format("{0} {1}", "0", MeterString) });
+                    }
+                    string gpsTimeStampQueryContent = GenerateWICQueryContent(bitmapMetadata, "GPSTimeStamp");
+                    if (!string.IsNullOrEmpty(gpsTimeStampQueryContent) && bitmapMetadata.ContainsQuery(gpsTimeStampQueryContent) && bitmapMetadata.GetQuery(gpsTimeStampQueryContent) is ulong[] gpsTimeStamp && gpsTimeStamp.Length is 3)
+                    {
+                        uint hourNumerator = (uint)(gpsTimeStamp[0] >> 32);
+                        uint hourDenominator = (uint)(gpsTimeStamp[0] & 0xFFFFFFFF);
+                        uint minuteNumerator = (uint)(gpsTimeStamp[1] >> 32);
+                        uint minuteDenominator = (uint)(gpsTimeStamp[1] & 0xFFFFFFFF);
+                        uint secondNumerator = (uint)(gpsTimeStamp[2] >> 32);
+                        uint secondDenominator = (uint)(gpsTimeStamp[2] & 0xFFFFFFFF);
+                        if (hourNumerator is not 0 && minuteNumerator is not 0 && secondNumerator is not 0)
+                        {
+                            uint hour = hourNumerator is not 0 ? hourDenominator / hourNumerator : 0;
+                            uint minute = minuteNumerator is not 0 ? minuteDenominator / minuteNumerator : 0;
+                            uint second = secondNumerator is not 0 ? secondDenominator / secondNumerator : 0;
+                            gpsList.Add(new() { ClassName = GPSTimeStampString, Content = string.Format("{0}:{1}:{2}", hour, minute, second) });
+                        }
+                    }
+                    string gpsProcessingMethodQueryContent = GenerateWICQueryContent(bitmapMetadata, "GPSProcessingMethod");
+                    if (!string.IsNullOrEmpty(gpsProcessingMethodQueryContent) && bitmapMetadata.ContainsQuery(gpsProcessingMethodQueryContent) && bitmapMetadata.GetQuery(gpsProcessingMethodQueryContent) is string gpsProcessingMethod && !string.IsNullOrEmpty(gpsProcessingMethod))
+                    {
+                        gpsList.Add(new() { ClassName = GPSProcessingMethodString, Content = gpsProcessingMethod });
+                    }
+                    string gpsDateStampQueryContent = GenerateWICQueryContent(bitmapMetadata, "GPSDateStamp");
+                    if (!string.IsNullOrEmpty(gpsDateStampQueryContent) && bitmapMetadata.ContainsQuery(gpsDateStampQueryContent) && bitmapMetadata.GetQuery(gpsDateStampQueryContent) is string gpsDateStamp && DateTime.TryParseExact(gpsDateStamp, "yyyy:MM:dd", null, DateTimeStyles.None, out DateTime gpsDate))
+                    {
+                        gpsList.Add(new() { ClassName = GPSDateStampString, Content = gpsDate.ToString("yyyy/MM/dd") });
+                    }
+                    if (gpsList.Count > 0)
+                    {
+                        exifInformationList.Add(new() { GroupName = GPSString, FileInformationInfoList = gpsList });
+                    }
+                    return exifInformationList.AsReadOnly();
                 }
                 else
                 {
@@ -3492,7 +3293,7 @@ namespace ModernFormatConverter.Views.Pages
             }
             catch (Exception e)
             {
-                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(GetExifMetadata), 1, e);
+                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(GetExifInformationCollection), 1, e);
                 return null;
             }
         }
@@ -3502,6 +3303,11 @@ namespace ModernFormatConverter.Views.Pages
         /// </summary>
         private string GenerateWICQueryContent(BitmapMetadata bitmapMetadata, string queryContent)
         {
+            if (bitmapMetadata is null || string.IsNullOrEmpty(queryContent))
+            {
+                return default;
+            }
+
             StringBuilder generatedQueryContentBuilder = new();
 
             if (bitmapMetadata.ContainsQuery("/app1/ifd"))
@@ -3515,200 +3321,198 @@ namespace ModernFormatConverter.Views.Pages
 
             switch (queryContent)
             {
-                case nameof(ImageExifInfo.ResolutionUnit):
+                case "ResolutionUnit":
                     {
                         generatedQueryContentBuilder.Append("/{ushort=296}");
                         break;
                     }
-                case nameof(ImageExifInfo.ExposureTime):
+                case "ExposureTime":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=33434}");
                         break;
                     }
-                case nameof(ImageExifInfo.ShutterSpeed):
+                case "ShutterSpeed":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=37377}");
                         break;
                     }
-                case nameof(ImageExifInfo.MeteringMode):
+                case "MeteringMode":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=37383}");
                         break;
                     }
-                case nameof(ImageExifInfo.FlashMode):
+                case "FlashMode":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=37385}");
                         break;
                     }
-                case nameof(ImageExifInfo.FNumber):
+                case "FNumber":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=33437}");
                         break;
                     }
-                case nameof(ImageExifInfo.ExposureProgram):
+                case "ExposureProgram":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=34850}");
                         break;
                     }
-                case nameof(ImageExifInfo.SpectralSense):
+                case "SpectralSense":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=34852}");
                         break;
                     }
-                case nameof(ImageExifInfo.ISOSpeed):
+                case "ISOSpeed":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=34855}");
                         break;
                     }
-                case nameof(ImageExifInfo.OECF):
+                case "OECF":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=34856}");
                         break;
                     }
-                case nameof(ImageExifInfo.Version):
+                case "Version":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=36864}");
                         break;
                     }
-                case nameof(ImageExifInfo.CompressionConfig):
+                case "CompressionConfig":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=37121}");
                         break;
                     }
-                case nameof(ImageExifInfo.CompressionBitsPerPixel):
+                case "CompressionBitsPerPixel":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=37122}");
                         break;
                     }
-
-                case nameof(ImageExifInfo.Aperture):
+                case "Aperture":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=37378}");
                         break;
                     }
-                case nameof(ImageExifInfo.Brightness):
+                case "Brightness":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=37379}");
                         break;
                     }
-                case nameof(ImageExifInfo.ExposureCompensation):
+                case "ExposureCompensation":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=37380}");
                         break;
                     }
-                case nameof(ImageExifInfo.MaxAperture):
+                case "MaxAperture":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=37381}");
                         break;
                     }
-                case nameof(ImageExifInfo.SubjectDistance):
+                case "SubjectDistance":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=37382}");
                         break;
                     }
-
-                case nameof(ImageExifInfo.LightSource):
+                case "LightSource":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=37384}");
                         break;
                     }
 
-                case nameof(ImageExifInfo.FocalLength):
+                case "FocalLength":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=37386}");
                         break;
                     }
-                case nameof(ImageExifInfo.FlashPixVersion):
+                case "FlashPixVersion":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=40960}");
                         break;
                     }
-                case nameof(ImageExifInfo.ColorIndicates):
+                case "ColorIndicates":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=40961}");
                         break;
                     }
-                case nameof(ImageExifInfo.FlashEnergy):
+                case "FlashEnergy":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=41483}");
                         break;
                     }
-                case nameof(ImageExifInfo.SpatialFrequencyResponse):
+                case "SpatialFrequencyResponse":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=41484}");
                         break;
                     }
-                case nameof(ImageExifInfo.FocalLengthIn35mmFormat):
+                case "FocalLengthIn35mmFormat":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=41989}");
                         break;
                     }
-                case nameof(ImageExifInfo.ExposureIndex):
+                case "ExposureIndex":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=41493}");
                         break;
                     }
-                case nameof(ImageExifInfo.SenseMethod):
+                case "SenseMethod":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=41495}");
                         break;
                     }
-                case nameof(ImageExifInfo.SceneType):
+                case "SceneType":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=41729}");
                         break;
                     }
-                case nameof(ImageExifInfo.CfaPattern):
+                case "CfaPattern":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=41730}");
                         break;
                     }
-                case nameof(ImageExifInfo.WhiteBalance):
+                case "WhiteBalance":
                     {
                         generatedQueryContentBuilder.Append("/exif/{ushort=41987}");
                         break;
                     }
-                case nameof(ImageExifInfo.GPSLatitudeRef):
+                case "GPSLatitudeRef":
                     {
                         generatedQueryContentBuilder.Append("/gps/{ushort=1}");
                         break;
                     }
-                case nameof(ImageExifInfo.GPSLatitude):
+                case "GPSLatitude":
                     {
                         generatedQueryContentBuilder.Append("/gps/{ushort=2}");
                         break;
                     }
-                case nameof(ImageExifInfo.GPSLongitudeRef):
+                case "GPSLongitudeRef":
                     {
                         generatedQueryContentBuilder.Append("/gps/{ushort=3}");
                         break;
                     }
-                case nameof(ImageExifInfo.GPSLongitude):
+                case "GPSLongitude":
                     {
                         generatedQueryContentBuilder.Append("/gps/{ushort=4}");
                         break;
                     }
-                case nameof(ImageExifInfo.GPSAltitudeRef):
+                case "GPSAltitudeRef":
                     {
                         generatedQueryContentBuilder.Append("/gps/{ushort=5}");
                         break;
                     }
-                case nameof(ImageExifInfo.GPSAltitude):
+                case "GPSAltitude":
                     {
                         generatedQueryContentBuilder.Append("/gps/{ushort=6}");
                         break;
                     }
-                case nameof(ImageExifInfo.GPSTimeStamp):
+                case "GPSTimeStamp":
                     {
                         generatedQueryContentBuilder.Append("/gps/{ushort=7}");
                         break;
                     }
-                case nameof(ImageExifInfo.GPSProcessingMethod):
+                case "GPSProcessingMethod":
                     {
                         generatedQueryContentBuilder.Append("/gps/{ushort=27}");
                         break;
                     }
-                case nameof(ImageExifInfo.GPSDateStamp):
+                case "GPSDateStamp":
                     {
                         generatedQueryContentBuilder.Append("/gps/{ushort=29}");
                         break;
@@ -3721,8 +3525,204 @@ namespace ModernFormatConverter.Views.Pages
             return generatedQueryContentBuilder.ToString();
         }
 
+        /// <summary>
+        /// 获取文件信息文本内容
+        /// </summary>
+        private async Task<string> GetFileInformationContentAsync(ReadOnlyCollection<FileInformationInfoModel> fileInformationCollection)
+        {
+            if (fileInformationCollection is null || fileInformationCollection.Count is 0)
+            {
+                return default;
+            }
+
+            return await Task.Run(() =>
+            {
+                StringBuilder fileInformationBuilder = new();
+                foreach (FileInformationInfoModel fileInformationInfoItem in fileInformationCollection)
+                {
+                    fileInformationBuilder.AppendLine(string.Format("{0}\t{1}", fileInformationInfoItem.ClassName, fileInformationInfoItem.Content));
+                }
+                return fileInformationBuilder.ToString();
+            });
+        }
+
+        /// <summary>
+        /// 获取文件信息文本内容
+        /// </summary>
+        private async Task<string> GetFileInformationGroupContentAsync(ReadOnlyCollection<FileInformationInfoGroupModel> fileInformationInfoGroupCollection)
+        {
+            if (fileInformationInfoGroupCollection is null || fileInformationInfoGroupCollection.Count is 0)
+            {
+                return default;
+            }
+
+            return await Task.Run(() =>
+            {
+                StringBuilder fileInformationGroupBuilder = new();
+                foreach (FileInformationInfoGroupModel fileInformationInfoGroupItem in fileInformationInfoGroupCollection)
+                {
+                    fileInformationGroupBuilder.AppendLine(fileInformationInfoGroupItem.GroupName);
+                    if (fileInformationInfoGroupItem.FileInformationInfoList is not null && fileInformationInfoGroupItem.FileInformationInfoList.Count > 0)
+                    {
+                        foreach (FileInformationInfoModel fileInformationInfoItem in fileInformationInfoGroupItem.FileInformationInfoList)
+                        {
+                            fileInformationGroupBuilder.AppendLine(string.Format("{0}\t{1}", fileInformationInfoItem.ClassName, fileInformationInfoItem.Content));
+                        }
+                    }
+                    fileInformationGroupBuilder.AppendLine();
+                }
+                return fileInformationGroupBuilder.ToString();
+            });
+        }
+
+        /// <summary>
+        /// 获取拖拽支持选中的文件
+        /// </summary>
+        private async Task<ReadOnlyCollection<string>> GetDragDropSelectedFileCollectionAsync(DataPackageView dataPackageView)
+        {
+            if (dataPackageView is null)
+            {
+                return default;
+            }
+
+            return await Task.Run(async () =>
+            {
+                List<string> fileList = [];
+
+                try
+                {
+                    if (dataPackageView.Contains(StandardDataFormats.StorageItems))
+                    {
+                        foreach (IStorageItem storageItem in await dataPackageView.GetStorageItemsAsync())
+                        {
+                            fileList.Add(storageItem.Path);
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(GetDragDropSelectedFileCollectionAsync), 1, e);
+                }
+
+                return fileList.AsReadOnly();
+            });
+        }
+
+        /// <summary>
+        /// 更新动画播放器状态
+        /// </summary>
+        private void UpdateAnimatedVisualState(bool isLoading)
+        {
+            if (isLoading && !LoadingVisualPlayer.IsPlaying)
+            {
+                synchronizationContext.Post(async (_) =>
+                {
+                    await LoadingVisualPlayer.PlayAsync(0, 1, true);
+                }, null);
+            }
+            else if (!isLoading && LoadingVisualPlayer.IsPlaying)
+            {
+                LoadingVisualPlayer.Stop();
+            }
+        }
+
+        /// <summary>
+        /// 查看文件属性
+        /// </summary>
+        private void OpenFileProperties(string filePath)
+        {
+            Task.Run(() =>
+            {
+                if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
+                {
+                    return;
+                }
+
+                try
+                {
+                    StringCollection stringCollection = [filePath];
+                    DataObject data = new();
+                    data.SetData("Preferred DropEffect", true, new MemoryStream([5, 0, 0, 0]));
+                    data.SetData("Shell IDList Array", true, CreateShellIDList(stringCollection));
+                    data.SetFileDropList(stringCollection);
+                    Shell32Library.SHMultiFileProperties(data, 0);
+                }
+                catch (Exception e)
+                {
+                    LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(OpenFileProperties), 1, e);
+                }
+            });
+        }
+
+        /// <summary>
+        /// 查看文件属性
+        /// </summary>
+        private void OpenFileLocation(string filePath)
+        {
+            Task.Run(() =>
+            {
+                if (string.IsNullOrEmpty(filePath))
+                {
+                    return;
+                }
+
+                try
+                {
+                    if (File.Exists(filePath))
+                    {
+                        nint pidlList = Shell32Library.ILCreateFromPath(filePath);
+                        if (pidlList is not 0)
+                        {
+                            Shell32Library.SHOpenFolderAndSelectItems(pidlList, 0, 0, 0);
+                            Shell32Library.ILFree(pidlList);
+                        }
+                    }
+                    else
+                    {
+                        string directoryPath = Path.GetDirectoryName(filePath);
+
+                        if (Directory.Exists(directoryPath))
+                        {
+                            Process.Start(directoryPath);
+                        }
+                        else
+                        {
+                            Process.Start(Environment.GetFolderPath(Environment.SpecialFolder.Desktop));
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(OpenFileLocation), 1, e);
+                }
+            });
+        }
+
+        /// <summary>
+        /// 显示分享面板
+        /// </summary>
+        private void ShowShareUI(ReadOnlyCollection<StorageFile> fileCollection)
+        {
+            if (fileCollection is null || fileCollection.Count is 0)
+            {
+                return;
+            }
+
+            if (dataTransferManagerInterop is not null)
+            {
+                dataTransferManagerInterop.GetForWindow((nint)MainWindow.Current.AppWindow.Id.Value, new("A5CAEE9B-8708-49D1-8D36-67D25A8DA00C"), out DataTransferManager dataTransferManager);
+                dataTransferManager.DataRequested += (sender, args) => OnDataRequested(sender, args, fileCollection);
+                dataTransferManagerInterop.ShowShareUIForWindow((nint)MainWindow.Current.AppWindow.Id.Value);
+            }
+        }
+
         private static MemoryStream CreateShellIDList(StringCollection fileNameCollection)
         {
+            if (fileNameCollection is null || fileNameCollection.Count is 0)
+            {
+                return default;
+            }
+
             int pos = 0;
             byte[][] pidls = new byte[fileNameCollection.Count][];
             foreach (object filename in fileNameCollection)
@@ -3760,7 +3760,7 @@ namespace ModernFormatConverter.Views.Pages
         /// </summary>
         private Visibility GetFileInformationSuccessfullyState(FileInformationResultKind fileInformationResultKind, bool isSuccessfully)
         {
-            return isSuccessfully ? (fileInformationResultKind is FileInformationResultKind.File || fileInformationResultKind is FileInformationResultKind.VideoFile || fileInformationResultKind is FileInformationResultKind.AudioFile || fileInformationResultKind is FileInformationResultKind.TextFile || fileInformationResultKind is FileInformationResultKind.ImageFile) ? Visibility.Visible : Visibility.Collapsed : (fileInformationResultKind is FileInformationResultKind.File || fileInformationResultKind is FileInformationResultKind.VideoFile || fileInformationResultKind is FileInformationResultKind.AudioFile || fileInformationResultKind is FileInformationResultKind.TextFile || fileInformationResultKind is FileInformationResultKind.ImageFile) ? Visibility.Collapsed : Visibility.Visible;
+            return isSuccessfully ? fileInformationResultKind is FileInformationResultKind.HasResult ? Visibility.Visible : Visibility.Collapsed : fileInformationResultKind is FileInformationResultKind.HasResult ? Visibility.Collapsed : Visibility.Visible;
         }
 
         /// <summary>
@@ -3772,6 +3772,14 @@ namespace ModernFormatConverter.Views.Pages
         }
 
         /// <summary>
+        /// 检查文件类型解析是否成功
+        /// </summary>
+        private Visibility CheckFileTypeKindState(FileTypeKind fileTypeKind, FileTypeKind comparedFileTypeKind)
+        {
+            return Equals(fileTypeKind, comparedFileTypeKind) ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        /// <summary>
         /// 获取是否正在解析中
         /// </summary>
         private bool GetIsParsing(FileInformationResultKind fileInformationReusltKind)
@@ -3780,11 +3788,21 @@ namespace ModernFormatConverter.Views.Pages
         }
 
         /// <summary>
+        /// 获取 EXIF 信息的显示状态
+        /// </summary>
+        private Visibility GetExifInformationVisibility(int exifPartIFD0Count, int exifPartIFDCount, int exifPartGPSCount, bool needReverse)
+        {
+            return needReverse ? (exifPartIFD0Count + exifPartIFDCount + exifPartGPSCount) > 0 ? Visibility.Collapsed : Visibility.Visible : (exifPartIFD0Count + exifPartIFDCount + exifPartGPSCount) > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        /// <summary>
         /// 获取选中项对应内容显示状态
         /// </summary>
-        private Visibility GetSelectedSelectorBarItem(SelectorBarItem selectedItem, SelectorBarItem selectorBarItem)
+        private Visibility GetSelectedTabViewItemVisibility(int selectedIndex, int comparedIndex)
         {
-            return Equals(selectedItem, selectorBarItem) ? Visibility.Visible : Visibility.Collapsed;
+            return Equals(selectedIndex, comparedIndex) ? Visibility.Visible : Visibility.Collapsed;
         }
+
+        #endregion 第六部分：数据操作与业务逻辑
     }
 }

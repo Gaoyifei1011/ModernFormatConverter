@@ -1,12 +1,15 @@
-﻿namespace ModernFormatConverter.Extensions.DataType.Class
+﻿using ModernFormatConverter.Models;
+using System.Collections.Generic;
+
+namespace ModernFormatConverter.Extensions.DataType.Class
 {
     /// <summary>
     /// 文本信息
     /// </summary>
-    public class TextInformation
+    internal class TextInformation
     {
-        public TextDetailInfo TextDetailInfo { get; set; }
+        internal List<FileInformationInfoModel> TextPartList { get; } = [];
 
-        public string TextOverviewInformation { get; set; }
+        internal string OverviewInformation { get; set; }
     }
 }

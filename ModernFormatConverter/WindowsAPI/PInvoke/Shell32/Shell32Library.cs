@@ -121,6 +121,16 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.Shell32
         public static extern nint SHGetFileInfo([MarshalAs(UnmanagedType.LPWStr)] string pszPath, uint dwFileAttributes, out SHFILEINFO psfi, uint cbFileInfo, SHGFI uFlags);
 
         /// <summary>
+        /// 检索图像列表。
+        /// </summary>
+        /// <param name="iImageList">列表中包含的图像类型。 </param>
+        /// <param name="riid">对映像列表接口标识符的引用，通常IID_IImageList。</param>
+        /// <param name="ppvObj">此方法返回时，包含 riid 中请求的接口指针。 这通常是 IImageList。</param>
+        /// <returns>如果此函数成功，它将返回 S_OK。 否则，它将返回 HRESULT 错误代码。</returns>
+        [DllImport(Shell32, CharSet = CharSet.Unicode, EntryPoint = "SHGetImageList", PreserveSig = true, SetLastError = false)]
+        internal static extern int SHGetImageList(SHIL iImageList, Guid riid, [MarshalAs(UnmanagedType.Interface)] out IImageList ppvObj);
+
+        /// <summary>
         /// 检索由文件夹的 KNOWNFOLDERID 标识的已知文件夹的完整路径。
         /// </summary>
         /// <param name="rfid">对标识文件夹的 KNOWNFOLDERID 的引用。</param>

@@ -5,10 +5,6 @@
         NotParse = 0,
         Parsing = 1,
         Failed = 2,
-        File = 3,
-        VideoFile = 4,
-        AudioFile = 5,
-        TextFile = 6,
-        ImageFile = 7
+        HasResult = 3
     }
 }
