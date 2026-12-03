@@ -3,7 +3,7 @@
     /// <summary>
     /// 视频转换类型
     /// </summary>
-    public enum VideoConversionTypeKind
+    internal enum VideoConversionTypeKind
     {
         VideoConcat = 0,
         VideoExportPicture = 1,

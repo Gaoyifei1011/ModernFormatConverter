@@ -5,16 +5,16 @@ namespace ModernFormatConverter.Models
     /// <summary>
     /// 音频合并数据模型
     /// </summary>
-    public class AudioConcatModel
+    internal class AudioConcatModel
     {
         /// <summary>
         /// 音频合并文件列表
         /// </summary>
-        public WinRTObservableCollection<AudioConcatFileModel> AudioConcatFileCollection { get; } = [];
+        internal WinRTObservableCollection<AudioConcatFileModel> AudioConcatFileCollection { get; } = [];
 
         /// <summary>
         /// 音频转换输出配置
         /// </summary>
-        public AudioConversionOutputConfigurationModel AudioConversionOutputConfiguration { get; set; }
+        internal AudioConversionOutputConfigurationModel AudioConversionOutputConfiguration { get; set; }
     }
 }

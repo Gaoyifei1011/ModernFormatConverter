@@ -15,17 +15,17 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 视频转换页面
     /// </summary>
-    public sealed partial class VideoConversionPage : Page
+    internal sealed partial class VideoConversionPage : Page
     {
         private readonly string OutputConfigurationString = ResourceService.VideoConversionResource.GetString("OutputConfiguration");
         private readonly string VideoListString = ResourceService.VideoConversionResource.GetString("VideoList");
         private readonly string VideoEditString = ResourceService.VideoConversionResource.GetString("VideoEdit");
 
-        public List<Type> PageList { get; } = [typeof(VideoListPage), typeof(VideoEditPage), typeof(VideoConversionOutputConfigurationPage), typeof(VideoExportPictureOutputConfigurationPage)];
+        internal List<Type> PageList { get; } = [typeof(VideoListPage), typeof(VideoEditPage), typeof(VideoConversionOutputConfigurationPage), typeof(VideoExportPictureOutputConfigurationPage)];
 
-        public WinRTObservableCollection<DictionaryEntry> BreadCollection { get; } = [];
+        internal WinRTObservableCollection<DictionaryEntry> BreadCollection { get; } = [];
 
-        public VideoConversionPage()
+        internal VideoConversionPage()
         {
             InitializeComponent();
         }
@@ -118,7 +118,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 页面向前导航
         /// </summary>
-        public void NavigateTo(Type navigationPageType, object parameter = null, bool? slideDirection = null)
+        internal void NavigateTo(Type navigationPageType, object parameter = null, bool? slideDirection = null)
         {
             try
             {
@@ -136,7 +136,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 获取当前导航到的页
         /// </summary>
-        public Type GetCurrentPageType()
+        internal Type GetCurrentPageType()
         {
             return VideoConversionFrame.CurrentSourcePageType;
         }
@@ -144,7 +144,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 获取当前导航控件内容对应的页面
         /// </summary>
-        public object GetFrameContent()
+        internal object GetFrameContent()
         {
             return VideoConversionFrame.Content;
         }

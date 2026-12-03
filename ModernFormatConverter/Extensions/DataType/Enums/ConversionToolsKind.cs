@@ -3,7 +3,7 @@
     /// <summary>
     /// 转换工具类型
     /// </summary>
-    public enum ConversionToolsKind
+    internal enum ConversionToolsKind
     {
         VideoConversion = 0,
         AudioConversion = 1,

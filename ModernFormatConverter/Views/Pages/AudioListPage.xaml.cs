@@ -37,7 +37,7 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 音频列表页面
     /// </summary>
-    public sealed partial class AudioListPage : Page, INotifyPropertyChanged
+    internal sealed partial class AudioListPage : Page, INotifyPropertyChanged
     {
         private readonly string AudioConcatString = ResourceService.AudioListResource.GetString("AudioConcat");
         private readonly string AudioConcatDragOverContentString = ResourceService.AudioListResource.GetString("AudioConcatDragOverContent");
@@ -56,7 +56,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isPreviousEnabled;
 
-        public bool IsPreviousEnabled
+        internal bool IsPreviousEnabled
         {
             get { return _isPreviousEnabled; }
 
@@ -72,7 +72,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isNextEnabled;
 
-        public bool IsNextEnabled
+        internal bool IsNextEnabled
         {
             get { return _isNextEnabled; }
 
@@ -88,7 +88,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private SelectorBarItem _selectedItem;
 
-        public SelectorBarItem SelectedItem
+        internal SelectorBarItem SelectedItem
         {
             get { return _selectedItem; }
 
@@ -104,7 +104,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private AudioConversionTypeModel _selectedConversionType;
 
-        public AudioConversionTypeModel SelectedConversionType
+        internal AudioConversionTypeModel SelectedConversionType
         {
             get { return _selectedConversionType; }
 
@@ -120,7 +120,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isGettingFileInformation;
 
-        public bool IsGettingFileInformation
+        internal bool IsGettingFileInformation
         {
             get { return _isGettingFileInformation; }
 
@@ -136,7 +136,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isVoiceExisted;
 
-        public bool IsVoiceExisted
+        internal bool IsVoiceExisted
         {
             get { return _isVoiceExisted; }
 
@@ -152,7 +152,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private string _selectedSortRule;
 
-        public string SelectedSortRule
+        internal string SelectedSortRule
         {
             get { return _selectedSortRule; }
 
@@ -168,7 +168,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _sortWay;
 
-        public bool SortWay
+        internal bool SortWay
         {
             get { return _sortWay; }
 
@@ -184,7 +184,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private SelectorBarItem _textToAudioSelectedItem;
 
-        public SelectorBarItem TextToAudioSelectedItem
+        internal SelectorBarItem TextToAudioSelectedItem
         {
             get { return _textToAudioSelectedItem; }
 
@@ -198,13 +198,13 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        public List<string> SortRuleList { get; } = ["NotSort", "SortByFileName", "SortByFileSize", "SortByDuration"];
+        internal List<string> SortRuleList { get; } = ["NotSort", "SortByFileName", "SortByFileSize", "SortByDuration"];
 
-        public WinRTObservableCollection<AudioConversionTypeModel> AudioConversionTypeCollection { get; } = [];
+        internal WinRTObservableCollection<AudioConversionTypeModel> AudioConversionTypeCollection { get; } = [];
 
         public event PropertyChangedEventHandler PropertyChanged;
 
-        public AudioListPage()
+        internal AudioListPage()
         {
             AudioConversionTypeCollection.Add(new AudioConversionTypeModel
             {
@@ -804,36 +804,36 @@ namespace ModernFormatConverter.Views.Pages
                         {
                             if (SelectedConversionType.AudioFormatConversion.AudioFormatConversionFileCollection.Count > 0)
                             {
-                                List<TaskListItemModel> taskListItemList = [];
-                                foreach (AudioFormatConversionFileModel audioFormatConversionFile in SelectedConversionType.AudioFormatConversion.AudioFormatConversionFileCollection)
-                                {
-                                    taskListItemList.Add(new()
-                                    {
-                                        TaskKind = TaskKind.AudioFormatConversion,
-                                        TaskData = audioFormatConversionFile,
-                                        TaskName = string.Format("{0} - {1}", AudioFormatConversionString, audioFormatConversionFile.FileName),
-                                        FileThumbnailSource = audioFormatConversionFile.FileThumbnailSource,
-                                        FileName = audioFormatConversionFile.FileName,
-                                        FilePath = audioFormatConversionFile.FilePath,
-                                        FileSize = audioFormatConversionFile.FileSize,
-                                        ConvertedFilePath = audioFormatConversionFile.AudioConversionOutputConfiguration.OutputFolder,
-                                        Duration = audioFormatConversionFile.Duration,
-                                        Channel = audioFormatConversionFile.Channel,
-                                        SamplingRate = audioFormatConversionFile.SamplingRate,
-                                        BitRate = audioFormatConversionFile.BitRate,
-                                        TaskProgressState = TaskProgressState.NotStart
-                                    });
-                                }
+                                //List<TaskListItemModel> taskListItemList = [];
+                                //foreach (AudioFormatConversionFileModel audioFormatConversionFile in SelectedConversionType.AudioFormatConversion.AudioFormatConversionFileCollection)
+                                //{
+                                //    taskListItemList.Add(new()
+                                //    {
+                                //        TaskKind = TaskKind.AudioFormatConversion,
+                                //        TaskData = audioFormatConversionFile,
+                                //        TaskName = string.Format("{0} - {1}", AudioFormatConversionString, audioFormatConversionFile.FileName),
+                                //        FileThumbnailSource = audioFormatConversionFile.FileThumbnailSource,
+                                //        FileName = audioFormatConversionFile.FileName,
+                                //        FilePath = audioFormatConversionFile.FilePath,
+                                //        FileSize = audioFormatConversionFile.FileSize,
+                                //        ConvertedFilePath = audioFormatConversionFile.AudioConversionOutputConfiguration.OutputFolder,
+                                //        Duration = audioFormatConversionFile.Duration,
+                                //        Channel = audioFormatConversionFile.Channel,
+                                //        SamplingRate = audioFormatConversionFile.SamplingRate,
+                                //        BitRate = audioFormatConversionFile.BitRate,
+                                //        TaskProgressState = TaskProgressState.NotStart
+                                //    });
+                                //}
 
-                                if (!Equals(MainWindow.Current.GetCurrentPageType(), typeof(TaskManagerPage)))
-                                {
-                                    MainWindow.Current.NavigateTo(typeof(TaskManagerPage), taskListItemList);
-                                }
+                                //if (!Equals(MainWindow.Current.GetCurrentPageType(), typeof(TaskManagerPage)))
+                                //{
+                                //    MainWindow.Current.NavigateTo(typeof(TaskManagerPage), taskListItemList);
+                                //}
                             }
-                            else
-                            {
-                                await MainWindow.Current.ShowNotificationAsync(new OperationResultNotificationTip(OperationKind.AudioFileEmpty));
-                            }
+                            //else
+                            //{
+                            //    await MainWindow.Current.ShowNotificationAsync(new OperationResultNotificationTip(OperationKind.AudioFileEmpty));
+                            //}
                         }
                         break;
                     }
@@ -844,24 +844,24 @@ namespace ModernFormatConverter.Views.Pages
                         {
                             if (SelectedConversionType.AudioConcat.AudioConcatFileCollection.Count > 0)
                             {
-                                TaskListItemModel taskListItem = new()
-                                {
-                                    TaskKind = TaskKind.AudioConcat,
-                                    TaskData = SelectedConversionType.AudioConcat,
-                                    TaskName = string.Format(AudioConcatTaskNameString, SelectedConversionType.AudioConcat.AudioConcatFileCollection.Count),
-                                    FileThumbnailSource = new BitmapImage() { UriSource = new Uri("ms-appx:///Assets/ControlIcon/AudioConversion.png") },  // TODO：未完成
-                                    ConvertedFilePath = SelectedConversionType.AudioConcat.AudioConversionOutputConfiguration.OutputFolder,
-                                    TaskProgressState = TaskProgressState.NotStart
-                                };
+                                //TaskListItemModel taskListItem = new()
+                                //{
+                                //    TaskKind = TaskKind.AudioConcat,
+                                //    TaskData = SelectedConversionType.AudioConcat,
+                                //    TaskName = string.Format(AudioConcatTaskNameString, SelectedConversionType.AudioConcat.AudioConcatFileCollection.Count),
+                                //    FileThumbnailSource = new BitmapImage() { UriSource = new Uri("ms-appx:///Assets/ControlIcon/AudioConversion.png") },  // TODO：未完成
+                                //    ConvertedFilePath = SelectedConversionType.AudioConcat.AudioConversionOutputConfiguration.OutputFolder,
+                                //    TaskProgressState = TaskProgressState.NotStart
+                                //};
 
-                                if (!Equals(MainWindow.Current.GetCurrentPageType(), typeof(TaskManagerPage)))
-                                {
-                                    MainWindow.Current.NavigateTo(typeof(TaskManagerPage), taskListItem);
-                                }
+                                //if (!Equals(MainWindow.Current.GetCurrentPageType(), typeof(TaskManagerPage)))
+                                //{
+                                //    MainWindow.Current.NavigateTo(typeof(TaskManagerPage), taskListItem);
+                                //}
                             }
                             else
                             {
-                                await MainWindow.Current.ShowNotificationAsync(new OperationResultNotificationTip(OperationKind.AudioFileEmpty));
+                                //await MainWindow.Current.ShowNotificationAsync(new OperationResultNotificationTip(OperationKind.AudioFileEmpty));
                             }
                         }
                         break;
@@ -875,48 +875,48 @@ namespace ModernFormatConverter.Views.Pages
                             {
                                 if (!string.IsNullOrEmpty(SelectedConversionType.TextToAudio.InputText))
                                 {
-                                    TaskListItemModel taskListItem = new()
-                                    {
-                                        TaskKind = TaskKind.TextToAudio,
-                                        TaskData = SelectedConversionType.TextToAudio,
-                                        TaskName = TextToAudioString,
-                                        FileThumbnailSource = new BitmapImage() { UriSource = new Uri("ms-appx:///Assets/ControlIcon/TextToAudio.png") },  // TODO：未完成
-                                        ConvertedFilePath = SelectedConversionType.TextToAudio.TextToAudioOutputConfiguration.OutputFolder,
-                                        TaskProgressState = TaskProgressState.NotStart
-                                    };
+                                    //TaskListItemModel taskListItem = new()
+                                    //{
+                                    //    TaskKind = TaskKind.TextToAudio,
+                                    //    TaskData = SelectedConversionType.TextToAudio,
+                                    //    TaskName = TextToAudioString,
+                                    //    FileThumbnailSource = new BitmapImage() { UriSource = new Uri("ms-appx:///Assets/ControlIcon/TextToAudio.png") },  // TODO：未完成
+                                    //    ConvertedFilePath = SelectedConversionType.TextToAudio.TextToAudioOutputConfiguration.OutputFolder,
+                                    //    TaskProgressState = TaskProgressState.NotStart
+                                    //};
 
-                                    if (!Equals(MainWindow.Current.GetCurrentPageType(), typeof(TaskManagerPage)))
-                                    {
-                                        MainWindow.Current.NavigateTo(typeof(TaskManagerPage), taskListItem);
-                                    }
+                                    //if (!Equals(MainWindow.Current.GetCurrentPageType(), typeof(TaskManagerPage)))
+                                    //{
+                                    //    MainWindow.Current.NavigateTo(typeof(TaskManagerPage), taskListItem);
+                                    //}
                                 }
                                 else
                                 {
-                                    await MainWindow.Current.ShowNotificationAsync(new OperationResultNotificationTip(OperationKind.TextToAudioTextEmpty));
+                                    //await MainWindow.Current.ShowNotificationAsync(new OperationResultNotificationTip(OperationKind.TextToAudioTextEmpty));
                                 }
                             }
                             else if (SelectedConversionType.TextToAudio.TextToAudioType is TextToAudioType.File)
                             {
                                 if (File.Exists(SelectedConversionType.TextToAudio.FilePath) && new FileInfo(SelectedConversionType.TextToAudio.FilePath).Length > 0)
                                 {
-                                    TaskListItemModel taskListItem = new()
-                                    {
-                                        TaskKind = TaskKind.TextToAudio,
-                                        TaskData = SelectedConversionType.TextToAudio,
-                                        TaskName = TextToAudioString,
-                                        FileThumbnailSource = new BitmapImage() { UriSource = new Uri("ms-appx:///Assets/ControlIcon/TextToAudio.png") },  // TODO：未完成
-                                        ConvertedFilePath = SelectedConversionType.TextToAudio.TextToAudioOutputConfiguration.OutputFolder,
-                                        TaskProgressState = TaskProgressState.NotStart
-                                    };
+                                    //TaskListItemModel taskListItem = new()
+                                    //{
+                                    //    TaskKind = TaskKind.TextToAudio,
+                                    //    TaskData = SelectedConversionType.TextToAudio,
+                                    //    TaskName = TextToAudioString,
+                                    //    FileThumbnailSource = new BitmapImage() { UriSource = new Uri("ms-appx:///Assets/ControlIcon/TextToAudio.png") },  // TODO：未完成
+                                    //    ConvertedFilePath = SelectedConversionType.TextToAudio.TextToAudioOutputConfiguration.OutputFolder,
+                                    //    TaskProgressState = TaskProgressState.NotStart
+                                    //};
 
                                     if (!Equals(MainWindow.Current.GetCurrentPageType(), typeof(TaskManagerPage)))
                                     {
-                                        MainWindow.Current.NavigateTo(typeof(TaskManagerPage), taskListItem);
+                                        //MainWindow.Current.NavigateTo(typeof(TaskManagerPage), taskListItem);
                                     }
                                 }
                                 else
                                 {
-                                    await MainWindow.Current.ShowNotificationAsync(new OperationResultNotificationTip(OperationKind.TextToAudioFileEmpty));
+                                    //await MainWindow.Current.ShowNotificationAsync(new OperationResultNotificationTip(OperationKind.TextToAudioFileEmpty));
                                 }
                             }
                         }
@@ -1043,7 +1043,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 添加音频数据
         /// </summary>
-        public async Task AddAudioDataAsync(ReadOnlyCollection<string> fileCollection)
+        internal async Task AddAudioDataAsync(ReadOnlyCollection<string> fileCollection)
         {
             // 音频格式转换
             if (SelectedConversionType.AudioConversionTypeKind is AudioConversionTypeKind.AudioFormatConversion)
@@ -1230,7 +1230,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 获取文件信息
         /// </summary>
-        public object GetFileInformation(string filePath)
+        internal object GetFileInformation(string filePath)
         {
             try
             {
@@ -1365,7 +1365,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 获取文件缩略图
         /// </summary>
-        public BitmapImage GetThumbnail(string filePath)
+        internal BitmapImage GetThumbnail(string filePath)
         {
             MemoryStream memoryStream = null;
             try

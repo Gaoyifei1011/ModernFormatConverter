@@ -6,7 +6,7 @@ namespace ModernFormatConverter.Extensions.Others
     /// <summary>
     /// Provides some extension methods for Rect
     /// </summary>
-    public static class RectExtensions
+    internal static class RectExtensions
     {
         /// <summary>
         /// Gets the closest point in the rectangle to a given point
@@ -14,7 +14,7 @@ namespace ModernFormatConverter.Extensions.Others
         /// <param name="targetRect">The rectangle</param>
         /// <param name="point">The test point</param>
         /// <returns></returns>
-        public static Point GetSafePoint(this Rect targetRect, Point point)
+        internal static Point GetSafePoint(this Rect targetRect, Point point)
         {
             Point safePoint = new(point.X, point.Y);
             if (safePoint.X < targetRect.X)
@@ -43,7 +43,7 @@ namespace ModernFormatConverter.Extensions.Others
         /// <param name="targetRect">the rectangle</param>
         /// <param name="point">The test point</param>
         /// <returns></returns>
-        public static bool IsSafePoint(this Rect targetRect, Point point)
+        internal static bool IsSafePoint(this Rect targetRect, Point point)
         {
             if (point.X - targetRect.X < -0.001)
             {
@@ -71,7 +71,7 @@ namespace ModernFormatConverter.Extensions.Others
         /// <param name="endPoint">The point on the lower right corner.</param>
         /// <param name="minSize">The minimum size.</param>
         /// <returns></returns>
-        public static bool IsSafeRect(Point startPoint, Point endPoint, Size minSize)
+        internal static bool IsSafeRect(Point startPoint, Point endPoint, Size minSize)
         {
             Point checkPoint = new(startPoint.X + minSize.Width, startPoint.Y + minSize.Height);
             return checkPoint.X - endPoint.X < 0.001 && checkPoint.Y - endPoint.Y < 0.001;
@@ -85,7 +85,7 @@ namespace ModernFormatConverter.Extensions.Others
         /// <param name="minSize">The minimum size</param>
         /// <param name="dragPosition">The control point</param>
         /// <returns></returns>
-        public static Rect GetSafeRect(Point startPoint, Point endPoint, Size minSize, DragPosition dragPosition)
+        internal static Rect GetSafeRect(Point startPoint, Point endPoint, Size minSize, DragPosition dragPosition)
         {
             Point checkPoint = new(startPoint.X + minSize.Width, startPoint.Y + minSize.Height);
             switch (dragPosition)
@@ -145,7 +145,7 @@ namespace ModernFormatConverter.Extensions.Others
         /// <param name="targetRect">The rectangle</param>
         /// <param name="aspectRatio">The aspect ratio</param>
         /// <returns></returns>
-        public static Rect GetUniformRect(this Rect targetRect, double aspectRatio)
+        internal static Rect GetUniformRect(this Rect targetRect, double aspectRatio)
         {
             double ratio = targetRect.Width / targetRect.Height;
             double cx = targetRect.X + targetRect.Width / 2;
@@ -165,17 +165,17 @@ namespace ModernFormatConverter.Extensions.Others
             return new Rect(cx - width / 2f, cy - height / 2f, width, height);
         }
 
-        public static bool IsValid(this Rect targetRect)
+        internal static bool IsValid(this Rect targetRect)
         {
             return !targetRect.IsEmpty && targetRect.Width > 0 && targetRect.Height > 0;
         }
 
-        public static bool CanContains(this Rect targetRect, Rect testRect)
+        internal static bool CanContains(this Rect targetRect, Rect testRect)
         {
             return targetRect.Width - testRect.Width > -0.001 && targetRect.Height - testRect.Height > -0.001;
         }
 
-        public static bool GetContainsRect(this Rect targetRect, ref Rect testRect)
+        internal static bool GetContainsRect(this Rect targetRect, ref Rect testRect)
         {
             if (!targetRect.CanContains(testRect))
             {
@@ -200,7 +200,7 @@ namespace ModernFormatConverter.Extensions.Others
             return true;
         }
 
-        public static Point GetSafeSizeChangeWhenKeepAspectRatio(this Rect targetRect, DragPosition dragPosition, Rect selectedRect, Point originSizeChange, double aspectRatio)
+        internal static Point GetSafeSizeChangeWhenKeepAspectRatio(this Rect targetRect, DragPosition dragPosition, Rect selectedRect, Point originSizeChange, double aspectRatio)
         {
             double safeWidthChange = originSizeChange.X;
             double safeHeightChange = originSizeChange.Y;

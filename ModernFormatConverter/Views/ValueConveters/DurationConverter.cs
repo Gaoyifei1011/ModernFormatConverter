@@ -9,7 +9,7 @@ namespace ModernFormatConverter.Views.ValueConveters
     /// <summary>
     /// 时间值转换器
     /// </summary>
-    public class DurationConverter : IValueConverter
+    internal class DurationConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {

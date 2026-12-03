@@ -5,11 +5,11 @@ namespace ModernFormatConverter.Models
     /// <summary>
     /// 视频混流所有数据模型（包含视频、音频、字幕部分）
     /// </summary>
-    public class VideoMixedFlowModel : INotifyPropertyChanged
+    internal class VideoMixedFlowModel : INotifyPropertyChanged
     {
         private bool _isVideoFileExisted;
 
-        public bool IsVideoFileExisted
+        internal bool IsVideoFileExisted
         {
             get { return _isVideoFileExisted; }
 
@@ -28,7 +28,7 @@ namespace ModernFormatConverter.Models
         /// </summary>
         private VideoMixedFlowFileModel _videoFile;
 
-        public VideoMixedFlowFileModel VideoFile
+        internal VideoMixedFlowFileModel VideoFile
         {
             get { return _videoFile; }
 
@@ -44,7 +44,7 @@ namespace ModernFormatConverter.Models
 
         private bool _isAudioFileExisted;
 
-        public bool IsAudioFileExisted
+        internal bool IsAudioFileExisted
         {
             get { return _isAudioFileExisted; }
 
@@ -63,7 +63,7 @@ namespace ModernFormatConverter.Models
         /// </summary>
         private VideoMixedFlowFileModel _audioFile;
 
-        public VideoMixedFlowFileModel AudioFile
+        internal VideoMixedFlowFileModel AudioFile
         {
             get { return _audioFile; }
 
@@ -79,7 +79,7 @@ namespace ModernFormatConverter.Models
 
         private bool _isSubtitleFileExisted;
 
-        public bool IsSubtitleFileExisted
+        internal bool IsSubtitleFileExisted
         {
             get { return _isSubtitleFileExisted; }
 
@@ -98,7 +98,7 @@ namespace ModernFormatConverter.Models
         /// </summary>
         private VideoMixedFlowFileModel _subtitleFile;
 
-        public VideoMixedFlowFileModel SubtitleFile
+        internal VideoMixedFlowFileModel SubtitleFile
         {
             get { return _subtitleFile; }
 
@@ -115,7 +115,7 @@ namespace ModernFormatConverter.Models
         /// <summary>
         /// 视频转换输出配置
         /// </summary>
-        public VideoConversionOutputConfigurationModel VideoConversionOutputConfiguration { get; set; }
+        internal VideoConversionOutputConfigurationModel VideoConversionOutputConfiguration { get; set; }
 
         public event PropertyChangedEventHandler PropertyChanged;
     }

@@ -7,14 +7,14 @@ namespace ModernFormatConverter.Models
     /// <summary>
     /// 视频分离数据模型
     /// </summary>
-    public class VideoSeparationFileModel : INotifyPropertyChanged
+    internal class VideoSeparationFileModel : INotifyPropertyChanged
     {
         /// <summary>
         /// 文件缩略图
         /// </summary>
         private BitmapSource _fileThumbnailSource;
 
-        public BitmapSource FileThumbnailSource
+        internal BitmapSource FileThumbnailSource
         {
             get { return _fileThumbnailSource; }
 
@@ -31,32 +31,32 @@ namespace ModernFormatConverter.Models
         /// <summary>
         /// 文件名称
         /// </summary>
-        public string FileName { get; set; }
+        internal string FileName { get; set; }
 
         /// <summary>
         /// 文件大小
         /// </summary>
-        public long FileSize { get; set; }
+        internal long FileSize { get; set; }
 
         /// <summary>
         /// 视频持续时间
         /// </summary>
-        public TimeSpan Duration { get; set; }
+        internal TimeSpan Duration { get; set; }
 
         /// <summary>
         /// 文件路径
         /// </summary>
-        public string FilePath { get; set; }
+        internal string FilePath { get; set; }
 
         /// <summary>
         /// 屏幕高度
         /// </summary>
-        public string ScreenSizeHeight { get; set; }
+        internal string ScreenSizeHeight { get; set; }
 
         /// <summary>
         /// 屏幕宽度
         /// </summary>
-        public string ScreenSizeWidth { get; set; }
+        internal string ScreenSizeWidth { get; set; }
 
         public event PropertyChangedEventHandler PropertyChanged;
     }

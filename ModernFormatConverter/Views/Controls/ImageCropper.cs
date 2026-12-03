@@ -37,7 +37,7 @@ namespace ModernFormatConverter.Views.Controls
     [TemplatePart(Name = UpperRightButtonPartName, Type = typeof(Button))]
     [TemplatePart(Name = LowerLeftButtonPartName, Type = typeof(Button))]
     [TemplatePart(Name = LowerRightButtonPartName, Type = typeof(Button))]
-    public class ImageCropper : Control
+    internal class ImageCropper : Control
     {
         private Grid _layoutGrid;
         private Canvas _imageCanvas;
@@ -128,14 +128,14 @@ namespace ModernFormatConverter.Views.Controls
         /// <summary>
         /// Gets or sets the minimum cropped length(in pixel)
         /// </summary>
-        public double MinCroppedPixelLength { get; set; } = 40;
+        internal double MinCroppedPixelLength { get; set; } = 40;
 
         /// <summary>
         /// Gets or sets the minimum selectable length
         /// </summary>
-        public double MinSelectedLength { get; set; } = 40;
+        internal double MinSelectedLength { get; set; } = 40;
 
-        public Rect CroppedRect
+        internal Rect CroppedRect
         {
             get { return _currentCroppedRect; }
 
@@ -149,7 +149,7 @@ namespace ModernFormatConverter.Views.Controls
         /// <summary>
         ///  Gets or sets the source of the cropped image
         /// </summary>
-        public WriteableBitmap SourceImage
+        internal WriteableBitmap SourceImage
         {
             get => (WriteableBitmap)GetValue(SourceImageProperty);
             set => SetValue(SourceImageProperty, value);
@@ -158,7 +158,7 @@ namespace ModernFormatConverter.Views.Controls
         /// <summary>
         /// Gets or sets the aspect ratio of the cropped image，the default value is -1
         /// </summary>
-        public double AspectRatio
+        internal double AspectRatio
         {
             get => (double)GetValue(AspectRatioProperty);
             set => SetValue(AspectRatioProperty, value);
@@ -167,7 +167,7 @@ namespace ModernFormatConverter.Views.Controls
         /// <summary>
         /// Gets or sets whether to use a circular ImageCropper
         /// </summary>
-        public bool CircularCrop
+        internal bool CircularCrop
         {
             get => (bool)GetValue(CircularCropProperty);
             set => SetValue(CircularCropProperty, value);
@@ -176,7 +176,7 @@ namespace ModernFormatConverter.Views.Controls
         /// <summary>
         /// Gets or sets the mask on the cropped image
         /// </summary>
-        public Brush Mask
+        internal Brush Mask
         {
             get => (Brush)GetValue(MaskProperty);
             set => SetValue(MaskProperty, value);
@@ -185,7 +185,7 @@ namespace ModernFormatConverter.Views.Controls
         /// <summary>
         /// Gets or sets a value for the style to use for the primary control buttons of the ImageCropper
         /// </summary>
-        public Style PrimaryControlButtonStyle
+        internal Style PrimaryControlButtonStyle
         {
             get => (Style)GetValue(PrimaryControlButtonStyleProperty);
             set => SetValue(PrimaryControlButtonStyleProperty, value);
@@ -194,7 +194,7 @@ namespace ModernFormatConverter.Views.Controls
         /// <summary>
         /// Gets or sets a value for the style to use for the secondary control buttons of the ImageCropper
         /// </summary>
-        public Style SecondaryControlButtonStyle
+        internal Style SecondaryControlButtonStyle
         {
             get => (Style)GetValue(SecondaryControlButtonStyleProperty);
             set => SetValue(SecondaryControlButtonStyleProperty, value);
@@ -203,7 +203,7 @@ namespace ModernFormatConverter.Views.Controls
         /// <summary>
         /// Gets or sets the visibility of secondary control buttons
         /// </summary>
-        public bool IsSecondaryControlButtonVisible
+        internal bool IsSecondaryControlButtonVisible
         {
             get => (bool)GetValue(IsSecondaryControlButtonVisibleProperty);
             set => SetValue(IsSecondaryControlButtonVisibleProperty, value);
@@ -212,37 +212,37 @@ namespace ModernFormatConverter.Views.Controls
         /// <summary>
         /// Identifies the AspectRatio dependency property
         /// </summary>
-        public static readonly DependencyProperty AspectRatioProperty = DependencyProperty.Register(nameof(AspectRatio), typeof(double), typeof(ImageCropper), new PropertyMetadata(-1d, OnAspectRatioChanged));
+        internal static readonly DependencyProperty AspectRatioProperty = DependencyProperty.Register(nameof(AspectRatio), typeof(double), typeof(ImageCropper), new PropertyMetadata(-1d, OnAspectRatioChanged));
 
         /// <summary>
         /// Identifies the SourceImage dependency property
         /// </summary>
-        public static readonly DependencyProperty SourceImageProperty = DependencyProperty.Register(nameof(SourceImage), typeof(WriteableBitmap), typeof(ImageCropper), new PropertyMetadata(null, OnSourceImageChanged));
+        internal static readonly DependencyProperty SourceImageProperty = DependencyProperty.Register(nameof(SourceImage), typeof(WriteableBitmap), typeof(ImageCropper), new PropertyMetadata(null, OnSourceImageChanged));
 
         /// <summary>
         /// Identifies the CircularCrop dependency property
         /// </summary>
-        public static readonly DependencyProperty CircularCropProperty = DependencyProperty.Register(nameof(CircularCrop), typeof(bool), typeof(ImageCropper), new PropertyMetadata(false, OnCircularCropChanged));
+        internal static readonly DependencyProperty CircularCropProperty = DependencyProperty.Register(nameof(CircularCrop), typeof(bool), typeof(ImageCropper), new PropertyMetadata(false, OnCircularCropChanged));
 
         /// <summary>
         /// Identifies the Mask dependency property
         /// </summary>
-        public static readonly DependencyProperty MaskProperty = DependencyProperty.Register(nameof(Mask), typeof(Brush), typeof(ImageCropper), new PropertyMetadata(default(Brush)));
+        internal static readonly DependencyProperty MaskProperty = DependencyProperty.Register(nameof(Mask), typeof(Brush), typeof(ImageCropper), new PropertyMetadata(default(Brush)));
 
         /// <summary>
         /// Identifies the PrimaryControlButtonStyle dependency property
         /// </summary>
-        public static readonly DependencyProperty PrimaryControlButtonStyleProperty = DependencyProperty.Register(nameof(PrimaryControlButtonStyle), typeof(Style), typeof(ImageCropper), new PropertyMetadata(default(Style)));
+        internal static readonly DependencyProperty PrimaryControlButtonStyleProperty = DependencyProperty.Register(nameof(PrimaryControlButtonStyle), typeof(Style), typeof(ImageCropper), new PropertyMetadata(default(Style)));
 
         /// <summary>
         /// Identifies the SecondaryControlButtonStyle dependency property
         /// </summary>
-        public static readonly DependencyProperty SecondaryControlButtonStyleProperty = DependencyProperty.Register(nameof(SecondaryControlButtonStyle), typeof(Style), typeof(ImageCropper), new PropertyMetadata(default(Style)));
+        internal static readonly DependencyProperty SecondaryControlButtonStyleProperty = DependencyProperty.Register(nameof(SecondaryControlButtonStyle), typeof(Style), typeof(ImageCropper), new PropertyMetadata(default(Style)));
 
         /// <summary>
         /// Identifies the IsSecondaryControlButtonVisible dependency property
         /// </summary>
-        public static readonly DependencyProperty IsSecondaryControlButtonVisibleProperty = DependencyProperty.Register(nameof(IsSecondaryControlButtonVisible), typeof(bool), typeof(ImageCropper), new PropertyMetadata(true, OnIsSecondaryControlButtonVisibleChanged));
+        internal static readonly DependencyProperty IsSecondaryControlButtonVisibleProperty = DependencyProperty.Register(nameof(IsSecondaryControlButtonVisible), typeof(bool), typeof(ImageCropper), new PropertyMetadata(true, OnIsSecondaryControlButtonVisibleChanged));
 
         private Rect CanvasRect => new(0, 0, _imageCanvas?.ActualWidth ?? 0, _imageCanvas?.ActualHeight ?? 0);
 
@@ -305,7 +305,7 @@ namespace ModernFormatConverter.Views.Controls
         /// <summary>
         /// Initializes a new instance of the ImageCropper class
         /// </summary>
-        public ImageCropper()
+        internal ImageCropper()
         {
             DefaultStyleKey = typeof(ImageCropper);
         }
@@ -706,7 +706,7 @@ namespace ModernFormatConverter.Views.Controls
         /// <summary>
         /// Load an image from a file
         /// </summary>
-        public async Task LoadImageFromFileAsync(StorageFile imageFile)
+        internal async Task LoadImageFromFileAsync(StorageFile imageFile)
         {
             WriteableBitmap writeableBitmap = new(1, 1);
             using (IRandomAccessStreamWithContentType stream = await imageFile.OpenReadAsync())
@@ -721,7 +721,7 @@ namespace ModernFormatConverter.Views.Controls
         /// Gets the cropped image
         /// </summary>
         /// <returns>WriteableBitmap</returns>
-        public Task<WriteableBitmap> GetCroppedBitmapAsync()
+        internal Task<WriteableBitmap> GetCroppedBitmapAsync()
         {
             return SourceImage?.GetCroppedImageAsync(CroppedRect);
         }
@@ -731,7 +731,7 @@ namespace ModernFormatConverter.Views.Controls
         /// </summary>
         /// <param name="imageFile">The target file</param>
         /// <returns></returns>
-        public async Task SaveAsync(StorageFile imageFile, BitmapFileFormat bitmapFileFormat)
+        internal async Task SaveAsync(StorageFile imageFile, BitmapFileFormat bitmapFileFormat)
         {
             if (SourceImage is null)
             {
@@ -748,7 +748,7 @@ namespace ModernFormatConverter.Views.Controls
         /// <param name="stream">The target stream</param>
         /// <param name="bitmapFileFormat">the specified format</param>
         /// <returns>Task</returns>
-        public async Task SaveAsync(IRandomAccessStream stream, BitmapFileFormat bitmapFileFormat)
+        internal async Task SaveAsync(IRandomAccessStream stream, BitmapFileFormat bitmapFileFormat)
         {
             if (SourceImage is null)
             {
@@ -761,7 +761,7 @@ namespace ModernFormatConverter.Views.Controls
         /// <summary>
         /// Reset the cropped area
         /// </summary>
-        public void Reset()
+        internal void Reset()
         {
             InitImageLayout(true);
         }
@@ -771,7 +771,7 @@ namespace ModernFormatConverter.Views.Controls
         /// </summary>
         /// <param name="rect">The new cropped region</param>
         /// <returns>bool</returns>
-        public bool TrySetCroppedRegion(Rect rect)
+        internal bool TrySetCroppedRegion(Rect rect)
         {
             // Reject regions smaller than the minimum size
             if (rect.Width < MinCropSize.Width || rect.Height < MinCropSize.Height)

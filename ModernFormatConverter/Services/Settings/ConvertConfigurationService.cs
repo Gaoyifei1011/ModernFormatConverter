@@ -12,7 +12,7 @@ namespace ModernFormatConverter.Services.Settings
     /// <summary>
     /// 转换配置服务
     /// </summary>
-    public static class ConvertConfigurationService
+    internal static class ConvertConfigurationService
     {
         private static readonly string convertedVideoSavePathKey = ConfigKey.ConvertedVideoSavePathKey;
         private static readonly string convertedAudioSavePathKey = ConfigKey.ConvertedAudioSavePathKey;
@@ -22,16 +22,16 @@ namespace ModernFormatConverter.Services.Settings
         private static string defaultConvertedAudioSavePath;
         private static string defaultConvertedPhotoSavePath;
 
-        public static string ConvertedVideoSavePath { get; private set; }
+        internal static string ConvertedVideoSavePath { get; private set; }
 
-        public static string ConvertedAudioSavePath { get; private set; }
+        internal static string ConvertedAudioSavePath { get; private set; }
 
-        public static string ConvertedPhotoSavePath { get; private set; }
+        internal static string ConvertedPhotoSavePath { get; private set; }
 
         /// <summary>
         /// 应用在初始化前获取设置存储的转换配置
         /// </summary>
-        public static void InitializeConvertConfiguration()
+        internal static void InitializeConvertConfiguration()
         {
             Shell32Library.SHGetKnownFolderPath(new("F1B32785-6FBA-4FCF-9D55-7B8E7F157091"), KNOWN_FOLDER_FLAG.KF_FLAG_FORCE_APP_DATA_REDIRECTION, 0, out string localAppDataPath);
 
@@ -117,7 +117,7 @@ namespace ModernFormatConverter.Services.Settings
         /// <summary>
         /// 应用视频输出文件存储路径发生修改时修改设置存储的视频输出文件存储路径
         /// </summary>
-        public static void SetConvertedVideoSavePath(string convertedVideoSavePath)
+        internal static void SetConvertedVideoSavePath(string convertedVideoSavePath)
         {
             ConvertedVideoSavePath = convertedVideoSavePath;
             LocalSettingsService.SaveSetting(convertedVideoSavePathKey, convertedVideoSavePath);
@@ -126,7 +126,7 @@ namespace ModernFormatConverter.Services.Settings
         /// <summary>
         /// 应用音频输出文件存储路径发生修改时修改设置存储的音频输出文件存储路径
         /// </summary>
-        public static void SetConvertedAudioSavePath(string convertedAudioSavePath)
+        internal static void SetConvertedAudioSavePath(string convertedAudioSavePath)
         {
             ConvertedAudioSavePath = convertedAudioSavePath;
             LocalSettingsService.SaveSetting(convertedAudioSavePathKey, convertedAudioSavePath);
@@ -135,7 +135,7 @@ namespace ModernFormatConverter.Services.Settings
         /// <summary>
         /// 应用图片输出文件存储路径发生修改时修改设置存储的图片输出文件存储路径
         /// </summary>
-        public static void SetConvertedPhotoSavePath(string convertedPictureSavePath)
+        internal static void SetConvertedPhotoSavePath(string convertedPictureSavePath)
         {
             ConvertedPhotoSavePath = convertedPictureSavePath;
             LocalSettingsService.SaveSetting(convertedPhotoSavePathKey, convertedPictureSavePath);

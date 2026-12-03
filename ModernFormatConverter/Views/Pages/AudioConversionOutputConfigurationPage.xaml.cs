@@ -27,7 +27,7 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 音频转换输出配置页面
     /// </summary>
-    public sealed partial class AudioConversionOutputConfigurationPage : Page, INotifyPropertyChanged
+    internal sealed partial class AudioConversionOutputConfigurationPage : Page, INotifyPropertyChanged
     {
         private readonly string CloseString = ResourceService.AudioConversionOutputConfigurationResource.GetString("Close");
         private readonly string CopyString = ResourceService.AudioConversionOutputConfigurationResource.GetString("Copy");
@@ -43,7 +43,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private SelectorBarItem _selectedItem;
 
-        public SelectorBarItem SelectedItem
+        internal SelectorBarItem SelectedItem
         {
             get { return _selectedItem; }
 
@@ -59,7 +59,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private AudioConversionTypeKind _selectedAudioConversionTypeKind;
 
-        public AudioConversionTypeKind SelectedAudioConversionTypeKind
+        internal AudioConversionTypeKind SelectedAudioConversionTypeKind
         {
             get { return _selectedAudioConversionTypeKind; }
 
@@ -75,7 +75,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedFormatConversionType;
 
-        public ComboBoxItemModel SelectedFormatConversionType
+        internal ComboBoxItemModel SelectedFormatConversionType
         {
             get { return _selectedFormatConversionType; }
 
@@ -91,7 +91,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedAudioEncoding;
 
-        public ComboBoxItemModel SelectedAudioEncoding
+        internal ComboBoxItemModel SelectedAudioEncoding
         {
             get { return _selectedAudioEncoding; }
 
@@ -107,7 +107,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedSamplingRate;
 
-        public ComboBoxItemModel SelectedSamplingRate
+        internal ComboBoxItemModel SelectedSamplingRate
         {
             get { return _selectedSamplingRate; }
 
@@ -123,7 +123,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedAudioBitRate;
 
-        public ComboBoxItemModel SelectedAudioBitRate
+        internal ComboBoxItemModel SelectedAudioBitRate
         {
             get { return _selectedAudioBitRate; }
 
@@ -139,7 +139,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedSoundTrack;
 
-        public ComboBoxItemModel SelectedSoundTrack
+        internal ComboBoxItemModel SelectedSoundTrack
         {
             get { return _selectedSoundTrack; }
 
@@ -155,7 +155,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedVolume;
 
-        public ComboBoxItemModel SelectedVolume
+        internal ComboBoxItemModel SelectedVolume
         {
             get { return _selectedVolume; }
 
@@ -171,7 +171,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isVariableBitRateSupported;
 
-        public bool IsVariableBitRateSupported
+        internal bool IsVariableBitRateSupported
         {
             get { return _isVariableBitRateSupported; }
 
@@ -187,7 +187,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedVariableBitRate;
 
-        public ComboBoxItemModel SelectedVariableBitRate
+        internal ComboBoxItemModel SelectedVariableBitRate
         {
             get { return _selectedVariableBitRate; }
 
@@ -203,7 +203,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedSamplingFormat;
 
-        public ComboBoxItemModel SelectedSamplingFormat
+        internal ComboBoxItemModel SelectedSamplingFormat
         {
             get { return _selectedSamplingFormat; }
 
@@ -219,7 +219,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedAudioFadeInEffect;
 
-        public ComboBoxItemModel SelectedAudioFadeInEffect
+        internal ComboBoxItemModel SelectedAudioFadeInEffect
         {
             get { return _selectedAudioFadeInEffect; }
 
@@ -235,7 +235,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedAudioFadeOutEffect;
 
-        public ComboBoxItemModel SelectedAudioFadeOutEffect
+        internal ComboBoxItemModel SelectedAudioFadeOutEffect
         {
             get { return _selectedAudioFadeOutEffect; }
 
@@ -251,7 +251,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _echo;
 
-        public bool Echo
+        internal bool Echo
         {
             get { return _echo; }
 
@@ -267,7 +267,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _deNoise;
 
-        public bool DeNoise
+        internal bool DeNoise
         {
             get { return _deNoise; }
 
@@ -283,7 +283,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _reverse;
 
-        public bool Reverse
+        internal bool Reverse
         {
             get { return _reverse; }
 
@@ -299,7 +299,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private string _outputFolder;
 
-        public string OutputFolder
+        internal string OutputFolder
         {
             get { return _outputFolder; }
 
@@ -313,7 +313,7 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        public List<ComboBoxItemModel> FormatConversionTypeList { get; } =
+        internal List<ComboBoxItemModel> FormatConversionTypeList { get; } =
         [
             new ComboBoxItemModel(){ SelectedValue = "MP3", DisplayMember = ".mp3" },
             new ComboBoxItemModel(){ SelectedValue = "WMA", DisplayMember =  ".wma" },
@@ -330,27 +330,27 @@ namespace ModernFormatConverter.Views.Pages
             new ComboBoxItemModel(){ SelectedValue = "WV", DisplayMember =  ".wv" },
         ];
 
-        public WinRTObservableCollection<ComboBoxItemModel> AudioEncodingCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> AudioEncodingCollection { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> SamplingRateCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> SamplingRateCollection { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> AudioBitRateCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> AudioBitRateCollection { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> SoundTrackCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> SoundTrackCollection { get; } = [];
 
-        public List<ComboBoxItemModel> VolumeList { get; } = [];
+        internal List<ComboBoxItemModel> VolumeList { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> VariableBitRateCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> VariableBitRateCollection { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> SamplingFormatCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> SamplingFormatCollection { get; } = [];
 
-        public List<ComboBoxItemModel> AudioFadeInEffectList { get; } = [];
+        internal List<ComboBoxItemModel> AudioFadeInEffectList { get; } = [];
 
-        public List<ComboBoxItemModel> AudioFadeOutEffectList { get; } = [];
+        internal List<ComboBoxItemModel> AudioFadeOutEffectList { get; } = [];
 
         public event PropertyChangedEventHandler PropertyChanged;
 
-        public AudioConversionOutputConfigurationPage()
+        internal AudioConversionOutputConfigurationPage()
         {
             InitializeData();
             InitializeComponent();

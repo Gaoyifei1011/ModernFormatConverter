@@ -6,14 +6,14 @@ namespace ModernFormatConverter.Models
     /// <summary>
     /// 图片格式转换文件数据模型
     /// </summary>
-    public class PhotoFormatConversionFileModel : INotifyPropertyChanged
+    internal class PhotoFormatConversionFileModel : INotifyPropertyChanged
     {
         /// <summary>
         /// 文件缩略图
         /// </summary>
         private BitmapSource _fileThumbnailSource;
 
-        public BitmapSource FileThumbnailSource
+        internal BitmapSource FileThumbnailSource
         {
             get { return _fileThumbnailSource; }
 
@@ -30,32 +30,32 @@ namespace ModernFormatConverter.Models
         /// <summary>
         /// 文件名称
         /// </summary>
-        public string FileName { get; set; }
+        internal string FileName { get; set; }
 
         /// <summary>
         /// 文件大小
         /// </summary>
-        public long FileSize { get; set; }
+        internal long FileSize { get; set; }
 
         /// <summary>
         /// 图片高度
         /// </summary>
-        public int ImageHeight { get; set; }
+        internal int ImageHeight { get; set; }
 
         /// <summary>
         /// 图片宽度
         /// </summary>
-        public int ImageWidth { get; set; }
+        internal int ImageWidth { get; set; }
 
         /// <summary>
         /// 文件路径
         /// </summary>
-        public string FilePath { get; set; }
+        internal string FilePath { get; set; }
 
         /// <summary>
         /// 图片转换输出配置
         /// </summary>
-        public PhotoConversionOutputConfigurationModel PhotoConversionOutputConfiguration { get; set; }
+        internal PhotoConversionOutputConfigurationModel PhotoConversionOutputConfiguration { get; set; }
 
         public event PropertyChangedEventHandler PropertyChanged;
     }

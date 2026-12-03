@@ -16,19 +16,19 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 音频转换页面
     /// </summary>
-    public sealed partial class AudioConversionPage : Page
+    internal sealed partial class AudioConversionPage : Page
     {
         private readonly string OutputConfigurationString = ResourceService.AudioConversionResource.GetString("OutputConfiguration");
         private readonly string AudioListString = ResourceService.AudioConversionResource.GetString("AudioList");
         private readonly string AudioEditString = ResourceService.AudioConversionResource.GetString("AudioEdit");
 
-        public List<Type> PageList { get; } = [typeof(AudioListPage), typeof(AudioEditPage), typeof(AudioConversionOutputConfigurationPage), typeof(TextToAudioOutputConfigurationPage)];
+        internal List<Type> PageList { get; } = [typeof(AudioListPage), typeof(AudioEditPage), typeof(AudioConversionOutputConfigurationPage), typeof(TextToAudioOutputConfigurationPage)];
 
-        public WinRTObservableCollection<AudioConversionTypeModel> AudioConversionTypeCollection { get; } = [];
+        internal WinRTObservableCollection<AudioConversionTypeModel> AudioConversionTypeCollection { get; } = [];
 
-        public WinRTObservableCollection<DictionaryEntry> BreadCollection { get; } = [];
+        internal WinRTObservableCollection<DictionaryEntry> BreadCollection { get; } = [];
 
-        public AudioConversionPage()
+        internal AudioConversionPage()
         {
             InitializeComponent();
         }
@@ -121,7 +121,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 页面向前导航
         /// </summary>
-        public void NavigateTo(Type navigationPageType, object parameter = null, bool? slideDirection = null)
+        internal void NavigateTo(Type navigationPageType, object parameter = null, bool? slideDirection = null)
         {
             try
             {
@@ -139,7 +139,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 获取当前导航到的页
         /// </summary>
-        public Type GetCurrentPageType()
+        internal Type GetCurrentPageType()
         {
             return AudioConversionFrame.CurrentSourcePageType;
         }
@@ -147,7 +147,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 获取当前导航控件内容对应的页面
         /// </summary>
-        public object GetFrameContent()
+        internal object GetFrameContent()
         {
             return AudioConversionFrame.Content;
         }

@@ -9,11 +9,11 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.Kernel32
     /// <summary>
     /// Kernel32.dll 函数库
     /// </summary>
-    public static class Kernel32Library
+    internal static class Kernel32Library
     {
         private const string Kernel32 = "kernel32.dll";
 
-        public const long APPMODEL_ERROR_NO_PACKAGE = 15700L;
+        internal const long APPMODEL_ERROR_NO_PACKAGE = 15700L;
 
         /// <summary>
         /// 获取当前进程的 应用程序用户模型 ID 。
@@ -22,7 +22,7 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.Kernel32
         /// <param name="applicationUserModelId">指向接收应用程序用户模型 ID 的缓冲区的指针。</param>
         /// <returns>如果该函数成功，则返回 ERROR_SUCCESS。 否则，该函数将返回错误代码。</returns>
         [DllImport(Kernel32, CharSet = CharSet.Unicode, EntryPoint = "GetCurrentApplicationUserModelId", PreserveSig = true, SetLastError = false)]
-        public static extern int GetCurrentApplicationUserModelId(ref uint applicationUserModelIdLength, [MarshalAs(UnmanagedType.LPWStr)] StringBuilder applicationUserModelId);
+        internal static extern int GetCurrentApplicationUserModelId(ref uint applicationUserModelIdLength, [MarshalAs(UnmanagedType.LPWStr)] StringBuilder applicationUserModelId);
 
         /// <summary>
         /// 获取调用进程的包系列名称。
@@ -31,7 +31,7 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.Kernel32
         /// <param name="packageFamilyName">包系列名称。</param>
         /// <returns>如果函数成功，则返回 ERROR_SUCCESS。 否则，函数将返回错误代码。</returns>
         [DllImport(Kernel32, CharSet = CharSet.Unicode, EntryPoint = "GetCurrentPackageFamilyName", PreserveSig = true, SetLastError = false)]
-        public static extern int GetCurrentPackageFamilyName(ref int packageFamilyNameLength, [MarshalAs(UnmanagedType.LPWStr)] StringBuilder packageFamilyName);
+        internal static extern int GetCurrentPackageFamilyName(ref int packageFamilyNameLength, [MarshalAs(UnmanagedType.LPWStr)] StringBuilder packageFamilyName);
 
         /// <summary>
         /// 检索有关指定磁盘的信息，包括磁盘上的可用空间量。
@@ -49,6 +49,6 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.Kernel32
         /// </param>
         /// <returns>如果函数成功，则返回值为非零。如果函数失败，则返回值为零。</returns>
         [DllImport(Kernel32, CharSet = CharSet.Unicode, EntryPoint = "GetDiskFreeSpaceW", PreserveSig = true, SetLastError = false)]
-        public static extern bool GetDiskFreeSpace([MarshalAs(UnmanagedType.LPWStr)] string lpRootPathName, out uint lpSectorsPerCluster, out uint lpBytesPerSector, out uint lpNumberOfFreeClusters, out uint lpTotalNumberOfClusters);
+        internal static extern bool GetDiskFreeSpace([MarshalAs(UnmanagedType.LPWStr)] string lpRootPathName, out uint lpSectorsPerCluster, out uint lpBytesPerSector, out uint lpNumberOfFreeClusters, out uint lpTotalNumberOfClusters);
     }
 }

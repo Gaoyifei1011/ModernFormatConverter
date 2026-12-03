@@ -9,7 +9,7 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.Shlwapi
     /// <summary>
     /// Shlwapi.dll 函数库
     /// </summary>
-    public static class ShlwapiLibrary
+    internal static class ShlwapiLibrary
     {
         private const string Shlwapi = "shlwapi.dll";
 
@@ -22,7 +22,7 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.Shlwapi
         /// <param name="ppszType">如果函数返回成功代码，则包含指向接收感知类型字符串（例如“text”或“video”）的缓冲区的指针的地址。 此值可以为 NULL。</param>
         /// <returns>如果此函数成功，则返回 S_OK。 否则，将返回 HRESULT 错误代码。</returns>
         [DllImport(Shlwapi, CharSet = CharSet.Unicode, EntryPoint = "AssocGetPerceivedType", PreserveSig = true)]
-        public static extern int AssocGetPerceivedType([MarshalAs(UnmanagedType.LPWStr)] string pszExt, out PERCEIVED ptype, out PERCEIVEDFLAG pflag, out nint ppszType);
+        internal static extern int AssocGetPerceivedType([MarshalAs(UnmanagedType.LPWStr)] string pszExt, out PERCEIVED ptype, out PERCEIVEDFLAG pflag, out nint ppszType);
 
         /// <summary>
         /// 打开或创建文件，并检索要读取或写入该文件的流。
@@ -35,6 +35,6 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.Shlwapi
         /// <param name="ppstm">接收与文件关联的流的 IStream 接口指针。</param>
         /// <returns>如果此函数成功，则返回 S_OK。 否则，将返回 HRESULT 错误代码。</returns>
         [DllImport(Shlwapi, CharSet = CharSet.Unicode, EntryPoint = "SHCreateStreamOnFileEx", PreserveSig = true)]
-        public static extern int SHCreateStreamOnFileEx([MarshalAs(UnmanagedType.LPWStr)] string pszFile, STGM grfMode, uint dwAttributes, bool fCreate, [MarshalAs(UnmanagedType.Interface)] IStream pstmTemplate, [MarshalAs(UnmanagedType.Interface)] out IStream ppstm);
+        internal static extern int SHCreateStreamOnFileEx([MarshalAs(UnmanagedType.LPWStr)] string pszFile, STGM grfMode, uint dwAttributes, bool fCreate, [MarshalAs(UnmanagedType.Interface)] IStream pstmTemplate, [MarshalAs(UnmanagedType.Interface)] out IStream ppstm);
     }
 }

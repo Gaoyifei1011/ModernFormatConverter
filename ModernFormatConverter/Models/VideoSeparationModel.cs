@@ -5,8 +5,8 @@ namespace ModernFormatConverter.Models
     /// <summary>
     /// 视频分离数据模型
     /// </summary>
-    public class VideoSeparationModel
+    internal class VideoSeparationModel
     {
-        public WinRTObservableCollection<VideoSeparationFileModel> VideoSeparationFileCollection { get; } = [];
+        internal WinRTObservableCollection<VideoSeparationFileModel> VideoSeparationFileCollection { get; } = [];
     }
 }

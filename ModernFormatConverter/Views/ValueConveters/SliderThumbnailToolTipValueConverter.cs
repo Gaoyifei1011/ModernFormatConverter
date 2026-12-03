@@ -9,7 +9,7 @@ namespace ModernFormatConverter.Views.ValueConveters
     /// <summary>
     /// 滑动条数字格式化显示
     /// </summary>
-    public class SliderThumbnailToolTipValueConverter : IValueConverter
+    internal class SliderThumbnailToolTipValueConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {

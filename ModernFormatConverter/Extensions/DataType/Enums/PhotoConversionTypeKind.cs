@@ -3,7 +3,7 @@
     /// <summary>
     /// 图片转换类型
     /// </summary>
-    public enum PhotoConversionTypeKind
+    internal enum PhotoConversionTypeKind
     {
         PhotoFormatConversion = 0,
     }

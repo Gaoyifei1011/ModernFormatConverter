@@ -6,7 +6,7 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.Shlwapi
     /// <summary>
     /// 指定文件的感知类型。 这组常量用于 AssocGetPerceivedType 函数。
     /// </summary>
-    public enum PERCEIVED
+    internal enum PERCEIVED
     {
         /// <summary>
         /// 注册表中定义的文件的感知类型不是已知类型。

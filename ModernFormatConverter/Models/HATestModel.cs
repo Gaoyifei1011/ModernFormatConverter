@@ -6,27 +6,25 @@ namespace ModernFormatConverter.Models
     /// <summary>
     /// 硬件加速测试数据模型
     /// </summary>
-    public class HATestModel : INotifyPropertyChanged
+    internal class HATestModel : INotifyPropertyChanged
     {
         /// <summary>
         /// 硬件加速测试名称
         /// </summary>
-        public string HATestName { get; set; }
+        internal string HATestName { get; set; }
 
         /// <summary>
         /// 硬件加速测试类型
         /// </summary>
-        private HATestKind _haTestKind;
-
-        public HATestKind HATestKind
+        internal HATestKind HATestKind
         {
-            get { return _haTestKind; }
+            get;
 
             set
             {
-                if (!Equals(_haTestKind, value))
+                if (!Equals(field, value))
                 {
-                    _haTestKind = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HATestKind)));
                 }
             }
@@ -35,17 +33,15 @@ namespace ModernFormatConverter.Models
         /// <summary>
         /// 硬件加速测试结果类型
         /// </summary>
-        private HATestResultKind _haTestResultKind;
-
-        public HATestResultKind HATestResultKind
+        internal HATestResultKind HATestResultKind
         {
-            get { return _haTestResultKind; }
+            get;
 
             set
             {
-                if (!Equals(_haTestResultKind, value))
+                if (!Equals(field, value))
                 {
-                    _haTestResultKind = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HATestResultKind)));
                 }
             }
@@ -54,17 +50,15 @@ namespace ModernFormatConverter.Models
         /// <summary>
         /// 硬件加速测试失败原因
         /// </summary>
-        private string _haTestFailedReason;
-
-        public string HATestFailedReason
+        internal string HATestFailedReason
         {
-            get { return _haTestFailedReason; }
+            get;
 
             set
             {
-                if (!Equals(_haTestFailedReason, value))
+                if (!Equals(field, value))
                 {
-                    _haTestFailedReason = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HATestFailedReason)));
                 }
             }

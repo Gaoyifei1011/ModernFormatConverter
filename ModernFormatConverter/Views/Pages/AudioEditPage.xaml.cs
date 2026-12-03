@@ -31,7 +31,7 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 音频编辑页面
     /// </summary>
-    public sealed partial class AudioEditPage : Page, INotifyPropertyChanged
+    internal sealed partial class AudioEditPage : Page, INotifyPropertyChanged
     {
         private readonly string SelectFileString = ResourceService.AudioEditResource.GetString("SelectFile");
         private readonly SynchronizationContext synchronizationContext = SynchronizationContext.Current;
@@ -40,7 +40,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private MediaSource _mediaSource;
 
-        public MediaSource MediaSource
+        internal MediaSource MediaSource
         {
             get { return _mediaSource; }
 
@@ -56,7 +56,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private string _errorReason;
 
-        public string ErrorReason
+        internal string ErrorReason
         {
             get { return _errorReason; }
 
@@ -72,7 +72,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private AudioEditResultKind _audioEditResultKind;
 
-        public AudioEditResultKind AudioEditResultKind
+        internal AudioEditResultKind AudioEditResultKind
         {
             get { return _audioEditResultKind; }
 
@@ -88,7 +88,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private string _fileName;
 
-        public string FileName
+        internal string FileName
         {
             get { return _fileName; }
 
@@ -104,7 +104,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private SelectorBarItem _audioEditSelectedItem;
 
-        public SelectorBarItem AudioEditSelectedItem
+        internal SelectorBarItem AudioEditSelectedItem
         {
             get { return _audioEditSelectedItem; }
 
@@ -120,7 +120,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeStartHours;
 
-        public int TimeStartHours
+        internal int TimeStartHours
         {
             get { return _timeStartHours; }
 
@@ -136,7 +136,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeStartMinutes;
 
-        public int TimeStartMinutes
+        internal int TimeStartMinutes
         {
             get { return _timeStartMinutes; }
 
@@ -152,7 +152,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeStartSeconds;
 
-        public int TimeStartSeconds
+        internal int TimeStartSeconds
         {
             get { return _timeStartSeconds; }
 
@@ -168,7 +168,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeStartMillseconds;
 
-        public int TimeStartMillseconds
+        internal int TimeStartMillseconds
         {
             get { return _timeStartMillseconds; }
 
@@ -184,7 +184,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeEndHours;
 
-        public int TimeEndHours
+        internal int TimeEndHours
         {
             get { return _timeEndHours; }
 
@@ -200,7 +200,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeEndMinutes;
 
-        public int TimeEndMinutes
+        internal int TimeEndMinutes
         {
             get { return _timeEndMinutes; }
 
@@ -216,7 +216,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeEndSeconds;
 
-        public int TimeEndSeconds
+        internal int TimeEndSeconds
         {
             get { return _timeEndSeconds; }
 
@@ -232,7 +232,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeEndMillseconds;
 
-        public int TimeEndMillseconds
+        internal int TimeEndMillseconds
         {
             get { return _timeEndMillseconds; }
 
@@ -248,7 +248,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private string _audioCoverFilePath = string.Empty;
 
-        public string AudioCoverFilePath
+        internal string AudioCoverFilePath
         {
             get { return _audioCoverFilePath; }
 
@@ -264,7 +264,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isLoadingAudioCover;
 
-        public bool IsLoadingAudioCover
+        internal bool IsLoadingAudioCover
         {
             get { return _isLoadingAudioCover; }
 
@@ -280,7 +280,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ImageSource _audioCoverImage;
 
-        public ImageSource AudioCoverImage
+        internal ImageSource AudioCoverImage
         {
             get { return _audioCoverImage; }
 
@@ -296,7 +296,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ImageSource _selectedAudioCoverImage;
 
-        public ImageSource SelectedAudioCoverImage
+        internal ImageSource SelectedAudioCoverImage
         {
             get { return _selectedAudioCoverImage; }
 
@@ -312,7 +312,7 @@ namespace ModernFormatConverter.Views.Pages
 
         public event PropertyChangedEventHandler PropertyChanged;
 
-        public AudioEditPage()
+        internal AudioEditPage()
         {
             InitializeComponent();
         }

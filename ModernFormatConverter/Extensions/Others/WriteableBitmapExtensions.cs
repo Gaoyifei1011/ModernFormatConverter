@@ -16,9 +16,9 @@ namespace ModernFormatConverter.Extensions.Others
     /// <summary>
     /// Provides some extension methods for WriteableBitmap
     /// </summary>
-    public static class WriteableBitmapExtensions
+    internal static class WriteableBitmapExtensions
     {
-        public static async Task<WriteableBitmap> GetCroppedImageAsync(this WriteableBitmap writeableBitmap, Rect croppedRect)
+        internal static async Task<WriteableBitmap> GetCroppedImageAsync(this WriteableBitmap writeableBitmap, Rect croppedRect)
         {
             if (writeableBitmap is null)
             {
@@ -34,7 +34,7 @@ namespace ModernFormatConverter.Extensions.Others
             return croppedBitmap;
         }
 
-        public static async Task CropImageAsync(WriteableBitmap writeableBitmap, Rect croppedRect, BitmapEncoder bitmapEncoder)
+        internal static async Task CropImageAsync(WriteableBitmap writeableBitmap, Rect croppedRect, BitmapEncoder bitmapEncoder)
         {
             croppedRect.X = croppedRect.X > 0 ? croppedRect.X : 0;
             croppedRect.Y = croppedRect.Y > 0 ? croppedRect.Y : 0;
@@ -56,7 +56,7 @@ namespace ModernFormatConverter.Extensions.Others
             await bitmapEncoder.FlushAsync();
         }
 
-        public static Guid GetEncoderId(BitmapFileFormat bitmapFileFormat)
+        internal static Guid GetEncoderId(BitmapFileFormat bitmapFileFormat)
         {
             return bitmapFileFormat switch
             {

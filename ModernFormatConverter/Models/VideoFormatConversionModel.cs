@@ -5,8 +5,8 @@ namespace ModernFormatConverter.Models
     /// <summary>
     /// 视频格式转换数据模型
     /// </summary>
-    public class VideoFormatConversionModel
+    internal class VideoFormatConversionModel
     {
-        public WinRTObservableCollection<VideoFormatConversionFileModel> VideoFormatConversionFileCollection { get; } = [];
+        internal WinRTObservableCollection<VideoFormatConversionFileModel> VideoFormatConversionFileCollection { get; } = [];
     }
 }

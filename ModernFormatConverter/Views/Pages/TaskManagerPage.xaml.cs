@@ -16,16 +16,16 @@ namespace ModernFormatConverter.Views.Pages
     /// 任务管理页面
     /// TODO：未完成
     /// </summary>
-    public sealed partial class TaskManagerPage : Page
+    internal sealed partial class TaskManagerPage : Page
     {
         private readonly string OutputConfigurationString = ResourceService.TaskManagerResource.GetString("OutputConfiguration");
         private readonly string TaskListString = ResourceService.TaskManagerResource.GetString("TaskList");
 
-        public List<Type> PageList { get; } = [typeof(TaskListPage), typeof(VideoConversionOutputConfigurationPage), typeof(VideoExportPictureOutputConfigurationPage), typeof(AudioConversionOutputConfigurationPage), typeof(TextToAudioOutputConfigurationPage), typeof(PhotoConversionOutputConfigurationPage)];
+        internal List<Type> PageList { get; } = [/*typeof(TaskListPage),*/ typeof(VideoConversionOutputConfigurationPage), typeof(VideoExportPictureOutputConfigurationPage), typeof(AudioConversionOutputConfigurationPage), typeof(TextToAudioOutputConfigurationPage), typeof(PhotoConversionOutputConfigurationPage)];
 
-        public WinRTObservableCollection<DictionaryEntry> BreadCollection { get; } = [];
+        internal WinRTObservableCollection<DictionaryEntry> BreadCollection { get; } = [];
 
-        public TaskManagerPage()
+        internal TaskManagerPage()
         {
             InitializeComponent();
         }
@@ -134,7 +134,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 页面向前导航
         /// </summary>
-        public void NavigateTo(Type navigationPageType, object parameter = null, bool? slideDirection = null)
+        internal void NavigateTo(Type navigationPageType, object parameter = null, bool? slideDirection = null)
         {
             try
             {
@@ -152,7 +152,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 获取当前导航到的页
         /// </summary>
-        public Type GetCurrentPageType()
+        internal Type GetCurrentPageType()
         {
             return TaskManagerFrame.CurrentSourcePageType;
         }

@@ -31,7 +31,7 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 图片列表页面
     /// </summary>
-    public sealed partial class PhotoListPage : Page, INotifyPropertyChanged
+    internal sealed partial class PhotoListPage : Page, INotifyPropertyChanged
     {
         private readonly string NoFolderString = ResourceService.PhotoListResource.GetString("NoFolder");
         private readonly string PhotoFormatConversionString = ResourceService.PhotoListResource.GetString("PhotoFormatConversion");
@@ -42,7 +42,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isPreviousEnabled;
 
-        public bool IsPreviousEnabled
+        internal bool IsPreviousEnabled
         {
             get { return _isPreviousEnabled; }
 
@@ -58,7 +58,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isNextEnabled;
 
-        public bool IsNextEnabled
+        internal bool IsNextEnabled
         {
             get { return _isNextEnabled; }
 
@@ -74,7 +74,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private SelectorBarItem _selectedItem;
 
-        public SelectorBarItem SelectedItem
+        internal SelectorBarItem SelectedItem
         {
             get { return _selectedItem; }
 
@@ -90,7 +90,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private PhotoConversionTypeModel _selectedConversionType;
 
-        public PhotoConversionTypeModel SelectedConversionType
+        internal PhotoConversionTypeModel SelectedConversionType
         {
             get { return _selectedConversionType; }
 
@@ -106,7 +106,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isGettingFileInformation;
 
-        public bool IsGettingFileInformation
+        internal bool IsGettingFileInformation
         {
             get { return _isGettingFileInformation; }
 
@@ -122,7 +122,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private string _selectedSortRule;
 
-        public string SelectedSortRule
+        internal string SelectedSortRule
         {
             get { return _selectedSortRule; }
 
@@ -138,7 +138,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _sortWay;
 
-        public bool SortWay
+        internal bool SortWay
         {
             get { return _sortWay; }
 
@@ -152,13 +152,13 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        public List<string> SortRuleList { get; } = ["NotSort", "SortByFileName", "SortByFileSize", "SortByWidth", "SortByHeight"];
+        internal List<string> SortRuleList { get; } = ["NotSort", "SortByFileName", "SortByFileSize", "SortByWidth", "SortByHeight"];
 
-        public WinRTObservableCollection<PhotoConversionTypeModel> PhotoConversionTypeCollection { get; } = [];
+        internal WinRTObservableCollection<PhotoConversionTypeModel> PhotoConversionTypeCollection { get; } = [];
 
         public event PropertyChangedEventHandler PropertyChanged;
 
-        public PhotoListPage()
+        internal PhotoListPage()
         {
             InitializeComponent();
             PhotoConversionTypeCollection.Add(new PhotoConversionTypeModel
@@ -532,7 +532,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 添加图片数据
         /// </summary>
-        public async Task AddPhotoDataAsync(List<string> fileList)
+        internal async Task AddPhotoDataAsync(List<string> fileList)
         {
             // 图片格式转换
             if (SelectedConversionType.PhotoConversionTypeKind is PhotoConversionTypeKind.PhotoFormatConversion)

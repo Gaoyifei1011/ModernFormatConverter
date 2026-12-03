@@ -3,7 +3,7 @@
     /// <summary>
     /// 音频转换类型
     /// </summary>
-    public enum AudioConversionTypeKind
+    internal enum AudioConversionTypeKind
     {
         AudioConcat = 0,
         AudioFormatConversion = 1,

@@ -5,8 +5,8 @@ namespace ModernFormatConverter.Models
     /// <summary>
     /// 音频格式转换数据模型
     /// </summary>
-    public class AudioFormatConversionModel
+    internal class AudioFormatConversionModel
     {
-        public WinRTObservableCollection<AudioFormatConversionFileModel> AudioFormatConversionFileCollection { get; } = [];
+        internal WinRTObservableCollection<AudioFormatConversionFileModel> AudioFormatConversionFileCollection { get; } = [];
     }
 }

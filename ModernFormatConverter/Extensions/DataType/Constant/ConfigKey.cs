@@ -3,20 +3,20 @@
     /// <summary>
     /// 设置选项对应的键值
     /// </summary>
-    public static class ConfigKey
+    internal static class ConfigKey
     {
-        public const string AlwaysShowBackdropKey = "AlwaysShowBackdrop";
+        internal const string AlwaysShowBackdropKey = "AlwaysShowBackdrop";
 
-        public const string BackdropKey = "AppBackdrop";
+        internal const string BackdropKey = "AppBackdrop";
 
-        public const string ConvertedAudioSavePathKey = "ConvertedAudioSavePath";
+        internal const string ConvertedAudioSavePathKey = "ConvertedAudioSavePath";
 
-        public const string ConvertedPhotoSavePathKey = "ConvertedPhotoSavePath";
+        internal const string ConvertedPhotoSavePathKey = "ConvertedPhotoSavePath";
 
-        public const string ConvertedVideoSavePathKey = "ConvertedVideoSavePath";
+        internal const string ConvertedVideoSavePathKey = "ConvertedVideoSavePath";
 
-        public const string LanguageKey = "AppLanguage";
+        internal const string LanguageKey = "AppLanguage";
 
-        public const string ThemeKey = "AppTheme";
+        internal const string ThemeKey = "AppTheme";
     }
 }

@@ -3,26 +3,26 @@
     /// <summary>
     /// 选择区域操作数据模型
     /// </summary>
-    public class SelectRegionOperationModel
+    internal class SelectRegionOperationModel
     {
         /// <summary>
         /// X 坐标
         /// </summary>
-        public int XCoordinate { get; set; }
+        internal int XCoordinate { get; set; }
 
         /// <summary>
         /// Y 坐标
         /// </summary>
-        public int YCoordinate { get; set; }
+        internal int YCoordinate { get; set; }
 
         /// <summary>
         /// 截取宽度
         /// </summary>
-        public int ClipWidth { get; set; }
+        internal int ClipWidth { get; set; }
 
         /// <summary>
         /// 截取高度
         /// </summary>
-        public int ClipHeight { get; set; }
+        internal int ClipHeight { get; set; }
     }
 }

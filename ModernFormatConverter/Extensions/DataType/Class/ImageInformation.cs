@@ -14,6 +14,6 @@ namespace ModernFormatConverter.Extensions.DataType.Class
 
         internal List<FileInformationInfoGroupModel> ExifPartList { get; } = [];
 
-        public string OverviewInformation { get; set; }
+        internal string OverviewInformation { get; set; }
     }
 }

@@ -1,6 +1,6 @@
 ﻿namespace ModernFormatConverter.Extensions.DataType.Enums
 {
-    public enum HATestResultKind
+    internal enum HATestResultKind
     {
         NotTest = 0,
         Testing = 1,

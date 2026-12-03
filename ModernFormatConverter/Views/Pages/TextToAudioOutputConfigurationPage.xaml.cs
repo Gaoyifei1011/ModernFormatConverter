@@ -28,7 +28,7 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 文本转语音输出配置页面
     /// </summary>
-    public sealed partial class TextToAudioOutputConfigurationPage : Page, INotifyPropertyChanged
+    internal sealed partial class TextToAudioOutputConfigurationPage : Page, INotifyPropertyChanged
     {
         private readonly string SelectFolderString = ResourceService.TextToAudioOutputConfigurationResource.GetString("SelectFolder");
         private readonly bool isInitialized;
@@ -36,7 +36,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private SelectorBarItem _selectedItem;
 
-        public SelectorBarItem SelectedItem
+        internal SelectorBarItem SelectedItem
         {
             get { return _selectedItem; }
 
@@ -52,7 +52,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isVoiceExisted;
 
-        public bool IsVoiceExisted
+        internal bool IsVoiceExisted
         {
             get { return _isVoiceExisted; }
 
@@ -68,7 +68,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private VoiceTypeModel _selectedVoiceType;
 
-        public VoiceTypeModel SelectedVoiceType
+        internal VoiceTypeModel SelectedVoiceType
         {
             get { return _selectedVoiceType; }
 
@@ -84,7 +84,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _readingSpeed;
 
-        public int ReadingSpeed
+        internal int ReadingSpeed
         {
             get { return _readingSpeed; }
 
@@ -100,7 +100,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _volume;
 
-        public int Volume
+        internal int Volume
         {
             get { return _volume; }
 
@@ -116,7 +116,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private string _outputFolder;
 
-        public string OutputFolder
+        internal string OutputFolder
         {
             get { return _outputFolder; }
 
@@ -130,11 +130,11 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        public List<VoiceTypeModel> VoiceTypeList { get; } = [];
+        internal List<VoiceTypeModel> VoiceTypeList { get; } = [];
 
         public event PropertyChangedEventHandler PropertyChanged;
 
-        public TextToAudioOutputConfigurationPage()
+        internal TextToAudioOutputConfigurationPage()
         {
             InitializeComponent();
             isInitialized = true;

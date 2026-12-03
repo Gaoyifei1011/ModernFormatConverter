@@ -24,7 +24,7 @@ namespace ModernFormatConverter.Services.Settings
     /// <summary>
     /// 应用语言设置服务
     /// </summary>
-    public static class LanguageService
+    internal static class LanguageService
     {
         private static readonly string settingsKey = ConfigKey.LanguageKey;
         private static readonly Guid CLSID_AppxFactory = new("5842A140-FF9F-4166-8F5C-62F5B7B0C781");
@@ -39,7 +39,7 @@ namespace ModernFormatConverter.Services.Settings
         /// <summary>
         /// 应用在初始化前获取设置存储的语言值，如果设置值为空，设定默认的应用语言值
         /// </summary>
-        public static void InitializeLanguage()
+        internal static void InitializeLanguage()
         {
             InitializeLanguageList();
             defaultAppLanguage = LanguageList.Find(item => string.Equals(Convert.ToString(item.Key), "en-US", StringComparison.OrdinalIgnoreCase));

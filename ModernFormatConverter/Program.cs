@@ -20,7 +20,7 @@ namespace ModernFormatConverter
     /// <summary>
     /// 格式转换器 桌面程序
     /// </summary>
-    public static class Program
+    internal static class Program
     {
         private static readonly Guid CLSID_ApplicationActivationManager = new("45BA127D-10A8-46EA-8AB7-56EA9078943C");
         private static readonly IApplicationActivationManager applicationActivationManager = (IApplicationActivationManager)Activator.CreateInstance(Type.GetTypeFromCLSID(CLSID_ApplicationActivationManager));
@@ -29,7 +29,7 @@ namespace ModernFormatConverter
         /// 应用程序的主入口点
         /// </summary>
         [STAThread]
-        public static void Main(string[] args)
+        internal static void Main(string[] args)
         {
             if (RuntimeHelper.IsMSIX)
             {

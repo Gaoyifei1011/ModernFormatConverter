@@ -3,7 +3,7 @@
     /// <summary>
     /// 硬件加速测试类型
     /// </summary>
-    public enum HATestKind
+    internal enum HATestKind
     {
         H264_QSV = 0,
         HEVC_QSV = 1,

@@ -3,7 +3,7 @@
     /// <summary>
     /// Control point enumeration
     /// </summary>
-    public enum DragPosition
+    internal enum DragPosition
     {
         Top,
         Bottom,

@@ -30,7 +30,7 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 图片转换输出配置页面
     /// </summary>
-    public sealed partial class PhotoConversionOutputConfigurationPage : Page, INotifyPropertyChanged
+    internal sealed partial class PhotoConversionOutputConfigurationPage : Page, INotifyPropertyChanged
     {
         private readonly string CustomString = ResourceService.PhotoConversionOutputConfigurationResource.GetString("Custom");
         private readonly string FourToThreeString = ResourceService.PhotoConversionOutputConfigurationResource.GetString("FourToThree");
@@ -50,7 +50,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private SelectorBarItem _selectedItem;
 
-        public SelectorBarItem SelectedItem
+        internal SelectorBarItem SelectedItem
         {
             get { return _selectedItem; }
 
@@ -66,7 +66,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isGlobalSettings;
 
-        public bool IsGlobalSettings
+        internal bool IsGlobalSettings
         {
             get { return _isGlobalSettings; }
 
@@ -82,7 +82,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedFormatConversionType;
 
-        public ComboBoxItemModel SelectedFormatConversionType
+        internal ComboBoxItemModel SelectedFormatConversionType
         {
             get { return _selectedFormatConversionType; }
 
@@ -98,7 +98,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isImageCropped;
 
-        public bool IsImageCropped
+        internal bool IsImageCropped
         {
             get { return _isImageCropped; }
 
@@ -114,7 +114,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _imageWidth;
 
-        public int ImageWidth
+        internal int ImageWidth
         {
             get { return _imageWidth; }
 
@@ -130,7 +130,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _imageHeight;
 
-        public int ImageHeight
+        internal int ImageHeight
         {
             get { return _imageHeight; }
 
@@ -146,7 +146,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _lockRatio;
 
-        public bool LockRatio
+        internal bool LockRatio
         {
             get { return _lockRatio; }
 
@@ -162,7 +162,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _xCoordinate;
 
-        public int XCoordinate
+        internal int XCoordinate
         {
             get { return _xCoordinate; }
 
@@ -178,7 +178,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _yCoordinate;
 
-        public int YCoordinate
+        internal int YCoordinate
         {
             get { return _yCoordinate; }
 
@@ -194,7 +194,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _clipWidth;
 
-        public int ClipWidth
+        internal int ClipWidth
         {
             get { return _clipWidth; }
 
@@ -210,7 +210,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _clipHeight;
 
-        public int ClipHeight
+        internal int ClipHeight
         {
             get { return _clipHeight; }
 
@@ -226,7 +226,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _adjustPhoto;
 
-        public bool AdjustPhoto
+        internal bool AdjustPhoto
         {
             get { return _adjustPhoto; }
 
@@ -242,7 +242,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private double _contrastRatio;
 
-        public double ContrastRatio
+        internal double ContrastRatio
         {
             get { return _contrastRatio; }
 
@@ -258,7 +258,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private double _brightness;
 
-        public double Brightness
+        internal double Brightness
         {
             get { return _brightness; }
 
@@ -274,7 +274,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private double _saturation;
 
-        public double Saturation
+        internal double Saturation
         {
             get { return _saturation; }
 
@@ -290,7 +290,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private double _colorTemperature;
 
-        public double ColorTemperature
+        internal double ColorTemperature
         {
             get { return _colorTemperature; }
 
@@ -306,7 +306,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private double _hue;
 
-        public double Hue
+        internal double Hue
         {
             get { return _hue; }
 
@@ -322,7 +322,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private double _blur;
 
-        public double Blur
+        internal double Blur
         {
             get { return _blur; }
 
@@ -338,7 +338,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _grayScale;
 
-        public bool GrayScale
+        internal bool GrayScale
         {
             get { return _grayScale; }
 
@@ -354,7 +354,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _reversal;
 
-        public bool Reversal
+        internal bool Reversal
         {
             get { return _reversal; }
 
@@ -370,7 +370,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isCroppingImage;
 
-        public bool IsCroppingImage
+        internal bool IsCroppingImage
         {
             get { return _isCroppingImage; }
 
@@ -386,7 +386,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedAspectRatio;
 
-        public ComboBoxItemModel SelectedAspectRatio
+        internal ComboBoxItemModel SelectedAspectRatio
         {
             get { return _selectedAspectRatio; }
 
@@ -402,7 +402,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _clipedXCoordinate;
 
-        public int ClipedXCoordinate
+        internal int ClipedXCoordinate
         {
             get { return _clipedXCoordinate; }
 
@@ -418,7 +418,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _clipedYCoordinate;
 
-        public int ClipedYCoordinate
+        internal int ClipedYCoordinate
         {
             get { return _clipedYCoordinate; }
 
@@ -434,7 +434,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _clipedWidth;
 
-        public int ClipedWidth
+        internal int ClipedWidth
         {
             get { return _clipedWidth; }
 
@@ -450,7 +450,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _clipedHeight;
 
-        public int ClipedHeight
+        internal int ClipedHeight
         {
             get { return _clipedHeight; }
 
@@ -466,7 +466,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private string _outputFolder;
 
-        public string OutputFolder
+        internal string OutputFolder
         {
             get { return _outputFolder; }
 
@@ -480,7 +480,7 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        public List<ComboBoxItemModel> FormatConversionTypeList { get; } =
+        internal List<ComboBoxItemModel> FormatConversionTypeList { get; } =
         [
             new ComboBoxItemModel(){ SelectedValue = "JPG", DisplayMember = ".jpg" },
             new ComboBoxItemModel(){ SelectedValue = "JPEG", DisplayMember = ".jpeg" },
@@ -493,11 +493,11 @@ namespace ModernFormatConverter.Views.Pages
             new ComboBoxItemModel(){ SelectedValue = "RAW", DisplayMember =  ".raw" }
         ];
 
-        public List<ComboBoxItemModel> AspectRatioList { get; } = [];
+        internal List<ComboBoxItemModel> AspectRatioList { get; } = [];
 
         public event PropertyChangedEventHandler PropertyChanged;
 
-        public PhotoConversionOutputConfigurationPage()
+        internal PhotoConversionOutputConfigurationPage()
         {
             InitializeComponent();
         }

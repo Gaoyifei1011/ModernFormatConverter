@@ -214,9 +214,9 @@
     <EmbeddedResource Include="Strings\SettingsGeneral.en-us.restext" />
     <EmbeddedResource Include="Strings\SettingsGeneral.restext" />
     <EmbeddedResource Include="Strings\SettingsGeneral.zh-hans.restext" />
-    <EmbeddedResource Include="Strings\TaskList.en-us.restext" />
+    <!--<EmbeddedResource Include="Strings\TaskList.en-us.restext" />
     <EmbeddedResource Include="Strings\TaskList.restext" />
-    <EmbeddedResource Include="Strings\TaskList.zh-hans.restext" />
+    <EmbeddedResource Include="Strings\TaskList.zh-hans.restext" />-->
     <EmbeddedResource Include="Strings\TaskManager.en-us.restext" />
     <EmbeddedResource Include="Strings\TaskManager.restext" />
     <EmbeddedResource Include="Strings\TaskManager.zh-hans.restext" />
@@ -278,7 +278,6 @@
     <None Remove="Views\Pages\SettingsAdvancedPage.xaml" />
     <None Remove="Views\Pages\SettingsGeneralPage.xaml" />
     <None Remove="Views\Pages\SettingsPage.xaml" />
-    <None Remove="Views\Pages\TaskListPage.xaml" />
     <None Remove="Views\Pages\TaskManagerPage.xaml" />
     <None Remove="Views\Pages\TextToAudioOutputConfigurationPage.xaml" />
     <None Remove="Views\Pages\VideoConversionOutputConfigurationPage.xaml" />
@@ -321,7 +320,6 @@
     <Page Include="Views\Pages\SettingsAdvancedPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\SettingsGeneralPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\SettingsPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
-    <Page Include="Views\Pages\TaskListPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\TaskManagerPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\TextToAudioOutputConfigurationPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\VideoConversionOutputConfigurationPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />

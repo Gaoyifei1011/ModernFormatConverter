@@ -17,18 +17,18 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 图片转换页面
     /// </summary>
-    public sealed partial class PhotoConversionPage : Page
+    internal sealed partial class PhotoConversionPage : Page
     {
         private readonly string OutputConfigurationString = ResourceService.PhotoConversionResource.GetString("OutputConfiguration");
         private readonly string PhotoListString = ResourceService.PhotoConversionResource.GetString("PhotoList");
 
-        public List<Type> PageList { get; } = [typeof(PhotoListPage), typeof(PhotoConversionOutputConfigurationPage)];
+        internal List<Type> PageList { get; } = [typeof(PhotoListPage), typeof(PhotoConversionOutputConfigurationPage)];
 
-        public WinRTObservableCollection<PhotoConversionTypeModel> PhotoConversionTypeCollection { get; } = [];
+        internal WinRTObservableCollection<PhotoConversionTypeModel> PhotoConversionTypeCollection { get; } = [];
 
-        public WinRTObservableCollection<DictionaryEntry> BreadCollection { get; } = [];
+        internal WinRTObservableCollection<DictionaryEntry> BreadCollection { get; } = [];
 
-        public PhotoConversionPage()
+        internal PhotoConversionPage()
         {
             InitializeComponent();
         }
@@ -105,7 +105,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 页面向前导航
         /// </summary>
-        public void NavigateTo(Type navigationPageType, object parameter = null, bool? slideDirection = null)
+        internal void NavigateTo(Type navigationPageType, object parameter = null, bool? slideDirection = null)
         {
             try
             {
@@ -123,7 +123,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 获取当前导航到的页
         /// </summary>
-        public Type GetCurrentPageType()
+        internal Type GetCurrentPageType()
         {
             return PhotoConversionFrame.CurrentSourcePageType;
         }
@@ -131,7 +131,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 获取当前导航控件内容对应的页面
         /// </summary>
-        public object GetFrameContent()
+        internal object GetFrameContent()
         {
             return PhotoConversionFrame.Content;
         }

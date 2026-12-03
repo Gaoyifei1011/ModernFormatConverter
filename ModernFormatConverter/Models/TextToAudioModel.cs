@@ -7,14 +7,14 @@ namespace ModernFormatConverter.Models
     /// <summary>
     /// 语音转文本数据模型
     /// </summary>
-    public class TextToAudioModel : INotifyPropertyChanged
+    internal class TextToAudioModel : INotifyPropertyChanged
     {
         /// <summary>
         /// 文件缩略图
         /// </summary>
         private BitmapSource _fileThumbnailSource;
 
-        public BitmapSource FileThumbnailSource
+        internal BitmapSource FileThumbnailSource
         {
             get { return _fileThumbnailSource; }
 
@@ -30,7 +30,7 @@ namespace ModernFormatConverter.Models
 
         private TextToAudioType _textToAudioType;
 
-        public TextToAudioType TextToAudioType
+        internal TextToAudioType TextToAudioType
         {
             get { return _textToAudioType; }
 
@@ -49,7 +49,7 @@ namespace ModernFormatConverter.Models
         /// </summary>
         private string _inputText;
 
-        public string InputText
+        internal string InputText
         {
             get { return _inputText; }
 
@@ -65,7 +65,7 @@ namespace ModernFormatConverter.Models
 
         private bool _isTextFileSelected;
 
-        public bool IsTextFileSelected
+        internal bool IsTextFileSelected
         {
             get { return _isTextFileSelected; }
 
@@ -84,7 +84,7 @@ namespace ModernFormatConverter.Models
         /// </summary>
         private string _fileName;
 
-        public string FileName
+        internal string FileName
         {
             get { return _fileName; }
 
@@ -103,7 +103,7 @@ namespace ModernFormatConverter.Models
         /// </summary>
         private string _filePath;
 
-        public string FilePath
+        internal string FilePath
         {
             get { return _filePath; }
 
@@ -122,7 +122,7 @@ namespace ModernFormatConverter.Models
         /// </summary>
         private string _fileSize;
 
-        public string FileSize
+        internal string FileSize
         {
             get { return _fileSize; }
 
@@ -141,7 +141,7 @@ namespace ModernFormatConverter.Models
         /// </summary>
         private string _fileCharacterSize;
 
-        public string FileCharacterSize
+        internal string FileCharacterSize
         {
             get { return _fileCharacterSize; }
 
@@ -158,7 +158,7 @@ namespace ModernFormatConverter.Models
         /// <summary>
         /// 文本转语音输出配置
         /// </summary>
-        public TextToAudioOutputConfigurationModel TextToAudioOutputConfiguration { get; set; }
+        internal TextToAudioOutputConfigurationModel TextToAudioOutputConfiguration { get; set; }
 
         public event PropertyChangedEventHandler PropertyChanged;
     }

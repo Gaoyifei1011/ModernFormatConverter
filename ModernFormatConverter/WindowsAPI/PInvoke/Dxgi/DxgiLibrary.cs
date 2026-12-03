@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace ModernFormatConverter.WindowsAPI.PInvoke.Dxgi
 {
-    public static class DxgiLibrary
+    internal static class DxgiLibrary
     {
         private const string Dxgi = "dxgi.dll";
 
@@ -15,6 +15,6 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.Dxgi
         /// <param name="ppFactory">指向 IDXGIFactory 对象的指针的地址。</param>
         /// <returns>如果成功 ， 则返回S_OK;否则， 返回以下 DXGI_ERROR之一。</returns>
         [DllImport(Dxgi, EntryPoint = "CreateDXGIFactory", CharSet = CharSet.Unicode, SetLastError = false, PreserveSig = true)]
-        public static extern int CreateDXGIFactory(in Guid riid, [MarshalAs(UnmanagedType.Interface)] out IDXGIFactory ppFactory);
+        internal static extern int CreateDXGIFactory(in Guid riid, [MarshalAs(UnmanagedType.Interface)] out IDXGIFactory ppFactory);
     }
 }

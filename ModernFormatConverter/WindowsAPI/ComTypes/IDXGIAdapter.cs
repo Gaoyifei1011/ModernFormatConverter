@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace ModernFormatConverter.WindowsAPI.ComTypes
 {
     [ComImport, Guid("2411E7E1-12AC-4CCF-BD14-9798E8534DC0"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    public interface IDXGIAdapter
+    internal interface IDXGIAdapter
     {
         /// <summary>
         /// 将应用程序定义的数据设置为 对象，并将该数据与 GUID 相关联。

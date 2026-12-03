@@ -31,7 +31,7 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 视频列表页面
     /// </summary>
-    public sealed partial class VideoListPage : Page, INotifyPropertyChanged
+    internal sealed partial class VideoListPage : Page, INotifyPropertyChanged
     {
         private readonly string NoFolderString = ResourceService.VideoListResource.GetString("NoFolder");
         private readonly string NoMultiFileString = ResourceService.VideoListResource.GetString("NoMultiFileString");
@@ -54,7 +54,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isPreviousEnabled;
 
-        public bool IsPreviousEnabled
+        internal bool IsPreviousEnabled
         {
             get { return _isPreviousEnabled; }
 
@@ -70,7 +70,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isNextEnabled;
 
-        public bool IsNextEnabled
+        internal bool IsNextEnabled
         {
             get { return _isNextEnabled; }
 
@@ -86,7 +86,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private SelectorBarItem _selectedItem;
 
-        public SelectorBarItem SelectedItem
+        internal SelectorBarItem SelectedItem
         {
             get { return _selectedItem; }
 
@@ -102,7 +102,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private VideoConversionTypeModel _selectedConversionType;
 
-        public VideoConversionTypeModel SelectedConversionType
+        internal VideoConversionTypeModel SelectedConversionType
         {
             get { return _selectedConversionType; }
 
@@ -118,7 +118,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isGettingFileInformation;
 
-        public bool IsGettingFileInformation
+        internal bool IsGettingFileInformation
         {
             get { return _isGettingFileInformation; }
 
@@ -134,7 +134,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private string _selectedSortRule;
 
-        public string SelectedSortRule
+        internal string SelectedSortRule
         {
             get { return _selectedSortRule; }
 
@@ -150,7 +150,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _sortWay;
 
-        public bool SortWay
+        internal bool SortWay
         {
             get { return _sortWay; }
 
@@ -164,13 +164,13 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        public List<string> SortRuleList { get; } = ["NotSort", "SortByFileName", "SortByFileSize", "SortByDuration"];
+        internal List<string> SortRuleList { get; } = ["NotSort", "SortByFileName", "SortByFileSize", "SortByDuration"];
 
-        public WinRTObservableCollection<VideoConversionTypeModel> VideoConversionTypeCollection { get; } = [];
+        internal WinRTObservableCollection<VideoConversionTypeModel> VideoConversionTypeCollection { get; } = [];
 
         public event PropertyChangedEventHandler PropertyChanged;
 
-        public VideoListPage()
+        internal VideoListPage()
         {
             VideoConversionTypeCollection.Add(new VideoConversionTypeModel
             {
@@ -1236,7 +1236,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 添加视频数据
         /// </summary>
-        public async Task AddVideoDataAsync(List<string> fileList)
+        internal async Task AddVideoDataAsync(List<string> fileList)
         {
             // 视频格式转换
             if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoFormatConversion)

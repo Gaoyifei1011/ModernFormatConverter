@@ -26,6 +26,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -41,7 +42,7 @@ namespace ModernFormatConverter.Views.Windows
     /// <summary>
     /// 应用主窗口
     /// </summary>
-    public partial class MainWindow : Window, INotifyPropertyChanged
+    internal partial class MainWindow : Window, INotifyPropertyChanged
     {
         #region 第一部分：常量、资源与状态字段
 
@@ -56,7 +57,7 @@ namespace ModernFormatConverter.Views.Windows
 
         #region 第二部分：属性、集合与事件
 
-        public new static MainWindow Current { get; private set; }
+        internal new static MainWindow Current { get; private set; }
 
         private string WindowTitle
         {
@@ -152,7 +153,7 @@ namespace ModernFormatConverter.Views.Windows
 
         #region 第三部分：构造函数
 
-        public MainWindow()
+        internal MainWindow()
         {
             Current = this;
             InitializeComponent();
@@ -529,7 +530,7 @@ namespace ModernFormatConverter.Views.Windows
         /// <summary>
         /// 设置应用显示的主题
         /// </summary>
-        public void SetWindowTheme()
+        internal void SetWindowTheme()
         {
             WindowTheme = string.Equals(ThemeService.AppTheme, ThemeService.ThemeCollection[0]) ? Application.Current.RequestedTheme is ApplicationTheme.Light ? ElementTheme.Light : ElementTheme.Dark : Enum.TryParse(ThemeService.AppTheme, out ElementTheme elementTheme) ? elementTheme : ElementTheme.Default;
         }
@@ -863,7 +864,7 @@ namespace ModernFormatConverter.Views.Windows
         /// <summary>
         /// 页面向前导航
         /// </summary>
-        public void NavigateTo(Type navigationPageType, object parameter = null)
+        internal void NavigateTo(Type navigationPageType, object parameter = null)
         {
             try
             {
@@ -882,7 +883,7 @@ namespace ModernFormatConverter.Views.Windows
         /// <summary>
         /// 页面向后导航
         /// </summary>
-        public void NavigationFrom()
+        internal void NavigationFrom()
         {
             if (GetFrameContent() is VideoConversionPage videoConversionPage && videoConversionPage.BreadCollection.Count is 2)
             {
@@ -911,7 +912,7 @@ namespace ModernFormatConverter.Views.Windows
         /// <summary>
         /// 获取当前导航到的页
         /// </summary>
-        public Type GetCurrentPageType()
+        internal Type GetCurrentPageType()
         {
             return (MainNavigationView.Content as Frame).CurrentSourcePageType;
         }
@@ -919,7 +920,7 @@ namespace ModernFormatConverter.Views.Windows
         /// <summary>
         /// 获取当前导航控件内容对应的页面
         /// </summary>
-        public object GetFrameContent()
+        internal object GetFrameContent()
         {
             return (MainNavigationView.Content as Frame).Content;
         }
@@ -927,7 +928,7 @@ namespace ModernFormatConverter.Views.Windows
         /// <summary>
         /// 检查当前页面是否能向后导航
         /// </summary>
-        public bool CanGoBack()
+        internal bool CanGoBack()
         {
             return (MainNavigationView.Content as Frame).CanGoBack;
         }
@@ -935,7 +936,7 @@ namespace ModernFormatConverter.Views.Windows
         /// <summary>
         /// 获取选中项
         /// </summary>
-        public NavigationViewItemModel GetSelectedItem(Type currentPageType, WinRTObservableCollection<NavigationViewItemModel> navigationViewItemMenuItemCollection)
+        internal NavigationViewItemModel GetSelectedItem(Type currentPageType, WinRTObservableCollection<NavigationViewItemModel> navigationViewItemMenuItemCollection)
         {
             foreach (NavigationViewItemModel navigationViewItem in navigationViewItemMenuItemCollection)
             {
@@ -1001,7 +1002,7 @@ namespace ModernFormatConverter.Views.Windows
         /// <summary>
         /// 显示内容对话框
         /// </summary>
-        public async Task<ContentDialogResult> ShowDialogAsync(ContentDialog contentDialog)
+        internal async Task<ContentDialogResult> ShowDialogAsync(ContentDialog contentDialog)
         {
             ContentDialogResult dialogResult = ContentDialogResult.None;
             bool isDialogOpening = false;
@@ -1036,7 +1037,7 @@ namespace ModernFormatConverter.Views.Windows
         /// <summary>
         /// 使用教学提示显示应用内通知
         /// </summary>
-        public async Task ShowNotificationAsync(TeachingTip teachingTip, int duration = 2000)
+        internal async Task ShowNotificationAsync(TeachingTip teachingTip, int duration = 2000)
         {
             if (teachingTip is not null && Content is Page page && page.Content is Grid grid)
             {
@@ -1062,7 +1063,7 @@ namespace ModernFormatConverter.Views.Windows
         /// <summary>
         /// 将提权模式下拖放获得到的文件列表发送到各个页面
         /// </summary>
-        public async Task SendReceivedFilesCollectionAsync(ReadOnlyCollection<string> fileCollection)
+        internal async Task SendReceivedFilesCollectionAsync(ReadOnlyCollection<string> fileCollection)
         {
             object currentFrameContent = GetFrameContent();
             if (currentFrameContent is VideoConversionPage videoConversionPage)
@@ -1075,7 +1076,7 @@ namespace ModernFormatConverter.Views.Windows
                         videoListPage.IsGettingFileInformation = true;
                         if (fileCollection is not null && fileCollection.Count > 0)
                         {
-                            await videoListPage.AddVideoDataAsync(fileCollection);
+                            await videoListPage.AddVideoDataAsync(fileCollection.ToList());
                         }
                         videoListPage.IsGettingFileInformation = false;
                     }
@@ -1133,7 +1134,7 @@ namespace ModernFormatConverter.Views.Windows
                     photoListPage.IsGettingFileInformation = true;
                     if (fileCollection is not null && fileCollection.Count > 0)
                     {
-                        await photoListPage.AddPhotoDataAsync(fileCollection);
+                        await photoListPage.AddPhotoDataAsync(fileCollection.ToList());
                     }
                     photoListPage.IsGettingFileInformation = false;
                 }

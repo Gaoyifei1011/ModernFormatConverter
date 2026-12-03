@@ -9,7 +9,7 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.User32
     /// <summary>
     /// User32.dll 函数库
     /// </summary>
-    public static class User32Library
+    internal static class User32Library
     {
         private const string User32 = "user32.dll";
 
@@ -47,7 +47,7 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.User32
         /// <param name="hwnd">要获取其相关信息的窗口。</param>
         /// <returns>窗口的 DPI，取决于窗口 DPI_AWARENESS 。</returns>
         [DllImport(User32, CharSet = CharSet.Unicode, EntryPoint = "GetDpiForWindow", PreserveSig = true, SetLastError = false)]
-        public static extern int GetDpiForWindow(nint hwnd);
+        internal static extern int GetDpiForWindow(nint hwnd);
 
         /// <summary>
         /// 检索指定窗口的显示状态以及还原、最小化和最大化的位置。
@@ -67,7 +67,7 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.User32
         /// <returns>如果该函数成功，则返回值为非零值。如果函数失败，则返回值为零。</returns>
         [DllImport(User32, CharSet = CharSet.Unicode, EntryPoint = "GetWindowRect", PreserveSig = true, SetLastError = false)]
         [return: MarshalAs(UnmanagedType.Bool)]
-        public static extern bool GetWindowRect(nint hWnd, out RECT lpRect);
+        internal static extern bool GetWindowRect(nint hWnd, out RECT lpRect);
 
         /// <summary>
         /// MapWindowPoints 函数将 (映射) 一组点从相对于一个窗口的坐标空间转换为相对于另一个窗口的坐标空间。
@@ -79,7 +79,7 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.User32
         /// <returns>如果函数成功，则返回值的低序字是添加到每个源点的水平坐标以计算每个目标点的水平坐标的像素数。 (除此之外，如果正对 hWndFrom 和 hWndTo 之一进行镜像，则每个生成的水平坐标乘以 -1.) 高序字是添加到每个源点垂直坐标的像素数，以便计算每个目标点的垂直坐标。
         /// 如果函数失败，则返回值为零。 在调用此方法之前调用 SetLastError ，以将错误返回值与合法的“0”返回值区分开来。</returns>
         [DllImport(User32, CharSet = CharSet.Unicode, EntryPoint = "MapWindowPoints", PreserveSig = true, SetLastError = false)]
-        public static extern int MapWindowPoints(nint hWndFrom, nint hWndTo, ref Point lpPoints, uint cPoints);
+        internal static extern int MapWindowPoints(nint hWndFrom, nint hWndTo, ref Point lpPoints, uint cPoints);
 
         /// <summary>
         /// 将指定的消息发送到窗口或窗口。SendMessage 函数调用指定窗口的窗口过程，在窗口过程处理消息之前不会返回。
@@ -94,7 +94,7 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.User32
         /// <param name="lParam">其他的消息特定信息。</param>
         /// <returns>返回值指定消息处理的结果;这取决于发送的消息。</returns>
         [DllImport(User32, CharSet = CharSet.Unicode, EntryPoint = "SendMessageW", PreserveSig = true, SetLastError = false)]
-        public static extern nint SendMessage(nint hWnd, WindowMessage wMsg, nuint wParam, nint lParam);
+        internal static extern nint SendMessage(nint hWnd, WindowMessage wMsg, nuint wParam, nint lParam);
 
         /// <summary>
         /// 当仅针对当前正在运行的进程创建没有父级或所有者的窗口时，更改默认布局。
@@ -103,7 +103,7 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.User32
         /// <returns>如果该函数成功，则返回值为非零值。如果函数失败，则返回值为零。</returns>
         [DllImport(User32, CharSet = CharSet.Unicode, EntryPoint = "SetProcessDefaultLayout", PreserveSig = true, SetLastError = false)]
         [return: MarshalAs(UnmanagedType.Bool)]
-        public static extern bool SetProcessDefaultLayout(uint dwDefaultLayout);
+        internal static extern bool SetProcessDefaultLayout(uint dwDefaultLayout);
 
         /// <summary>
         /// 更改指定窗口的属性。 该函数还将指定偏移量处的32位（long类型）值设置到额外的窗口内存中。
@@ -113,7 +113,7 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.User32
         /// <param name="dwNewLong">替换值。</param>
         /// <returns>如果函数成功，则返回值是指定 32 位整数的上一个值。如果函数失败，则返回值为零。 </returns>
         [DllImport(User32, EntryPoint = "SetWindowLongW", SetLastError = false)]
-        public static extern nint SetWindowLong(nint hWnd, WINDOW_LONG_PTR_INDEX nIndex, ulong dwNewLong);
+        internal static extern nint SetWindowLong(nint hWnd, WINDOW_LONG_PTR_INDEX nIndex, ulong dwNewLong);
 
         /// <summary>
         /// 更改指定窗口的属性。 该函数还将指定偏移量处的64位（long类型）值设置到额外的窗口内存中。
@@ -123,7 +123,7 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.User32
         /// <param name="dwNewLong">替换值。</param>
         /// <returns>如果函数成功，则返回值是指定偏移量的上一个值。如果函数失败，则返回值为零。 </returns>
         [DllImport(User32, EntryPoint = "SetWindowLongPtrW", SetLastError = false)]
-        public static extern nint SetWindowLongPtr(nint hWnd, WINDOW_LONG_PTR_INDEX nIndex, ulong dwNewLong);
+        internal static extern nint SetWindowLongPtr(nint hWnd, WINDOW_LONG_PTR_INDEX nIndex, ulong dwNewLong);
 
         /// <summary>
         /// 设置指定窗口的显示状态和还原、最小化和最大化的位置。
@@ -148,6 +148,6 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.User32
         /// <returns>如果该函数成功，则返回值为非零值。如果函数失败，则返回值为零。 </returns>
         [DllImport(User32, CharSet = CharSet.Unicode, EntryPoint = "SetWindowPos", PreserveSig = true, SetLastError = false)]
         [return: MarshalAs(UnmanagedType.Bool)]
-        public static extern bool SetWindowPos(nint hWnd, nint hWndInsertAfter, int X, int Y, int cx, int cy, SET_WINDOW_POS_FLAGS uFlags);
+        internal static extern bool SetWindowPos(nint hWnd, nint hWndInsertAfter, int X, int Y, int cx, int cy, SET_WINDOW_POS_FLAGS uFlags);
     }
 }

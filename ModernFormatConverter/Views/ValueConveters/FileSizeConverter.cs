@@ -10,7 +10,7 @@ namespace ModernFormatConverter.Views.ValueConveters
     /// <summary>
     /// 文件大小值转换器
     /// </summary>
-    public class FileSizeValueConverter : IValueConverter
+    internal class FileSizeValueConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {

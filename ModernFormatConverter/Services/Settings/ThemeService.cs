@@ -11,7 +11,7 @@ namespace ModernFormatConverter.Services.Settings
     /// <summary>
     /// 应用主题设置服务
     /// </summary>
-    public static class ThemeService
+    internal static class ThemeService
     {
         private static readonly string settingsKey = ConfigKey.ThemeKey;
 
@@ -33,12 +33,12 @@ namespace ModernFormatConverter.Services.Settings
 
         internal static ReadOnlyCollection<string> ThemeCollection { get; } = new([nameof(ElementTheme.Default), nameof(ElementTheme.Light), nameof(ElementTheme.Dark)]);
 
-        public static event PropertyChangedEventHandler PropertyChanged;
+        internal static event PropertyChangedEventHandler PropertyChanged;
 
         /// <summary>
         /// 应用在初始化前获取设置存储的主题值
         /// </summary>
-        public static void InitializeTheme()
+        internal static void InitializeTheme()
         {
             defaultAppTheme = ThemeCollection.FirstOrDefault(item => string.Equals(item, nameof(ElementTheme.Default), StringComparison.OrdinalIgnoreCase));
             AppTheme = GetTheme();
@@ -64,7 +64,7 @@ namespace ModernFormatConverter.Services.Settings
         /// <summary>
         /// 应用主题发生修改时修改设置存储的主题值
         /// </summary>
-        public static void SetTheme(string theme)
+        internal static void SetTheme(string theme)
         {
             AppTheme = theme;
             LocalSettingsService.SaveSetting(settingsKey, theme);

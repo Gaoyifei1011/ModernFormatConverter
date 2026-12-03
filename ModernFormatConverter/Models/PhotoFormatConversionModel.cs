@@ -5,8 +5,8 @@ namespace ModernFormatConverter.Models
     /// <summary>
     /// 图片格式转换数据模型
     /// </summary>
-    public class PhotoFormatConversionModel
+    internal class PhotoFormatConversionModel
     {
-        public WinRTObservableCollection<PhotoFormatConversionFileModel> PhotoFormatConversionFileCollection { get; } = [];
+        internal WinRTObservableCollection<PhotoFormatConversionFileModel> PhotoFormatConversionFileCollection { get; } = [];
     }
 }

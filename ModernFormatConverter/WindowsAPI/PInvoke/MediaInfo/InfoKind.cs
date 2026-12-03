@@ -1,6 +1,6 @@
 ﻿namespace ModernFormatConverter.WindowsAPI.PInvoke.MediaInfo
 {
-    public enum InfoKind
+    internal enum InfoKind
     {
         Name,
         Text,

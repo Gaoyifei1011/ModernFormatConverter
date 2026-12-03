@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace ModernFormatConverter.Extensions.DataType.Class
 {
-    public class BindableVector : IList, IBindableVector
+    internal class BindableVector : IList, IBindableVector
     {
         private readonly IList implementation;
 
@@ -46,12 +46,12 @@ namespace ModernFormatConverter.Extensions.DataType.Class
             get { return implementation.IsReadOnly; }
         }
 
-        public BindableVector()
+        internal BindableVector()
         {
             implementation = new List<object>();
         }
 
-        public BindableVector(IList list)
+        internal BindableVector(IList list)
         {
             implementation = list;
         }

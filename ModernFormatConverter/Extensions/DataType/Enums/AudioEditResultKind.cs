@@ -3,7 +3,7 @@
     /// <summary>
     /// 音频编辑结果类型
     /// </summary>
-    public enum AudioEditResultKind
+    internal enum AudioEditResultKind
     {
         None = 0,
         Loading = 1,

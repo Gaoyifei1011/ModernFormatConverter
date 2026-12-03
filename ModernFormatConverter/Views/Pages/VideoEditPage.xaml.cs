@@ -32,7 +32,7 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 视频编辑页面
     /// </summary>
-    public sealed partial class VideoEditPage : Page, INotifyPropertyChanged
+    internal sealed partial class VideoEditPage : Page, INotifyPropertyChanged
     {
         private readonly string BlurringString = ResourceService.VideoEditResource.GetString("Blurring");
         private readonly string CloseString = ResourceService.VideoEditResource.GetString("Close");
@@ -45,7 +45,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private MediaSource _mediaSource;
 
-        public MediaSource MediaSource
+        internal MediaSource MediaSource
         {
             get { return _mediaSource; }
 
@@ -61,7 +61,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private string _errorReason;
 
-        public string ErrorReason
+        internal string ErrorReason
         {
             get { return _errorReason; }
 
@@ -77,7 +77,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private VideoEditResultKind _videoEditResultKind;
 
-        public VideoEditResultKind VideoEditResultKind
+        internal VideoEditResultKind VideoEditResultKind
         {
             get { return _videoEditResultKind; }
 
@@ -93,7 +93,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private string _fileName;
 
-        public string FileName
+        internal string FileName
         {
             get { return _fileName; }
 
@@ -109,7 +109,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private SelectorBarItem _videoEditSelectedItem;
 
-        public SelectorBarItem VideoEditSelectedItem
+        internal SelectorBarItem VideoEditSelectedItem
         {
             get { return _videoEditSelectedItem; }
 
@@ -125,7 +125,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isLoadingTimeStartInformation;
 
-        public bool IsLoadingTimeStartImformation
+        internal bool IsLoadingTimeStartImformation
         {
             get { return _isLoadingTimeStartInformation; }
 
@@ -141,7 +141,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeStartHours;
 
-        public int TimeStartHours
+        internal int TimeStartHours
         {
             get { return _timeStartHours; }
 
@@ -157,7 +157,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeStartMinutes;
 
-        public int TimeStartMinutes
+        internal int TimeStartMinutes
         {
             get { return _timeStartMinutes; }
 
@@ -173,7 +173,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeStartSeconds;
 
-        public int TimeStartSeconds
+        internal int TimeStartSeconds
         {
             get { return _timeStartSeconds; }
 
@@ -189,7 +189,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeStartMillseconds;
 
-        public int TimeStartMillseconds
+        internal int TimeStartMillseconds
         {
             get { return _timeStartMillseconds; }
 
@@ -205,7 +205,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ImageSource _timeStartImage;
 
-        public ImageSource TimeStartImage
+        internal ImageSource TimeStartImage
         {
             get { return _timeStartImage; }
 
@@ -221,7 +221,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isLoadingTimeEndInformation;
 
-        public bool IsLoadingTimeEndImformation
+        internal bool IsLoadingTimeEndImformation
         {
             get { return _isLoadingTimeEndInformation; }
 
@@ -237,7 +237,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeEndHours;
 
-        public int TimeEndHours
+        internal int TimeEndHours
         {
             get { return _timeEndHours; }
 
@@ -253,7 +253,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeEndMinutes;
 
-        public int TimeEndMinutes
+        internal int TimeEndMinutes
         {
             get { return _timeEndMinutes; }
 
@@ -269,7 +269,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeEndSeconds;
 
-        public int TimeEndSeconds
+        internal int TimeEndSeconds
         {
             get { return _timeEndSeconds; }
 
@@ -285,7 +285,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeEndMillseconds;
 
-        public int TimeEndMillseconds
+        internal int TimeEndMillseconds
         {
             get { return _timeEndMillseconds; }
 
@@ -301,7 +301,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ImageSource _timeEndImage;
 
-        public ImageSource TimeEndImage
+        internal ImageSource TimeEndImage
         {
             get { return _timeEndImage; }
 
@@ -317,7 +317,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedSelectRegionOperation;
 
-        public ComboBoxItemModel SelectedSelectRegionOperation
+        internal ComboBoxItemModel SelectedSelectRegionOperation
         {
             get { return _selectedSelectRegionOperation; }
 
@@ -333,7 +333,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _xCoordinate;
 
-        public int XCoordinate
+        internal int XCoordinate
         {
             get { return _xCoordinate; }
 
@@ -349,7 +349,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _yCoordinate;
 
-        public int YCoordinate
+        internal int YCoordinate
         {
             get { return _yCoordinate; }
 
@@ -365,7 +365,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _clipWidth;
 
-        public int ClipWidth
+        internal int ClipWidth
         {
             get { return _clipWidth; }
 
@@ -381,7 +381,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _clipHeight;
 
-        public int ClipHeight
+        internal int ClipHeight
         {
             get { return _clipHeight; }
 
@@ -397,7 +397,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isLoadingSelectRegionPreviewImformation;
 
-        public bool IsLoadingSelectRegionPreviewImformation
+        internal bool IsLoadingSelectRegionPreviewImformation
         {
             get { return _isLoadingSelectRegionPreviewImformation; }
 
@@ -413,7 +413,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ImageSource _selectRegionPreviewImage;
 
-        public ImageSource SelectRegionPreviewImage
+        internal ImageSource SelectRegionPreviewImage
         {
             get { return _selectRegionPreviewImage; }
 
@@ -429,7 +429,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private string _videoCoverFilePath = string.Empty;
 
-        public string VideoCoverFilePath
+        internal string VideoCoverFilePath
         {
             get { return _videoCoverFilePath; }
 
@@ -445,7 +445,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isLoadingVideoCover;
 
-        public bool IsLoadingVideoCover
+        internal bool IsLoadingVideoCover
         {
             get { return _isLoadingVideoCover; }
 
@@ -461,7 +461,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ImageSource _videoCoverImage;
 
-        public ImageSource VideoCoverImage
+        internal ImageSource VideoCoverImage
         {
             get { return _videoCoverImage; }
 
@@ -475,13 +475,13 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        public List<ComboBoxItemModel> SelectRegionOperationList { get; } = [];
+        internal List<ComboBoxItemModel> SelectRegionOperationList { get; } = [];
 
-        public WinRTObservableCollection<SelectRegionOperationModel> SelectRegionOperationCollection { get; } = [];
+        internal WinRTObservableCollection<SelectRegionOperationModel> SelectRegionOperationCollection { get; } = [];
 
         public event PropertyChangedEventHandler PropertyChanged;
 
-        public VideoEditPage()
+        internal VideoEditPage()
         {
             InitializeData();
             InitializeComponent();

@@ -26,7 +26,7 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 视频导出图片输出配置页面
     /// </summary>
-    public sealed partial class VideoExportPictureOutputConfigurationPage : Page, INotifyPropertyChanged
+    internal sealed partial class VideoExportPictureOutputConfigurationPage : Page, INotifyPropertyChanged
     {
         private readonly string TimePeriodString = ResourceService.VideoExportPictureOutputConfigurationResource.GetString("TimePeriod");
         private readonly string TimePointString = ResourceService.VideoExportPictureOutputConfigurationResource.GetString("TimePoint");
@@ -35,7 +35,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private SelectorBarItem _selectedItem;
 
-        public SelectorBarItem SelectedItem
+        internal SelectorBarItem SelectedItem
         {
             get { return _selectedItem; }
 
@@ -51,7 +51,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedSavePictureFormat;
 
-        public ComboBoxItemModel SelectedSavePictureFormat
+        internal ComboBoxItemModel SelectedSavePictureFormat
         {
             get { return _selectedSavePictureFormat; }
 
@@ -67,7 +67,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private VideoConversionTypeKind _selectedVideoConversionTypeKind;
 
-        public VideoConversionTypeKind SelectedVideoConversionTypeKind
+        internal VideoConversionTypeKind SelectedVideoConversionTypeKind
         {
             get { return _selectedVideoConversionTypeKind; }
 
@@ -83,7 +83,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedVideoExportPictureKind;
 
-        public ComboBoxItemModel SelectedVideoExportPictureKind
+        internal ComboBoxItemModel SelectedVideoExportPictureKind
         {
             get { return _selectedVideoExportPictureKind; }
 
@@ -99,7 +99,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeHours;
 
-        public int TimeHours
+        internal int TimeHours
         {
             get { return _timeHours; }
 
@@ -115,7 +115,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeMinutes;
 
-        public int TimeMinutes
+        internal int TimeMinutes
         {
             get { return _timeMinutes; }
 
@@ -131,7 +131,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeSeconds;
 
-        public int TimeSeconds
+        internal int TimeSeconds
         {
             get { return _timeSeconds; }
 
@@ -147,7 +147,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeStartHours;
 
-        public int TimeStartHours
+        internal int TimeStartHours
         {
             get { return _timeStartHours; }
 
@@ -163,7 +163,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeStartMinutes;
 
-        public int TimeStartMinutes
+        internal int TimeStartMinutes
         {
             get { return _timeStartMinutes; }
 
@@ -179,7 +179,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeStartSeconds;
 
-        public int TimeStartSeconds
+        internal int TimeStartSeconds
         {
             get { return _timeStartSeconds; }
 
@@ -195,7 +195,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeEndHours;
 
-        public int TimeEndHours
+        internal int TimeEndHours
         {
             get { return _timeEndHours; }
 
@@ -211,7 +211,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeEndMinutes;
 
-        public int TimeEndMinutes
+        internal int TimeEndMinutes
         {
             get { return _timeEndMinutes; }
 
@@ -227,7 +227,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _timeEndSeconds;
 
-        public int TimeEndSeconds
+        internal int TimeEndSeconds
         {
             get { return _timeEndSeconds; }
 
@@ -243,7 +243,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _pictureExportPerSecond = 1000;
 
-        public int PictureExportPerSecond
+        internal int PictureExportPerSecond
         {
             get { return _pictureExportPerSecond; }
 
@@ -259,7 +259,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private string _outputFolder;
 
-        public string OutputFolder
+        internal string OutputFolder
         {
             get { return _outputFolder; }
 
@@ -273,7 +273,7 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        public List<ComboBoxItemModel> SavePictureFormatList { get; } =
+        internal List<ComboBoxItemModel> SavePictureFormatList { get; } =
         [
             new ComboBoxItemModel(){ SelectedValue = "BMP", DisplayMember = ".bmp" },
             new ComboBoxItemModel(){ SelectedValue = "GIF", DisplayMember = ".gif" },
@@ -284,11 +284,11 @@ namespace ModernFormatConverter.Views.Pages
             new ComboBoxItemModel(){ SelectedValue = "WEBP", DisplayMember = ".webp" }
         ];
 
-        public List<ComboBoxItemModel> VideoExportPictureKindList { get; } = [];
+        internal List<ComboBoxItemModel> VideoExportPictureKindList { get; } = [];
 
         public event PropertyChangedEventHandler PropertyChanged;
 
-        public VideoExportPictureOutputConfigurationPage()
+        internal VideoExportPictureOutputConfigurationPage()
         {
             InitializeData();
             InitializeComponent();

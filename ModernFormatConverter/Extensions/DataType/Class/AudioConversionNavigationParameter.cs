@@ -5,21 +5,21 @@ namespace ModernFormatConverter.Extensions.DataType.Class
     /// <summary>
     /// 音频转换导航参数
     /// </summary>
-    public class AudioConversionNavigationParameter
+    internal class AudioConversionNavigationParameter
     {
         /// <summary>
         /// 音频转换类型
         /// </summary>
-        public AudioConversionTypeKind AudioConversionTypeKind { get; set; }
+        internal AudioConversionTypeKind AudioConversionTypeKind { get; set; }
 
         /// <summary>
         /// 是否修改全部数据
         /// </summary>
-        public bool IsGlobalSettings { get; set; }
+        internal bool IsGlobalSettings { get; set; }
 
         /// <summary>
         /// 音频转换数据
         /// </summary>
-        public object AudioConversionData { get; set; }
+        internal object AudioConversionData { get; set; }
     }
 }

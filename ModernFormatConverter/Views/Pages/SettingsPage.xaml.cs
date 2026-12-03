@@ -270,7 +270,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 显示设置说明
         /// </summary>
-        public void ShowSettingsInstruction()
+        internal void ShowSettingsInstruction()
         {
             if (!SettingsSplitView.IsPaneOpen)
             {

@@ -6,7 +6,7 @@ namespace ModernFormatConverter.WindowsAPI.PInvoke.Shlwapi
     /// 感知到的类型信息的源
     /// </summary>
     [Flags]
-    public enum PERCEIVEDFLAG : uint
+    internal enum PERCEIVEDFLAG : uint
     {
         /// <summary>
         /// PERCEIVED_TYPE_UNSPECIFIED (找不到可感知的类型) 。

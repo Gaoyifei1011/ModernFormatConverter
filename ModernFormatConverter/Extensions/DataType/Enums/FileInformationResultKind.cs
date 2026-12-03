@@ -1,6 +1,6 @@
 ﻿namespace ModernFormatConverter.Extensions.DataType.Enums
 {
-    public enum FileInformationResultKind
+    internal enum FileInformationResultKind
     {
         NotParse = 0,
         Parsing = 1,

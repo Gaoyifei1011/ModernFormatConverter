@@ -9,7 +9,7 @@ namespace ModernFormatConverter.Helpers.Reflection
     /// <summary>
     /// 语音辅助类，添加 Speech OneCore 语音路径用以扫描
     /// </summary>
-    public static class SpeechApiReflectionHelper
+    internal static class SpeechApiReflectionHelper
     {
         private const string PROP_VOICE_SYNTHESIZER = "VoiceSynthesizer";
         private const string FIELD_INSTALLED_VOICES = "_installedVoices";
@@ -21,7 +21,7 @@ namespace ModernFormatConverter.Helpers.Reflection
         /// <summary>
         /// 注入 Speech OneCore 存储路径
         /// </summary>
-        public static bool InjectOneCoreVoices(this SpeechSynthesizer synthesizer)
+        internal static bool InjectOneCoreVoices(this SpeechSynthesizer synthesizer)
         {
             try
             {

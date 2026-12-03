@@ -1,6 +1,6 @@
 ﻿namespace ModernFormatConverter.WindowsAPI.PInvoke.MediaInfo
 {
-    public enum StreamKind
+    internal enum StreamKind
     {
         General = 0,
         Video = 1,

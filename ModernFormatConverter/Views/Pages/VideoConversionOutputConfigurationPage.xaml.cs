@@ -34,7 +34,7 @@ namespace ModernFormatConverter.Views.Pages
     /// <summary>
     /// 视频转换输出配置页面
     /// </summary>
-    public sealed partial class VideoConversionOutputConfigurationPage : Page, INotifyPropertyChanged
+    internal sealed partial class VideoConversionOutputConfigurationPage : Page, INotifyPropertyChanged
     {
         private readonly string AllFilesString = ResourceService.VideoConversionOutputConfigurationResource.GetString("AllFiles");
         private readonly string BorderAndShadowString = ResourceService.VideoConversionOutputConfigurationResource.GetString("BorderAndShadow");
@@ -68,7 +68,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private SelectorBarItem _selectedItem;
 
-        public SelectorBarItem SelectedItem
+        internal SelectorBarItem SelectedItem
         {
             get { return _selectedItem; }
 
@@ -84,7 +84,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private VideoConversionTypeKind _selectedVideoConversionTypeKind;
 
-        public VideoConversionTypeKind SelectedVideoConversionTypeKind
+        internal VideoConversionTypeKind SelectedVideoConversionTypeKind
         {
             get { return _selectedVideoConversionTypeKind; }
 
@@ -100,7 +100,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedFormatConversionType;
 
-        public ComboBoxItemModel SelectedFormatConversionType
+        internal ComboBoxItemModel SelectedFormatConversionType
         {
             get { return _selectedFormatConversionType; }
 
@@ -116,7 +116,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedVideoEncoding;
 
-        public ComboBoxItemModel SelectedVideoEncoding
+        internal ComboBoxItemModel SelectedVideoEncoding
         {
             get { return _selectedVideoEncoding; }
 
@@ -132,7 +132,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedSizeLimitation;
 
-        public ComboBoxItemModel SelectedSizeLimitation
+        internal ComboBoxItemModel SelectedSizeLimitation
         {
             get { return _selectedSizeLimitation; }
 
@@ -148,7 +148,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedScreenSize;
 
-        public ComboBoxItemModel SelectedScreenSize
+        internal ComboBoxItemModel SelectedScreenSize
         {
             get { return _selectedScreenSize; }
 
@@ -164,7 +164,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _screenWidth;
 
-        public int ScreenWidth
+        internal int ScreenWidth
         {
             get { return _screenWidth; }
 
@@ -180,7 +180,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _screenHeight;
 
-        public int ScreenHeight
+        internal int ScreenHeight
         {
             get { return _screenHeight; }
 
@@ -196,7 +196,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedVideoBitRate;
 
-        public ComboBoxItemModel SelectedVideoBitRate
+        internal ComboBoxItemModel SelectedVideoBitRate
         {
             get { return _selectedVideoBitRate; }
 
@@ -212,7 +212,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isCRFSupported;
 
-        public bool IsCRFSupported
+        internal bool IsCRFSupported
         {
             get { return _isCRFSupported; }
 
@@ -228,7 +228,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _useCRF;
 
-        public bool UseCRF
+        internal bool UseCRF
         {
             get { return _useCRF; }
 
@@ -244,7 +244,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private int _crf = 10;
 
-        public int CRF
+        internal int CRF
         {
             get { return _crf; }
 
@@ -260,7 +260,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedGPU;
 
-        public ComboBoxItemModel SelectedGPU
+        internal ComboBoxItemModel SelectedGPU
         {
             get { return _selectedGPU; }
 
@@ -276,7 +276,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedFramePerSecond;
 
-        public ComboBoxItemModel SelectedFramePerSecond
+        internal ComboBoxItemModel SelectedFramePerSecond
         {
             get { return _selectedFramePerSecond; }
 
@@ -292,7 +292,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedAspectRatio;
 
-        public ComboBoxItemModel SelectedAspectRatio
+        internal ComboBoxItemModel SelectedAspectRatio
         {
             get { return _selectedAspectRatio; }
 
@@ -308,7 +308,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isSecondaryEncodingEnabled;
 
-        public bool IsSecondaryEncodingEnabled
+        internal bool IsSecondaryEncodingEnabled
         {
             get { return _isSecondaryEncodingEnabled; }
 
@@ -324,7 +324,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _secondaryEncoding;
 
-        public bool SecondaryEncoding
+        internal bool SecondaryEncoding
         {
             get { return _secondaryEncoding; }
 
@@ -340,7 +340,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedKeyFrameInterval;
 
-        public ComboBoxItemModel SelectedKeyFrameInterval
+        internal ComboBoxItemModel SelectedKeyFrameInterval
         {
             get { return _selectedKeyFrameInterval; }
 
@@ -356,7 +356,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _deInterlace;
 
-        public bool DeInterlace
+        internal bool DeInterlace
         {
             get { return _deInterlace; }
 
@@ -372,7 +372,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private double _speedPlayback;
 
-        public double SpeedPlayback
+        internal double SpeedPlayback
         {
             get { return _speedPlayback; }
 
@@ -388,7 +388,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private double _selectedSpeedPlayback;
 
-        public double SelectedSpeedPlayback
+        internal double SelectedSpeedPlayback
         {
             get { return _selectedSpeedPlayback; }
 
@@ -404,7 +404,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _reverseVideo;
 
-        public bool ReverseVideo
+        internal bool ReverseVideo
         {
             get { return _reverseVideo; }
 
@@ -420,7 +420,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedRotation;
 
-        public ComboBoxItemModel SelectedRotation
+        internal ComboBoxItemModel SelectedRotation
         {
             get { return _selectedRotation; }
 
@@ -436,7 +436,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _mirrorReversal;
 
-        public bool MirrorReversal
+        internal bool MirrorReversal
         {
             get { return _mirrorReversal; }
 
@@ -452,7 +452,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedVideoFadeInEffect;
 
-        public ComboBoxItemModel SelectedVideoFadeInEffect
+        internal ComboBoxItemModel SelectedVideoFadeInEffect
         {
             get { return _selectedVideoFadeInEffect; }
 
@@ -468,7 +468,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedVideoFadeOutEffect;
 
-        public ComboBoxItemModel SelectedVideoFadeOutEffect
+        internal ComboBoxItemModel SelectedVideoFadeOutEffect
         {
             get { return _selectedVideoFadeOutEffect; }
 
@@ -484,7 +484,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isAudioConfigurationSupported;
 
-        public bool IsAudioConfigurationSupported
+        internal bool IsAudioConfigurationSupported
         {
             get { return _isAudioConfigurationSupported; }
 
@@ -500,7 +500,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private string _outputFolder;
 
-        public string OutputFolder
+        internal string OutputFolder
         {
             get { return _outputFolder; }
 
@@ -516,7 +516,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedAudioEncoding;
 
-        public ComboBoxItemModel SelectedAudioEncoding
+        internal ComboBoxItemModel SelectedAudioEncoding
         {
             get { return _selectedAudioEncoding; }
 
@@ -532,7 +532,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedSamplingRate;
 
-        public ComboBoxItemModel SelectedSamplingRate
+        internal ComboBoxItemModel SelectedSamplingRate
         {
             get { return _selectedSamplingRate; }
 
@@ -548,7 +548,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedAudioBitRate;
 
-        public ComboBoxItemModel SelectedAudioBitRate
+        internal ComboBoxItemModel SelectedAudioBitRate
         {
             get { return _selectedAudioBitRate; }
 
@@ -564,7 +564,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedSoundTrack;
 
-        public ComboBoxItemModel SelectedSoundTrack
+        internal ComboBoxItemModel SelectedSoundTrack
         {
             get { return _selectedSoundTrack; }
 
@@ -580,7 +580,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _closeSoundEffect;
 
-        public bool CloseSoundEffect
+        internal bool CloseSoundEffect
         {
             get { return _closeSoundEffect; }
 
@@ -596,7 +596,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedVolume;
 
-        public ComboBoxItemModel SelectedVolume
+        internal ComboBoxItemModel SelectedVolume
         {
             get { return _selectedVolume; }
 
@@ -612,7 +612,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _preserveAllSourceInputAudioStream;
 
-        public bool PreserveAllSourceInputAudioStream
+        internal bool PreserveAllSourceInputAudioStream
         {
             get { return _preserveAllSourceInputAudioStream; }
 
@@ -628,7 +628,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedAudioFadeInEffect;
 
-        public ComboBoxItemModel SelectedAudioFadeInEffect
+        internal ComboBoxItemModel SelectedAudioFadeInEffect
         {
             get { return _selectedAudioFadeInEffect; }
 
@@ -644,7 +644,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedAudioFadeOutEffect;
 
-        public ComboBoxItemModel SelectedAudioFadeOutEffect
+        internal ComboBoxItemModel SelectedAudioFadeOutEffect
         {
             get { return _selectedAudioFadeOutEffect; }
 
@@ -660,7 +660,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _echo;
 
-        public bool Echo
+        internal bool Echo
         {
             get { return _echo; }
 
@@ -676,7 +676,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _deNoise;
 
-        public bool DeNoise
+        internal bool DeNoise
         {
             get { return _deNoise; }
 
@@ -692,7 +692,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _reverse;
 
-        public bool Reverse
+        internal bool Reverse
         {
             get { return _reverse; }
 
@@ -708,7 +708,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _isPreserveAllSourceInputSubtitleStreamEnabled;
 
-        public bool IsPreserveAllSourceInputSubtitleStreamEnabled
+        internal bool IsPreserveAllSourceInputSubtitleStreamEnabled
         {
             get { return _isPreserveAllSourceInputSubtitleStreamEnabled; }
 
@@ -724,7 +724,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private bool _preserveAllSourceInputSubtitleStream;
 
-        public bool PreserveAllSourceInputSubtitleStream
+        internal bool PreserveAllSourceInputSubtitleStream
         {
             get { return _preserveAllSourceInputSubtitleStream; }
 
@@ -740,7 +740,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private string _AdditionalSubtitlePath;
 
-        public string AdditionalSubtitlePath
+        internal string AdditionalSubtitlePath
         {
             get { return _AdditionalSubtitlePath; }
 
@@ -756,7 +756,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private string _subtitleNestType;
 
-        public string SubtitleNestType
+        internal string SubtitleNestType
         {
             get { return _subtitleNestType; }
 
@@ -772,7 +772,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedSubtitleNestType;
 
-        public ComboBoxItemModel SelectedSubtitleNestType
+        internal ComboBoxItemModel SelectedSubtitleNestType
         {
             get { return _selectedSubtitleNestType; }
 
@@ -788,7 +788,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private string _fontName;
 
-        public string FontName
+        internal string FontName
         {
             get { return _fontName; }
 
@@ -804,7 +804,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedFontName;
 
-        public ComboBoxItemModel SelectedFontName
+        internal ComboBoxItemModel SelectedFontName
         {
             get { return _selectedFontName; }
 
@@ -820,7 +820,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private FontFamily _selectedFontFamily = FontFamily.XamlAutoFontFamily;
 
-        public FontFamily SelectedFontFamily
+        internal FontFamily SelectedFontFamily
         {
             get { return _selectedFontFamily; }
 
@@ -836,7 +836,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedFontSize;
 
-        public ComboBoxItemModel SelectedFontSize
+        internal ComboBoxItemModel SelectedFontSize
         {
             get { return _selectedFontSize; }
 
@@ -852,7 +852,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private Color _fontColor;
 
-        public Color FontColor
+        internal Color FontColor
         {
             get { return _fontColor; }
 
@@ -868,7 +868,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private Color _selectedFontColor;
 
-        public Color SelectedFontColor
+        internal Color SelectedFontColor
         {
             get { return _selectedFontColor; }
 
@@ -884,7 +884,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedFontBorderStyle;
 
-        public ComboBoxItemModel SelectedFontBorderStyle
+        internal ComboBoxItemModel SelectedFontBorderStyle
         {
             get { return _selectedFontBorderStyle; }
 
@@ -900,7 +900,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedCounterLineSize;
 
-        public ComboBoxItemModel SelectedCounterLineSize
+        internal ComboBoxItemModel SelectedCounterLineSize
         {
             get { return _selectedCounterLineSize; }
 
@@ -916,7 +916,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private Color _counterLineColor;
 
-        public Color CounterLineColor
+        internal Color CounterLineColor
         {
             get { return _counterLineColor; }
 
@@ -932,7 +932,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private Color _selectedCounterLineColor;
 
-        public Color SelectedCounterLineColor
+        internal Color SelectedCounterLineColor
         {
             get { return _selectedCounterLineColor; }
 
@@ -948,7 +948,7 @@ namespace ModernFormatConverter.Views.Pages
 
         private ComboBoxItemModel _selectedShadowSize;
 
-        public ComboBoxItemModel SelectedShadowSize
+        internal ComboBoxItemModel SelectedShadowSize
         {
             get { return _selectedShadowSize; }
 
@@ -962,7 +962,7 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        public List<ComboBoxItemModel> FormatConversionTypeList { get; } =
+        internal List<ComboBoxItemModel> FormatConversionTypeList { get; } =
         [
             new ComboBoxItemModel(){ SelectedValue = "MP4", DisplayMember = ".mp4" },
             new ComboBoxItemModel(){ SelectedValue = "MKV", DisplayMember =  ".mkv" },
@@ -981,57 +981,57 @@ namespace ModernFormatConverter.Views.Pages
             new ComboBoxItemModel(){ SelectedValue = "SWF", DisplayMember =  ".swf" },
         ];
 
-        public WinRTObservableCollection<ComboBoxItemModel> SizeLimitationCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> SizeLimitationCollection { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> VideoEncodingCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> VideoEncodingCollection { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> ScreenSizeCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> ScreenSizeCollection { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> VideoBitRateCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> VideoBitRateCollection { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> GPUCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> GPUCollection { get; } = [];
 
-        public List<ComboBoxItemModel> FramePerSecondList { get; } = [];
+        internal List<ComboBoxItemModel> FramePerSecondList { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> AspectRatioCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> AspectRatioCollection { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> KeyFrameIntervalCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> KeyFrameIntervalCollection { get; } = [];
 
-        public List<ComboBoxItemModel> RotationList { get; } = [];
+        internal List<ComboBoxItemModel> RotationList { get; } = [];
 
-        public List<ComboBoxItemModel> VideoFadeInEffectList { get; } = [];
+        internal List<ComboBoxItemModel> VideoFadeInEffectList { get; } = [];
 
-        public List<ComboBoxItemModel> VideoFadeOutEffectList { get; } = [];
+        internal List<ComboBoxItemModel> VideoFadeOutEffectList { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> AudioEncodingCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> AudioEncodingCollection { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> SamplingRateCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> SamplingRateCollection { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> AudioBitRateCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> AudioBitRateCollection { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> SoundTrackCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> SoundTrackCollection { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> VolumeCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> VolumeCollection { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> AudioFadeInEffectCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> AudioFadeInEffectCollection { get; } = [];
 
-        public WinRTObservableCollection<ComboBoxItemModel> AudioFadeOutEffectCollection { get; } = [];
+        internal WinRTObservableCollection<ComboBoxItemModel> AudioFadeOutEffectCollection { get; } = [];
 
-        public List<ComboBoxItemModel> SubtitleNestTypeList { get; } = [];
+        internal List<ComboBoxItemModel> SubtitleNestTypeList { get; } = [];
 
-        public List<ComboBoxItemModel> FontNameList { get; } = [];
+        internal List<ComboBoxItemModel> FontNameList { get; } = [];
 
-        public List<ComboBoxItemModel> FontSizeList { get; } = [];
+        internal List<ComboBoxItemModel> FontSizeList { get; } = [];
 
-        public List<ComboBoxItemModel> FontBorderStyleList { get; } = [];
+        internal List<ComboBoxItemModel> FontBorderStyleList { get; } = [];
 
-        public List<ComboBoxItemModel> CounterLineSizeList { get; } = [];
+        internal List<ComboBoxItemModel> CounterLineSizeList { get; } = [];
 
-        public List<ComboBoxItemModel> ShadowSizeList { get; } = [];
+        internal List<ComboBoxItemModel> ShadowSizeList { get; } = [];
 
         public event PropertyChangedEventHandler PropertyChanged;
 
-        public VideoConversionOutputConfigurationPage()
+        internal VideoConversionOutputConfigurationPage()
         {
             InitializeData();
             InitializeComponent();

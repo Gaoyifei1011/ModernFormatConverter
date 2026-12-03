@@ -3,7 +3,7 @@
     /// <summary>
     /// This denotes the format used when saving a bitmap to a file
     /// </summary>
-    public enum BitmapFileFormat
+    internal enum BitmapFileFormat
     {
         /// <summary>
         /// Indicates Windows Imaging Component's bitmap encoder
