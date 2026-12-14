@@ -38,115 +38,72 @@ namespace ModernFormatConverter.Views.Pages
         private readonly string PhotoFormatConversionDragOverContentString = ResourceService.PhotoListResource.GetString("PhotoFormatConversionDragOverContent");
         private readonly string SelectFileString = ResourceService.PhotoListResource.GetString("SelectFile");
         private readonly string SelectFolderString = ResourceService.PhotoListResource.GetString("SelectFolder");
-        private bool canScrollHorizontally;
 
-        private bool _isPreviousEnabled;
-
-        internal bool IsPreviousEnabled
+        internal int SelectedIndex
         {
-            get { return _isPreviousEnabled; }
+            get;
 
             set
             {
-                if (!Equals(_isPreviousEnabled, value))
+                if (!Equals(field, value))
                 {
-                    _isPreviousEnabled = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsPreviousEnabled)));
-                }
-            }
-        }
-
-        private bool _isNextEnabled;
-
-        internal bool IsNextEnabled
-        {
-            get { return _isNextEnabled; }
-
-            set
-            {
-                if (!Equals(_isNextEnabled, value))
-                {
-                    _isNextEnabled = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsNextEnabled)));
-                }
-            }
-        }
-
-        private SelectorBarItem _selectedItem;
-
-        internal SelectorBarItem SelectedItem
-        {
-            get { return _selectedItem; }
-
-            set
-            {
-                if (!Equals(_selectedItem, value))
-                {
-                    _selectedItem = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectorBarItem)));
                 }
             }
         }
 
-        private PhotoConversionTypeModel _selectedConversionType;
-
         internal PhotoConversionTypeModel SelectedConversionType
         {
-            get { return _selectedConversionType; }
+            get;
 
             set
             {
-                if (!Equals(_selectedConversionType, value))
+                if (!Equals(field, value))
                 {
-                    _selectedConversionType = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedConversionType)));
                 }
             }
         }
 
-        private bool _isGettingFileInformation;
-
         internal bool IsGettingFileInformation
         {
-            get { return _isGettingFileInformation; }
+            get;
 
             set
             {
-                if (!Equals(_isGettingFileInformation, value))
+                if (!Equals(field, value))
                 {
-                    _isGettingFileInformation = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsGettingFileInformation)));
                 }
             }
         }
 
-        private string _selectedSortRule;
-
         internal string SelectedSortRule
         {
-            get { return _selectedSortRule; }
+            get;
 
             set
             {
-                if (!string.Equals(_selectedSortRule, value))
+                if (!string.Equals(field, value))
                 {
-                    _selectedSortRule = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedSortRule)));
                 }
             }
         }
 
-        private bool _sortWay;
-
         internal bool SortWay
         {
-            get { return _sortWay; }
+            get;
 
             set
             {
-                if (!Equals(_sortWay, value))
+                if (!Equals(field, value))
                 {
-                    _sortWay = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SortWay)));
                 }
             }
@@ -164,11 +121,11 @@ namespace ModernFormatConverter.Views.Pages
             PhotoConversionTypeCollection.Add(new PhotoConversionTypeModel
             {
                 PhotoConversionType = PhotoFormatConversionString,
-                PhotoConversionIcon = "\uE895",
+                PhotoConversionIcon = new FontIconSource() { Glyph = "\uE895" },
                 PhotoConversionTypeKind = PhotoConversionTypeKind.PhotoFormatConversion,
                 PhotoFormatConversion = new()
             });
-            SelectedItem = PhotoListSelectorBar.Items[0];
+            SelectedIndex = 0;
             SelectedConversionType = PhotoConversionTypeCollection[0];
             SelectedSortRule = SortRuleList[0];
             SortWay = true;
@@ -313,103 +270,18 @@ namespace ModernFormatConverter.Views.Pages
         }
 
         /// <summary>
-        /// 鼠标进入后触发的事件
-        /// </summary>
-        private void OnSelectorBarPointerEntered(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs args)
-        {
-            if (canScrollHorizontally)
-            {
-                if (PhotoListScrollViewer.HorizontalOffset <= 0)
-                {
-                    IsPreviousEnabled = false;
-                    IsNextEnabled = true;
-                }
-                else if (PhotoListScrollViewer.HorizontalOffset >= PhotoListScrollViewer.ScrollableWidth)
-                {
-                    IsPreviousEnabled = true;
-                    IsNextEnabled = false;
-                }
-                else
-                {
-                    IsPreviousEnabled = true;
-                    IsNextEnabled = true;
-                }
-            }
-        }
-
-        /// <summary>
-        /// 鼠标退出后触发的事件
-        /// </summary>
-        private void OnSelectorBarPointerExited(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs args)
-        {
-            IsPreviousEnabled = false;
-            IsNextEnabled = false;
-        }
-
-        /// <summary>
-        /// 大小发生变化后触发的事件
-        /// </summary>
-        private void OnSizeChanged(object sender, SizeChangedEventArgs args)
-        {
-            canScrollHorizontally = PhotoListScrollViewer.ExtentWidth > PhotoListScrollViewer.ViewportWidth;
-            IsPreviousEnabled = false;
-            IsNextEnabled = false;
-        }
-
-        /// <summary>
-        /// 当滚动和缩放等操作导致视图更改时发生的事件
-        /// </summary>
-        private void OnViewChanged(object sender, ScrollViewerViewChangedEventArgs args)
-        {
-            if (canScrollHorizontally)
-            {
-                if (PhotoListScrollViewer.HorizontalOffset <= 0)
-                {
-                    IsPreviousEnabled = false;
-                    IsNextEnabled = true;
-                }
-                else if (PhotoListScrollViewer.HorizontalOffset >= PhotoListScrollViewer.ScrollableWidth)
-                {
-                    IsPreviousEnabled = true;
-                    IsNextEnabled = false;
-                }
-                else
-                {
-                    IsPreviousEnabled = true;
-                    IsNextEnabled = true;
-                }
-            }
-        }
-
-        /// <summary>
-        /// 向前移动
-        /// </summary>
-        private void OnPreviousClick(object sender, RoutedEventArgs args)
-        {
-            PhotoListScrollViewer.ChangeView(PhotoListScrollViewer.HorizontalOffset < 150 ? 0 : PhotoListScrollViewer.HorizontalOffset - 150, null, null);
-        }
-
-        /// <summary>
-        /// 向后移动
-        /// </summary>
-        private void OnNextClick(object sender, RoutedEventArgs args)
-        {
-            PhotoListScrollViewer.ChangeView(PhotoListScrollViewer.HorizontalOffset >= PhotoListScrollViewer.ScrollableWidth - 150 ? PhotoListScrollViewer.ScrollableWidth : PhotoListScrollViewer.HorizontalOffset + 150, null, null);
-        }
-
-        /// <summary>
         /// 图片转换选择器栏选中项发生变化时触发的事件
         /// </summary>
-        private async void OnSelectorBarSelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+        private async void OnSelectionChanged(object sender, SelectionChangedEventArgs args)
         {
-            if (!Equals(SelectedItem, sender.SelectedItem))
+            if (sender is TabView tabView && !Equals(SelectedIndex, tabView.SelectedIndex))
             {
-                SelectedItem = sender.SelectedItem;
+                SelectedIndex = tabView.SelectedIndex;
             }
 
-            if (SelectedItem is not null)
+            if (SelectedIndex >= 0 && SelectedIndex < PhotoConversionTypeCollection.Count)
             {
-                SelectedConversionType = PhotoConversionTypeCollection[sender.Items.IndexOf(SelectedItem)];
+                SelectedConversionType = PhotoConversionTypeCollection[SelectedIndex];
             }
         }
 

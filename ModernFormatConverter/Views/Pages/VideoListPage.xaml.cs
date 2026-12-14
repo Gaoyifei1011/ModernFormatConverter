@@ -50,115 +50,72 @@ namespace ModernFormatConverter.Views.Pages
         private readonly string VideoSeparationString = ResourceService.VideoListResource.GetString("VideoSeparation");
         private readonly string VideoSeparationDragOverContentString = ResourceService.VideoListResource.GetString("VideoSeparationDragOverContent");
         private readonly global::Windows.UI.Color accentColor = (global::Windows.UI.Color)Microsoft.UI.Xaml.Application.Current.Resources["SystemAccentColor"];
-        private bool canScrollHorizontally;
 
-        private bool _isPreviousEnabled;
-
-        internal bool IsPreviousEnabled
+        internal int SelectedIndex
         {
-            get { return _isPreviousEnabled; }
+            get;
 
             set
             {
-                if (!Equals(_isPreviousEnabled, value))
+                if (!Equals(field, value))
                 {
-                    _isPreviousEnabled = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsPreviousEnabled)));
-                }
-            }
-        }
-
-        private bool _isNextEnabled;
-
-        internal bool IsNextEnabled
-        {
-            get { return _isNextEnabled; }
-
-            set
-            {
-                if (!Equals(_isNextEnabled, value))
-                {
-                    _isNextEnabled = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsNextEnabled)));
-                }
-            }
-        }
-
-        private SelectorBarItem _selectedItem;
-
-        internal SelectorBarItem SelectedItem
-        {
-            get { return _selectedItem; }
-
-            set
-            {
-                if (!Equals(_selectedItem, value))
-                {
-                    _selectedItem = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectorBarItem)));
                 }
             }
         }
 
-        private VideoConversionTypeModel _selectedConversionType;
-
         internal VideoConversionTypeModel SelectedConversionType
         {
-            get { return _selectedConversionType; }
+            get;
 
             set
             {
-                if (!Equals(_selectedConversionType, value))
+                if (!Equals(field, value))
                 {
-                    _selectedConversionType = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedConversionType)));
                 }
             }
         }
 
-        private bool _isGettingFileInformation;
-
         internal bool IsGettingFileInformation
         {
-            get { return _isGettingFileInformation; }
+            get;
 
             set
             {
-                if (!Equals(_isGettingFileInformation, value))
+                if (!Equals(field, value))
                 {
-                    _isGettingFileInformation = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsGettingFileInformation)));
                 }
             }
         }
 
-        private string _selectedSortRule;
-
         internal string SelectedSortRule
         {
-            get { return _selectedSortRule; }
+            get;
 
             set
             {
-                if (!string.Equals(_selectedSortRule, value))
+                if (!string.Equals(field, value))
                 {
-                    _selectedSortRule = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedSortRule)));
                 }
             }
         }
 
-        private bool _sortWay;
-
         internal bool SortWay
         {
-            get { return _sortWay; }
+            get;
 
             set
             {
-                if (!Equals(_sortWay, value))
+                if (!Equals(field, value))
                 {
-                    _sortWay = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SortWay)));
                 }
             }
@@ -175,14 +132,14 @@ namespace ModernFormatConverter.Views.Pages
             VideoConversionTypeCollection.Add(new VideoConversionTypeModel
             {
                 VideoConversionType = VideoFormatConversionString,
-                VideoConversionIcon = "\uE895",
+                VideoConversionIcon = new FontIconSource() { Glyph = "\uE895" },
                 VideoConversionTypeKind = VideoConversionTypeKind.VideoFormatConversion,
                 VideoFormatConversion = new()
             });
             VideoConversionTypeCollection.Add(new VideoConversionTypeModel
             {
                 VideoConversionType = VideoConcatString,
-                VideoConversionIcon = "\uEA3C",
+                VideoConversionIcon = new FontIconSource() { Glyph = "\uEA3C" },
                 VideoConversionTypeKind = VideoConversionTypeKind.VideoConcat,
                 VideoConcat = new()
                 {
@@ -237,7 +194,7 @@ namespace ModernFormatConverter.Views.Pages
             VideoConversionTypeCollection.Add(new VideoConversionTypeModel
             {
                 VideoConversionType = VideoMixedFlowString,
-                VideoConversionIcon = "\uE8B1",
+                VideoConversionIcon = new FontIconSource() { Glyph = "\uE8B1" },
                 VideoConversionTypeKind = VideoConversionTypeKind.VideoMixedFlow,
                 VideoMixedFlow = new()
                 {
@@ -292,19 +249,19 @@ namespace ModernFormatConverter.Views.Pages
             VideoConversionTypeCollection.Add(new VideoConversionTypeModel
             {
                 VideoConversionType = VideoSeparationString,
-                VideoConversionIcon = "\uE740",
+                VideoConversionIcon = new FontIconSource() { Glyph = "\uE740" },
                 VideoConversionTypeKind = VideoConversionTypeKind.VideoSeparation,
                 VideoSeparation = new()
             });
             VideoConversionTypeCollection.Add(new VideoConversionTypeModel
             {
                 VideoConversionType = VideoExportPictureString,
-                VideoConversionIcon = "\uE91B",
+                VideoConversionIcon = new FontIconSource() { Glyph = "\uE91B" },
                 VideoConversionTypeKind = VideoConversionTypeKind.VideoExportPicture,
                 VideoExportPicture = new()
             });
             InitializeComponent();
-            SelectedItem = VideoListSelectorBar.Items[0];
+            SelectedIndex = 0;
             SelectedConversionType = VideoConversionTypeCollection[0];
             SelectedSortRule = SortRuleList[0];
             SortWay = true;
@@ -349,7 +306,7 @@ namespace ModernFormatConverter.Views.Pages
                 // 视频格式转换
                 if (args.Parameter is VideoFormatConversionFileModel videoFormatConversionFile && videoFormatConversionFile.VideoConversionOutputConfiguration is not null)
                 {
-                    videoConversionPage.NavigateTo(videoConversionPage.PageList[2], new VideoConversionNavigationParameter()
+                    videoConversionPage.NavigateTo(videoConversionPage.PageCollection[2], new VideoConversionNavigationParameter()
                     {
                         VideoConversionTypeKind = VideoConversionTypeKind.VideoFormatConversion,
                         IsGlobalSettings = false,
@@ -359,7 +316,7 @@ namespace ModernFormatConverter.Views.Pages
                 // 视频导出图片
                 else if (args.Parameter is VideoExportPictureFileModel videoExportPictureFile && videoExportPictureFile.VideoExportPictureOutputConfiguration is not null)
                 {
-                    videoConversionPage.NavigateTo(videoConversionPage.PageList[3], new VideoConversionNavigationParameter()
+                    videoConversionPage.NavigateTo(videoConversionPage.PageCollection[3], new VideoConversionNavigationParameter()
                     {
                         VideoConversionTypeKind = VideoConversionTypeKind.VideoExportPicture,
                         IsGlobalSettings = false,
@@ -376,7 +333,7 @@ namespace ModernFormatConverter.Views.Pages
         {
             if (MainWindow.Current.GetFrameContent() is VideoConversionPage videoConversionPage && args.Parameter is VideoFormatConversionFileModel videoFormatConversionFile && videoFormatConversionFile.VideoEdit is not null)
             {
-                videoConversionPage.NavigateTo(videoConversionPage.PageList[1], videoFormatConversionFile, true);
+                videoConversionPage.NavigateTo(videoConversionPage.PageCollection[1], videoFormatConversionFile, true);
             }
         }
 
@@ -621,103 +578,18 @@ namespace ModernFormatConverter.Views.Pages
         }
 
         /// <summary>
-        /// 鼠标进入后触发的事件
-        /// </summary>
-        private void OnSelectorBarPointerEntered(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs args)
-        {
-            if (canScrollHorizontally)
-            {
-                if (VideoListScrollViewer.HorizontalOffset <= 0)
-                {
-                    IsPreviousEnabled = false;
-                    IsNextEnabled = true;
-                }
-                else if (VideoListScrollViewer.HorizontalOffset >= VideoListScrollViewer.ScrollableWidth)
-                {
-                    IsPreviousEnabled = true;
-                    IsNextEnabled = false;
-                }
-                else
-                {
-                    IsPreviousEnabled = true;
-                    IsNextEnabled = true;
-                }
-            }
-        }
-
-        /// <summary>
-        /// 鼠标退出后触发的事件
-        /// </summary>
-        private void OnSelectorBarPointerExited(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs args)
-        {
-            IsPreviousEnabled = false;
-            IsNextEnabled = false;
-        }
-
-        /// <summary>
-        /// 大小发生变化后触发的事件
-        /// </summary>
-        private void OnSizeChanged(object sender, SizeChangedEventArgs args)
-        {
-            canScrollHorizontally = VideoListScrollViewer.ExtentWidth > VideoListScrollViewer.ViewportWidth;
-            IsPreviousEnabled = false;
-            IsNextEnabled = false;
-        }
-
-        /// <summary>
-        /// 当滚动和缩放等操作导致视图更改时发生的事件
-        /// </summary>
-        private void OnViewChanged(object sender, ScrollViewerViewChangedEventArgs args)
-        {
-            if (canScrollHorizontally)
-            {
-                if (VideoListScrollViewer.HorizontalOffset <= 0)
-                {
-                    IsPreviousEnabled = false;
-                    IsNextEnabled = true;
-                }
-                else if (VideoListScrollViewer.HorizontalOffset >= VideoListScrollViewer.ScrollableWidth)
-                {
-                    IsPreviousEnabled = true;
-                    IsNextEnabled = false;
-                }
-                else
-                {
-                    IsPreviousEnabled = true;
-                    IsNextEnabled = true;
-                }
-            }
-        }
-
-        /// <summary>
-        /// 向前移动
-        /// </summary>
-        private void OnPreviousClick(object sender, RoutedEventArgs args)
-        {
-            VideoListScrollViewer.ChangeView(VideoListScrollViewer.HorizontalOffset < 150 ? 0 : VideoListScrollViewer.HorizontalOffset - 150, null, null);
-        }
-
-        /// <summary>
-        /// 向后移动
-        /// </summary>
-        private void OnNextClick(object sender, RoutedEventArgs args)
-        {
-            VideoListScrollViewer.ChangeView(VideoListScrollViewer.HorizontalOffset >= VideoListScrollViewer.ScrollableWidth - 150 ? VideoListScrollViewer.ScrollableWidth : VideoListScrollViewer.HorizontalOffset + 150, null, null);
-        }
-
-        /// <summary>
         /// 视频转换选择器栏选中项发生变化时触发的事件
         /// </summary>
-        private async void OnSelectorBarSelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+        private async void OnSelectionChanged(object sender, SelectionChangedEventArgs args)
         {
-            if (!Equals(SelectedItem, sender.SelectedItem))
+            if (sender is TabView tabView && !Equals(SelectedIndex, tabView.SelectedIndex))
             {
-                SelectedItem = sender.SelectedItem;
+                SelectedIndex = tabView.SelectedIndex;
             }
 
-            if (SelectedItem is not null)
+            if (SelectedIndex >= 0 && SelectedIndex < VideoConversionTypeCollection.Count)
             {
-                SelectedConversionType = VideoConversionTypeCollection[sender.Items.IndexOf(SelectedItem)];
+                SelectedConversionType = VideoConversionTypeCollection[SelectedIndex];
             }
         }
 
@@ -1183,7 +1055,7 @@ namespace ModernFormatConverter.Views.Pages
                 // 视频格式转换
                 if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoFormatConversion)
                 {
-                    videoConversionPage.NavigateTo(videoConversionPage.PageList[2], new VideoConversionNavigationParameter()
+                    videoConversionPage.NavigateTo(videoConversionPage.PageCollection[2], new VideoConversionNavigationParameter()
                     {
                         VideoConversionTypeKind = VideoConversionTypeKind.VideoFormatConversion,
                         IsGlobalSettings = true,
@@ -1193,7 +1065,7 @@ namespace ModernFormatConverter.Views.Pages
                 // 视频合并
                 else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoConcat)
                 {
-                    videoConversionPage.NavigateTo(videoConversionPage.PageList[2], new VideoConversionNavigationParameter()
+                    videoConversionPage.NavigateTo(videoConversionPage.PageCollection[2], new VideoConversionNavigationParameter()
                     {
                         VideoConversionTypeKind = VideoConversionTypeKind.VideoConcat,
                         IsGlobalSettings = true,
@@ -1203,7 +1075,7 @@ namespace ModernFormatConverter.Views.Pages
                 // 视频混流
                 else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoMixedFlow)
                 {
-                    videoConversionPage.NavigateTo(videoConversionPage.PageList[2], new VideoConversionNavigationParameter()
+                    videoConversionPage.NavigateTo(videoConversionPage.PageCollection[2], new VideoConversionNavigationParameter()
                     {
                         VideoConversionTypeKind = VideoConversionTypeKind.VideoMixedFlow,
                         IsGlobalSettings = true,
@@ -1213,7 +1085,7 @@ namespace ModernFormatConverter.Views.Pages
                 // 视频导出图片
                 else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoExportPicture)
                 {
-                    videoConversionPage.NavigateTo(videoConversionPage.PageList[3], new VideoConversionNavigationParameter()
+                    videoConversionPage.NavigateTo(videoConversionPage.PageCollection[3], new VideoConversionNavigationParameter()
                     {
                         VideoConversionTypeKind = VideoConversionTypeKind.VideoExportPicture,
                         IsGlobalSettings = true,

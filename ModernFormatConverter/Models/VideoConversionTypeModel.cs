@@ -1,4 +1,5 @@
-﻿using ModernFormatConverter.Extensions.DataType.Enums;
+﻿using Microsoft.UI.Xaml.Controls;
+using ModernFormatConverter.Extensions.DataType.Enums;
 
 namespace ModernFormatConverter.Models
 {
@@ -15,7 +16,7 @@ namespace ModernFormatConverter.Models
         /// <summary>
         /// 视频转换类型图标
         /// </summary>
-        internal string VideoConversionIcon { get; set; }
+        internal IconSource VideoConversionIcon { get; set; }
 
         /// <summary>
         /// 视频转换类型

@@ -248,6 +248,7 @@
     <None Remove="MainApp.xaml" />
     <None Remove="Microsoft.UI.Xaml.winmd" />
     <None Remove="Styles\AppBarButton.xaml" />
+    <None Remove="Styles\BreadcrumbBar.xaml" />
     <None Remove="Styles\ColorPicker.xaml" />
     <None Remove="Styles\ComboBox.xaml" />
     <None Remove="Styles\CommandBar.xaml" />
@@ -291,6 +292,7 @@
     <None Remove="Views\Windows\MainWindow.xaml" />
     
     <Page Include="Styles\AppBarButton.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
+    <Page Include="Styles\BreadcrumbBar.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\ColorPicker.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\CommandBar.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\ContentDialog.xaml" XamlRuntime="$(DefaultXamlRuntime)" />

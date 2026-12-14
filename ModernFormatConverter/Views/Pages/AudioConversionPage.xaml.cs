@@ -1,11 +1,10 @@
 ﻿using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using ModernFormatConverter.Extensions.DataType.Class;
-using ModernFormatConverter.Models;
 using ModernFormatConverter.Services.Root;
 using System;
 using System.Collections;
-using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 
 // 抑制 CA1806，CA1822，IDE0060 警告
@@ -18,22 +17,32 @@ namespace ModernFormatConverter.Views.Pages
     /// </summary>
     internal sealed partial class AudioConversionPage : Page
     {
+        #region 第一部分：常量、资源与状态字段
+
         private readonly string OutputConfigurationString = ResourceService.AudioConversionResource.GetString("OutputConfiguration");
         private readonly string AudioListString = ResourceService.AudioConversionResource.GetString("AudioList");
         private readonly string AudioEditString = ResourceService.AudioConversionResource.GetString("AudioEdit");
 
-        internal List<Type> PageList { get; } = [typeof(AudioListPage), typeof(AudioEditPage), typeof(AudioConversionOutputConfigurationPage), typeof(TextToAudioOutputConfigurationPage)];
+        #endregion 第一部分：常量、资源与状态字段
 
-        internal WinRTObservableCollection<AudioConversionTypeModel> AudioConversionTypeCollection { get; } = [];
+        #region 第二部分：属性、列表与事件
 
-        internal WinRTObservableCollection<DictionaryEntry> BreadCollection { get; } = [];
+        internal ReadOnlyCollection<Type> PageCollection { get; } = new([typeof(AudioListPage), typeof(AudioEditPage), typeof(AudioConversionOutputConfigurationPage), typeof(TextToAudioOutputConfigurationPage)]);
+
+        internal WinRTObservableCollection<DictionaryEntry> BreadcrumbBarCollection { get; } = [];
+
+        #endregion 第二部分：属性、列表与事件
+
+        #region 第三部分：构造函数
 
         internal AudioConversionPage()
         {
             InitializeComponent();
         }
 
-        #region 第一部分：重写父类事件
+        #endregion 第三部分：构造函数
+
+        #region 第四部分：父类虚方法重写
 
         /// <summary>
         /// 导航到该页面触发的事件
@@ -46,77 +55,79 @@ namespace ModernFormatConverter.Views.Pages
             // 第一次导航
             if (GetCurrentPageType() is null)
             {
-                NavigateTo(PageList[0], null, null);
+                NavigateTo(PageCollection[0], null, null);
             }
         }
 
-        #endregion 第一部分：重写父类事件
+        #endregion 第四部分：父类虚方法重写
 
-        #region 第二部分：音频转换页面——挂载的事件
+        #region 第五部分：挂载事件处理
 
         /// <summary>
         /// 单击痕迹栏条目时发生的事件
         /// </summary>
         private void OnItemClicked(BreadcrumbBar sender, BreadcrumbBarItemClickedEventArgs args)
         {
-            if (args.Item is DictionaryEntry bread && BreadCollection.Count is 2 && Equals(bread.Key, BreadCollection[0].Key))
+            if (args.Item is DictionaryEntry breadcrumbBarItem && BreadcrumbBarCollection.Count is 2 && Equals(breadcrumbBarItem.Key, BreadcrumbBarCollection[0].Key))
             {
-                NavigateTo(PageList[0], null, false);
+                NavigateTo(PageCollection[0], null, false);
             }
         }
 
         /// <summary>
-        /// 导航完成后发生
+        /// 导航完成后发生的事件
         /// </summary>
         private void OnNavigated(object sender, NavigationEventArgs args)
         {
-            if (BreadCollection.Count is 0 && Equals(GetCurrentPageType(), PageList[0]))
+            if (BreadcrumbBarCollection.Count is 0 && Equals(GetCurrentPageType(), PageCollection[0]))
             {
-                BreadCollection.Add(new DictionaryEntry
+                BreadcrumbBarCollection.Add(new DictionaryEntry
                 {
                     Key = "AudioList",
                     Value = AudioListString
                 });
             }
-            else if (BreadCollection.Count is 1 && Equals(GetCurrentPageType(), PageList[1]))
+            else if (BreadcrumbBarCollection.Count is 1 && Equals(GetCurrentPageType(), PageCollection[1]))
             {
-                BreadCollection.Add(new DictionaryEntry()
+                BreadcrumbBarCollection.Add(new DictionaryEntry()
                 {
                     Key = "AudioEdit",
                     Value = AudioEditString
                 });
             }
-            else if (BreadCollection.Count is 1 && Equals(GetCurrentPageType(), PageList[2]))
+            else if (BreadcrumbBarCollection.Count is 1 && Equals(GetCurrentPageType(), PageCollection[2]))
             {
-                BreadCollection.Add(new DictionaryEntry()
+                BreadcrumbBarCollection.Add(new DictionaryEntry()
                 {
                     Key = "OutputConfiguration",
                     Value = OutputConfigurationString
                 });
             }
-            else if (BreadCollection.Count is 1 && Equals(GetCurrentPageType(), PageList[3]))
+            else if (BreadcrumbBarCollection.Count is 1 && Equals(GetCurrentPageType(), PageCollection[3]))
             {
-                BreadCollection.Add(new DictionaryEntry()
+                BreadcrumbBarCollection.Add(new DictionaryEntry()
                 {
                     Key = "OutputConfiguration",
                     Value = OutputConfigurationString
                 });
             }
-            else if (BreadCollection.Count is 2 && Equals(GetCurrentPageType(), PageList[0]))
+            else if (BreadcrumbBarCollection.Count is 2 && Equals(GetCurrentPageType(), PageCollection[0]))
             {
-                BreadCollection.RemoveAt(1);
+                BreadcrumbBarCollection.RemoveAt(1);
             }
         }
 
         /// <summary>
-        /// 导航失败时发生
+        /// 导航失败后发生的事件
         /// </summary>
         private void OnNavigationFailed(object sender, NavigationFailedEventArgs args)
         {
             args.Handled = true;
         }
 
-        #endregion 第二部分：音频转换页面——挂载的事件
+        #endregion 第五部分：挂载事件处理
+
+        #region 第六部分：数据操作与业务逻辑
 
         /// <summary>
         /// 页面向前导航
@@ -151,5 +162,7 @@ namespace ModernFormatConverter.Views.Pages
         {
             return AudioConversionFrame.Content;
         }
+
+        #endregion 第六部分：数据操作与业务逻辑
     }
 }

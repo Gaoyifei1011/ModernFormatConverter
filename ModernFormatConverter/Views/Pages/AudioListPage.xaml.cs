@@ -7,7 +7,6 @@ using ModernFormatConverter.Helpers.Reflection;
 using ModernFormatConverter.Helpers.Root;
 using ModernFormatConverter.Models;
 using ModernFormatConverter.Services.Root;
-using ModernFormatConverter.Views.NotificationTips;
 using ModernFormatConverter.Views.Windows;
 using ModernFormatConverter.WindowsAPI.ComTypes;
 using ModernFormatConverter.WindowsAPI.PInvoke.MediaInfo;
@@ -22,7 +21,6 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Speech.Synthesis;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -51,148 +49,101 @@ namespace ModernFormatConverter.Views.Pages
         private readonly string TextFileDragOverContentString = ResourceService.AudioListResource.GetString("TextFileDragOverContent");
         private readonly string TextToAudioString = ResourceService.AudioListResource.GetString("TextToAudio");
         private readonly SynchronizationContext synchronizationContext = SynchronizationContext.Current;
-        private bool canScrollHorizontally;
         private int textToAudioSelectorBarIndex = -1;
 
-        private bool _isPreviousEnabled;
-
-        internal bool IsPreviousEnabled
+        internal int SelectedIndex
         {
-            get { return _isPreviousEnabled; }
+            get;
 
             set
             {
-                if (!Equals(_isPreviousEnabled, value))
+                if (!Equals(field, value))
                 {
-                    _isPreviousEnabled = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsPreviousEnabled)));
-                }
-            }
-        }
-
-        private bool _isNextEnabled;
-
-        internal bool IsNextEnabled
-        {
-            get { return _isNextEnabled; }
-
-            set
-            {
-                if (!Equals(_isNextEnabled, value))
-                {
-                    _isNextEnabled = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsNextEnabled)));
-                }
-            }
-        }
-
-        private SelectorBarItem _selectedItem;
-
-        internal SelectorBarItem SelectedItem
-        {
-            get { return _selectedItem; }
-
-            set
-            {
-                if (!Equals(_selectedItem, value))
-                {
-                    _selectedItem = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectorBarItem)));
                 }
             }
         }
 
-        private AudioConversionTypeModel _selectedConversionType;
-
         internal AudioConversionTypeModel SelectedConversionType
         {
-            get { return _selectedConversionType; }
+            get;
 
             set
             {
-                if (!Equals(_selectedConversionType, value))
+                if (!Equals(field, value))
                 {
-                    _selectedConversionType = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedConversionType)));
                 }
             }
         }
 
-        private bool _isGettingFileInformation;
-
         internal bool IsGettingFileInformation
         {
-            get { return _isGettingFileInformation; }
+            get;
 
             set
             {
-                if (!Equals(_isGettingFileInformation, value))
+                if (!Equals(field, value))
                 {
-                    _isGettingFileInformation = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsGettingFileInformation)));
                 }
             }
         }
 
-        private bool _isVoiceExisted;
-
         internal bool IsVoiceExisted
         {
-            get { return _isVoiceExisted; }
+            get;
 
             set
             {
-                if (!Equals(_isVoiceExisted, value))
+                if (!Equals(field, value))
                 {
-                    _isVoiceExisted = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsVoiceExisted)));
                 }
             }
         }
 
-        private string _selectedSortRule;
-
         internal string SelectedSortRule
         {
-            get { return _selectedSortRule; }
+            get;
 
             set
             {
-                if (!string.Equals(_selectedSortRule, value))
+                if (!string.Equals(field, value))
                 {
-                    _selectedSortRule = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedSortRule)));
                 }
             }
         }
 
-        private bool _sortWay;
-
         internal bool SortWay
         {
-            get { return _sortWay; }
+            get;
 
             set
             {
-                if (!Equals(_sortWay, value))
+                if (!Equals(field, value))
                 {
-                    _sortWay = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SortWay)));
                 }
             }
         }
 
-        private SelectorBarItem _textToAudioSelectedItem;
-
         internal SelectorBarItem TextToAudioSelectedItem
         {
-            get { return _textToAudioSelectedItem; }
+            get;
 
             set
             {
-                if (!Equals(_textToAudioSelectedItem, value))
+                if (!Equals(field, value))
                 {
-                    _textToAudioSelectedItem = value;
+                    field = value;
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TextToAudioSelectedItem)));
                 }
             }
@@ -209,14 +160,14 @@ namespace ModernFormatConverter.Views.Pages
             AudioConversionTypeCollection.Add(new AudioConversionTypeModel
             {
                 AudioConversionType = AudioFormatConversionString,
-                AudioConversionIcon = "\uE895",
+                AudioConversionIcon = new FontIconSource() { Glyph = "\uE895" },
                 AudioConversionTypeKind = AudioConversionTypeKind.AudioFormatConversion,
                 AudioFormatConversion = new()
             });
             AudioConversionTypeCollection.Add(new AudioConversionTypeModel
             {
                 AudioConversionType = AudioConcatString,
-                AudioConversionIcon = "\uEA3C",
+                AudioConversionIcon = new FontIconSource() { Glyph = "\uEA3C" },
                 AudioConversionTypeKind = AudioConversionTypeKind.AudioConcat,
                 AudioConcat = new()
                 {
@@ -242,7 +193,7 @@ namespace ModernFormatConverter.Views.Pages
             AudioConversionTypeCollection.Add(new AudioConversionTypeModel
             {
                 AudioConversionType = TextToAudioString,
-                AudioConversionIcon = "\uE720",
+                AudioConversionIcon = new FontIconSource() { Glyph = "\uE720" },
                 AudioConversionTypeKind = AudioConversionTypeKind.TextToAudio,
                 TextToAudio = new()
                 {
@@ -263,7 +214,7 @@ namespace ModernFormatConverter.Views.Pages
                 }
             });
             InitializeComponent();
-            SelectedItem = AudioListSelectorBar.Items[0];
+            SelectedIndex = 0;
             SelectedConversionType = AudioConversionTypeCollection[0];
             SelectedSortRule = SortRuleList[0];
             SortWay = true;
@@ -299,7 +250,7 @@ namespace ModernFormatConverter.Views.Pages
                 // 音频格式转换
                 if (args.Parameter is AudioFormatConversionFileModel audioFormatConversionFile && audioFormatConversionFile.AudioConversionOutputConfiguration is not null)
                 {
-                    audioConversionPage.NavigateTo(audioConversionPage.PageList[2], new AudioConversionNavigationParameter()
+                    audioConversionPage.NavigateTo(audioConversionPage.PageCollection[2], new AudioConversionNavigationParameter()
                     {
                         AudioConversionTypeKind = AudioConversionTypeKind.AudioFormatConversion,
                         IsGlobalSettings = false,
@@ -316,7 +267,7 @@ namespace ModernFormatConverter.Views.Pages
         {
             if (MainWindow.Current.GetFrameContent() is AudioConversionPage audioConversionPage && args.Parameter is AudioFormatConversionFileModel audioFormatConversionFile && audioFormatConversionFile.AudioEdit is not null)
             {
-                audioConversionPage.NavigateTo(audioConversionPage.PageList[1], audioFormatConversionFile, true);
+                audioConversionPage.NavigateTo(audioConversionPage.PageCollection[1], audioFormatConversionFile, true);
             }
         }
 
@@ -548,103 +499,18 @@ namespace ModernFormatConverter.Views.Pages
         }
 
         /// <summary>
-        /// 鼠标进入后触发的事件
-        /// </summary>
-        private void OnSelectorBarPointerEntered(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs args)
-        {
-            if (canScrollHorizontally)
-            {
-                if (AudioListScrollViewer.HorizontalOffset <= 0)
-                {
-                    IsPreviousEnabled = false;
-                    IsNextEnabled = true;
-                }
-                else if (AudioListScrollViewer.HorizontalOffset >= AudioListScrollViewer.ScrollableWidth)
-                {
-                    IsPreviousEnabled = true;
-                    IsNextEnabled = false;
-                }
-                else
-                {
-                    IsPreviousEnabled = true;
-                    IsNextEnabled = true;
-                }
-            }
-        }
-
-        /// <summary>
-        /// 鼠标退出后触发的事件
-        /// </summary>
-        private void OnSelectorBarPointerExited(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs args)
-        {
-            IsPreviousEnabled = false;
-            IsNextEnabled = false;
-        }
-
-        /// <summary>
-        /// 大小发生变化后触发的事件
-        /// </summary>
-        private void OnSizeChanged(object sender, SizeChangedEventArgs args)
-        {
-            canScrollHorizontally = AudioListScrollViewer.ExtentWidth > AudioListScrollViewer.ViewportWidth;
-            IsPreviousEnabled = false;
-            IsNextEnabled = false;
-        }
-
-        /// <summary>
-        /// 当滚动和缩放等操作导致视图更改时发生的事件
-        /// </summary>
-        private void OnViewChanged(object sender, ScrollViewerViewChangedEventArgs args)
-        {
-            if (canScrollHorizontally)
-            {
-                if (AudioListScrollViewer.HorizontalOffset <= 0)
-                {
-                    IsPreviousEnabled = false;
-                    IsNextEnabled = true;
-                }
-                else if (AudioListScrollViewer.HorizontalOffset >= AudioListScrollViewer.ScrollableWidth)
-                {
-                    IsPreviousEnabled = true;
-                    IsNextEnabled = false;
-                }
-                else
-                {
-                    IsPreviousEnabled = true;
-                    IsNextEnabled = true;
-                }
-            }
-        }
-
-        /// <summary>
-        /// 向前移动
-        /// </summary>
-        private void OnPreviousClick(object sender, RoutedEventArgs args)
-        {
-            AudioListScrollViewer.ChangeView(AudioListScrollViewer.HorizontalOffset < 150 ? 0 : AudioListScrollViewer.HorizontalOffset - 150, null, null);
-        }
-
-        /// <summary>
-        /// 向后移动
-        /// </summary>
-        private void OnNextClick(object sender, RoutedEventArgs args)
-        {
-            AudioListScrollViewer.ChangeView(AudioListScrollViewer.HorizontalOffset >= AudioListScrollViewer.ScrollableWidth - 150 ? AudioListScrollViewer.ScrollableWidth : AudioListScrollViewer.HorizontalOffset + 150, null, null);
-        }
-
-        /// <summary>
         /// 音频转换选择器栏选中项发生变化时触发的事件
         /// </summary>
-        private async void OnSelectorBarSelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+        private async void OnSelectionChanged(object sender, SelectionChangedEventArgs args)
         {
-            if (!Equals(sender.SelectedItem, SelectedItem))
+            if (sender is TabView tabView && !Equals(SelectedIndex, tabView.SelectedIndex))
             {
-                SelectedItem = sender.SelectedItem;
+                SelectedIndex = tabView.SelectedIndex;
             }
 
-            if (SelectedItem is not null)
+            if (SelectedIndex >= 0 && SelectedIndex < AudioConversionTypeCollection.Count)
             {
-                SelectedConversionType = AudioConversionTypeCollection[sender.Items.IndexOf(SelectedItem)];
+                SelectedConversionType = AudioConversionTypeCollection[SelectedIndex];
             }
         }
 
@@ -760,7 +626,7 @@ namespace ModernFormatConverter.Views.Pages
                 // 音频格式转换
                 if (SelectedConversionType.AudioConversionTypeKind is AudioConversionTypeKind.AudioFormatConversion)
                 {
-                    audioConversionPage.NavigateTo(audioConversionPage.PageList[2], new AudioConversionNavigationParameter()
+                    audioConversionPage.NavigateTo(audioConversionPage.PageCollection[2], new AudioConversionNavigationParameter()
                     {
                         AudioConversionTypeKind = AudioConversionTypeKind.AudioFormatConversion,
                         IsGlobalSettings = true,
@@ -770,7 +636,7 @@ namespace ModernFormatConverter.Views.Pages
                 // 音频合并
                 else if (SelectedConversionType.AudioConversionTypeKind is AudioConversionTypeKind.AudioConcat)
                 {
-                    audioConversionPage.NavigateTo(audioConversionPage.PageList[2], new AudioConversionNavigationParameter()
+                    audioConversionPage.NavigateTo(audioConversionPage.PageCollection[2], new AudioConversionNavigationParameter()
                     {
                         AudioConversionTypeKind = AudioConversionTypeKind.AudioConcat,
                         IsGlobalSettings = true,
@@ -780,7 +646,7 @@ namespace ModernFormatConverter.Views.Pages
                 // 文本转语音
                 else if (SelectedConversionType.AudioConversionTypeKind is AudioConversionTypeKind.TextToAudio)
                 {
-                    audioConversionPage.NavigateTo(audioConversionPage.PageList[3], new AudioConversionNavigationParameter()
+                    audioConversionPage.NavigateTo(audioConversionPage.PageCollection[3], new AudioConversionNavigationParameter()
                     {
                         AudioConversionTypeKind = AudioConversionTypeKind.TextToAudio,
                         IsGlobalSettings = true,

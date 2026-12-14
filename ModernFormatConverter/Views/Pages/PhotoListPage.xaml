@@ -16,6 +16,8 @@
 
     <Page.Resources>
         <ResourceDictionary>
+            <x:Double x:Key="TabViewItemHeaderIconSize">14</x:Double>
+
             <class:ExecuteCommand x:Name="RemoveCommand" ExecuteRequested="{x:Bind OnRemoveExecuteRequested}" />
             <class:ExecuteCommand x:Name="OutputConfigurationCommand" ExecuteRequested="{x:Bind OnOutputConfigurationExecuteRequested}" />
 
@@ -30,251 +32,210 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,30,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+        <TabView
+            Grid.Row="0"
+            Margin="0,2,30,0"
+            Padding="0"
+            AllowDropTabs="False"
+            CanDrag="False"
+            CanDragTabs="False"
+            CanReorderTabs="False"
+            IsAddTabButtonVisible="False"
+            SelectedIndex="{x:Bind SelectedIndex, Mode=OneWay}"
+            SelectionChanged="{x:Bind OnSelectionChanged}"
+            Style="{StaticResource TabViewSelectorBarStyle}"
+            TabItemsSource="{x:Bind PhotoConversionTypeCollection}"
+            TabWidthMode="SizeToContent">
 
-            <!--  图片列表控制栏  -->
-            <Grid
-                Grid.Column="0"
-                Margin="-10,0,0,3"
-                PointerEntered="{x:Bind OnSelectorBarPointerEntered}"
-                PointerExited="{x:Bind OnSelectorBarPointerExited}"
-                SizeChanged="{x:Bind OnSizeChanged}">
+            <TabView.Resources>
+                <SolidColorBrush x:Key="TabViewBorderBrush" Color="Transparent" />
+            </TabView.Resources>
 
-                <Button
-                    Width="16"
-                    Height="32"
-                    Margin="10,0,0,0"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Center"
-                    Canvas.ZIndex="1"
-                    Click="{x:Bind OnPreviousClick}"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
-                    IsTabStop="False"
-                    Template="{StaticResource HorizontalPreviousTemplate}"
-                    UseSystemFocusVisuals="False"
-                    Visibility="{x:Bind IsPreviousEnabled, Mode=OneWay}" />
+            <TabView.TabItemTemplate>
+                <DataTemplate x:DataType="model:PhotoConversionTypeModel">
+                    <TabViewItem
+                        FontSize="16"
+                        Header="{x:Bind PhotoConversionType}"
+                        IconSource="{x:Bind PhotoConversionIcon}"
+                        IsClosable="False"
+                        Style="{StaticResource TabViewSelectorBarItemStyle}" />
+                </DataTemplate>
+            </TabView.TabItemTemplate>
 
-                <Button
-                    Width="16"
-                    Height="32"
-                    Margin="1"
+            <TabView.TabStripFooter>
+                <Grid
+                    Margin="10,0,0,2"
                     HorizontalAlignment="Right"
-                    VerticalAlignment="Center"
-                    Canvas.ZIndex="1"
-                    Click="{x:Bind OnNextClick}"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
-                    IsTabStop="False"
-                    Template="{StaticResource HorizontalNextTemplate}"
-                    UseSystemFocusVisuals="False"
-                    Visibility="{x:Bind IsNextEnabled, Mode=OneWay}" />
+                    VerticalAlignment="Center">
 
-                <ScrollViewer
-                    x:Name="PhotoListScrollViewer"
-                    Margin="12,0,4,0"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Center"
-                    HorizontalScrollBarVisibility="Hidden"
-                    HorizontalScrollMode="Enabled"
-                    VerticalScrollBarVisibility="Disabled"
-                    VerticalScrollMode="Disabled"
-                    ViewChanged="{x:Bind OnViewChanged}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                    <SelectorBar
-                        x:Name="PhotoListSelectorBar"
-                        Margin="-10,0,0,0"
+                    <Button
+                        Grid.Column="0"
+                        Width="32"
+                        Height="32"
+                        Margin="0,0,5,0"
                         Padding="0"
-                        HorizontalAlignment="Left"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
                         IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGettingFileInformation), Mode=OneWay}"
-                        SelectedItem="{x:Bind SelectedItem, Mode=OneWay}"
-                        SelectionChanged="{x:Bind OnSelectorBarSelectionChanged}">
+                        ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('Sort')}">
 
-                        <SelectorBarItem Text="{x:Bind PhotoConversionTypeCollection[0].PhotoConversionType}">
-                            <SelectorBarItem.Icon>
-                                <FontIcon Glyph="{x:Bind PhotoConversionTypeCollection[0].PhotoConversionIcon}" />
-                            </SelectorBarItem.Icon>
-                        </SelectorBarItem>
-                    </SelectorBar>
-                </ScrollViewer>
-            </Grid>
+                        <FontIcon FontSize="14" Glyph="&#xE8CB;" />
 
-            <!--  图片列表页面右上角控制栏  -->
-            <Grid
-                Grid.Column="1"
-                Margin="10,0,0,0"
-                HorizontalAlignment="Right"
-                VerticalAlignment="Center">
+                        <Button.Flyout>
+                            <MenuFlyout Placement="Bottom">
+                                <RadioMenuFlyoutItem
+                                    Click="{x:Bind OnSortRuleClicked}"
+                                    GroupName="PhotoSortRuleGroup"
+                                    IsChecked="{x:Bind x:Object.Equals(SelectedSortRule, SortRuleList[0]), Mode=OneWay}"
+                                    Tag="{x:Bind SortRuleList[0]}"
+                                    Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('NotSort')}" />
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                                <RadioMenuFlyoutItem
+                                    Click="{x:Bind OnSortRuleClicked}"
+                                    GroupName="PhotoSortRuleGroup"
+                                    IsChecked="{x:Bind x:Object.Equals(SelectedSortRule, SortRuleList[1]), Mode=OneWay}"
+                                    Tag="{x:Bind SortRuleList[1]}"
+                                    Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('SortByFileName')}" />
 
-                <Button
-                    Grid.Column="0"
-                    Width="32"
-                    Height="32"
-                    Margin="0,0,5,0"
-                    Padding="0"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
-                    IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGettingFileInformation), Mode=OneWay}"
-                    ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('Sort')}">
+                                <RadioMenuFlyoutItem
+                                    Click="{x:Bind OnSortRuleClicked}"
+                                    GroupName="PhotoSortRuleGroup"
+                                    IsChecked="{x:Bind x:Object.Equals(SelectedSortRule, SortRuleList[2]), Mode=OneWay}"
+                                    Tag="{x:Bind SortRuleList[2]}"
+                                    Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('SortByFileSize')}" />
 
-                    <FontIcon FontSize="14" Glyph="&#xE8CB;" />
+                                <RadioMenuFlyoutItem
+                                    Click="{x:Bind OnSortRuleClicked}"
+                                    GroupName="PhotoSortRuleGroup"
+                                    IsChecked="{x:Bind x:Object.Equals(SelectedSortRule, SortRuleList[3]), Mode=OneWay}"
+                                    Tag="{x:Bind SortRuleList[3]}"
+                                    Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('SortByImageWidth')}" />
 
-                    <Button.Flyout>
-                        <MenuFlyout Placement="Bottom">
-                            <RadioMenuFlyoutItem
-                                Click="{x:Bind OnSortRuleClicked}"
-                                GroupName="PhotoSortRuleGroup"
-                                IsChecked="{x:Bind x:Object.Equals(SelectedSortRule, SortRuleList[0]), Mode=OneWay}"
-                                Tag="{x:Bind SortRuleList[0]}"
-                                Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('NotSort')}" />
+                                <RadioMenuFlyoutItem
+                                    Click="{x:Bind OnSortRuleClicked}"
+                                    GroupName="PhotoSortRuleGroup"
+                                    IsChecked="{x:Bind x:Object.Equals(SelectedSortRule, SortRuleList[4]), Mode=OneWay}"
+                                    Tag="{x:Bind SortRuleList[3]}"
+                                    Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('SortByImageHeight')}" />
 
-                            <RadioMenuFlyoutItem
-                                Click="{x:Bind OnSortRuleClicked}"
-                                GroupName="PhotoSortRuleGroup"
-                                IsChecked="{x:Bind x:Object.Equals(SelectedSortRule, SortRuleList[1]), Mode=OneWay}"
-                                Tag="{x:Bind SortRuleList[1]}"
-                                Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('SortByFileName')}" />
+                                <MenuFlyoutSeparator />
 
-                            <RadioMenuFlyoutItem
-                                Click="{x:Bind OnSortRuleClicked}"
-                                GroupName="PhotoSortRuleGroup"
-                                IsChecked="{x:Bind x:Object.Equals(SelectedSortRule, SortRuleList[2]), Mode=OneWay}"
-                                Tag="{x:Bind SortRuleList[2]}"
-                                Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('SortByFileSize')}" />
+                                <RadioMenuFlyoutItem
+                                    Click="{x:Bind OnSortWayClicked}"
+                                    GroupName="PhotoSortWayGroup"
+                                    IsChecked="{x:Bind SortWay, Mode=OneWay}"
+                                    Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('SortIncrease')}">
 
-                            <RadioMenuFlyoutItem
-                                Click="{x:Bind OnSortRuleClicked}"
-                                GroupName="PhotoSortRuleGroup"
-                                IsChecked="{x:Bind x:Object.Equals(SelectedSortRule, SortRuleList[3]), Mode=OneWay}"
-                                Tag="{x:Bind SortRuleList[3]}"
-                                Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('SortByImageWidth')}" />
+                                    <RadioMenuFlyoutItem.Tag>
+                                        <x:Boolean>True</x:Boolean>
+                                    </RadioMenuFlyoutItem.Tag>
+                                </RadioMenuFlyoutItem>
 
-                            <RadioMenuFlyoutItem
-                                Click="{x:Bind OnSortRuleClicked}"
-                                GroupName="PhotoSortRuleGroup"
-                                IsChecked="{x:Bind x:Object.Equals(SelectedSortRule, SortRuleList[4]), Mode=OneWay}"
-                                Tag="{x:Bind SortRuleList[3]}"
-                                Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('SortByImageHeight')}" />
+                                <RadioMenuFlyoutItem
+                                    Click="{x:Bind OnSortWayClicked}"
+                                    GroupName="PhotoSortWayGroup"
+                                    IsChecked="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(SortWay), Mode=OneWay}"
+                                    Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('SortDecrease')}">
 
-                            <MenuFlyoutSeparator />
+                                    <RadioMenuFlyoutItem.Tag>
+                                        <x:Boolean>False</x:Boolean>
+                                    </RadioMenuFlyoutItem.Tag>
+                                </RadioMenuFlyoutItem>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
 
-                            <RadioMenuFlyoutItem
-                                Click="{x:Bind OnSortWayClicked}"
-                                GroupName="PhotoSortWayGroup"
-                                IsChecked="{x:Bind SortWay, Mode=OneWay}"
-                                Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('SortIncrease')}">
+                    <Button
+                        Grid.Column="1"
+                        Width="32"
+                        Height="32"
+                        Margin="0,0,5,0"
+                        Padding="0"
+                        Click="{x:Bind OnClearClicked}"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGettingFileInformation), Mode=OneWay}"
+                        ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('Clear')}">
 
-                                <RadioMenuFlyoutItem.Tag>
-                                    <x:Boolean>True</x:Boolean>
-                                </RadioMenuFlyoutItem.Tag>
-                            </RadioMenuFlyoutItem>
+                        <FontIcon FontSize="14" Glyph="&#xE711;" />
+                    </Button>
 
-                            <RadioMenuFlyoutItem
-                                Click="{x:Bind OnSortWayClicked}"
-                                GroupName="PhotoSortWayGroup"
-                                IsChecked="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(SortWay), Mode=OneWay}"
-                                Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('SortDecrease')}">
+                    <Button
+                        Grid.Column="2"
+                        Width="32"
+                        Height="32"
+                        Margin="0,0,5,0"
+                        Padding="0"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGettingFileInformation), Mode=OneWay}"
+                        ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('Add')}">
 
-                                <RadioMenuFlyoutItem.Tag>
-                                    <x:Boolean>False</x:Boolean>
-                                </RadioMenuFlyoutItem.Tag>
-                            </RadioMenuFlyoutItem>
-                        </MenuFlyout>
-                    </Button.Flyout>
-                </Button>
+                        <FontIcon FontSize="14" Glyph="&#xE710;" />
 
-                <Button
-                    Grid.Column="1"
-                    Width="32"
-                    Height="32"
-                    Margin="0,0,5,0"
-                    Padding="0"
-                    Click="{x:Bind OnClearClicked}"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
-                    IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGettingFileInformation), Mode=OneWay}"
-                    ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('Clear')}">
+                        <Button.Flyout>
+                            <MenuFlyout Placement="Bottom">
+                                <MenuFlyoutItem Click="{x:Bind OnAddFileClicked}" Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('AddFile')}">
 
-                    <FontIcon FontSize="14" Glyph="&#xE711;" />
-                </Button>
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE8A5;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
 
-                <Button
-                    Grid.Column="2"
-                    Width="32"
-                    Height="32"
-                    Margin="0,0,5,0"
-                    Padding="0"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
-                    IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGettingFileInformation), Mode=OneWay}"
-                    ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('Add')}">
+                                <MenuFlyoutItem Click="{x:Bind OnAddFromFolderClicked}" Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('AddFromFolder')}">
 
-                    <FontIcon FontSize="14" Glyph="&#xE710;" />
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE838;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
 
-                    <Button.Flyout>
-                        <MenuFlyout Placement="Bottom">
-                            <MenuFlyoutItem Click="{x:Bind OnAddFileClicked}" Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('AddFile')}">
+                    <Button
+                        Grid.Column="3"
+                        Width="32"
+                        Height="32"
+                        Margin="0,0,5,0"
+                        Padding="7"
+                        Click="{x:Bind OnOutputConfigurationClicked}"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGettingFileInformation), Mode=OneWay}"
+                        ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('OutputConfiguration')}">
 
-                                <MenuFlyoutItem.Icon>
-                                    <FontIcon Glyph="&#xE8A5;" />
-                                </MenuFlyoutItem.Icon>
-                            </MenuFlyoutItem>
+                        <AnimatedIcon>
+                            <AnimatedIcon.Source>
+                                <animatedvisuals:AnimatedSettingsVisualSource />
+                            </AnimatedIcon.Source>
+                            <AnimatedIcon.FallbackIconSource>
+                                <FontIconSource Glyph="&#xE713;" />
+                            </AnimatedIcon.FallbackIconSource>
+                        </AnimatedIcon>
+                    </Button>
 
-                            <MenuFlyoutItem Click="{x:Bind OnAddFromFolderClicked}" Text="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('AddFromFolder')}">
+                    <Button
+                        Grid.Column="4"
+                        Width="30"
+                        Height="30"
+                        Padding="0"
+                        Click="{x:Bind OnOkClicked}"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGettingFileInformation), Mode=OneWay}"
+                        Style="{StaticResource AccentButtonStyle}"
+                        ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('OK')}">
 
-                                <MenuFlyoutItem.Icon>
-                                    <FontIcon Glyph="&#xE838;" />
-                                </MenuFlyoutItem.Icon>
-                            </MenuFlyoutItem>
-                        </MenuFlyout>
-                    </Button.Flyout>
-                </Button>
+                        <FontIcon FontSize="14" Glyph="&#xE8FB;" />
+                    </Button>
+                </Grid>
+            </TabView.TabStripFooter>
+        </TabView>
 
-                <Button
-                    Grid.Column="3"
-                    Width="32"
-                    Height="32"
-                    Margin="0,0,5,0"
-                    Padding="7"
-                    Click="{x:Bind OnOutputConfigurationClicked}"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
-                    IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGettingFileInformation), Mode=OneWay}"
-                    ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('OutputConfiguration')}">
-
-                    <AnimatedIcon>
-                        <AnimatedIcon.Source>
-                            <animatedvisuals:AnimatedSettingsVisualSource />
-                        </AnimatedIcon.Source>
-                        <AnimatedIcon.FallbackIconSource>
-                            <FontIconSource Glyph="&#xE713;" />
-                        </AnimatedIcon.FallbackIconSource>
-                    </AnimatedIcon>
-                </Button>
-
-                <Button
-                    Grid.Column="4"
-                    Width="30"
-                    Height="30"
-                    Padding="0"
-                    Click="{x:Bind OnOkClicked}"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
-                    IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGettingFileInformation), Mode=OneWay}"
-                    Style="{StaticResource AccentButtonStyle}"
-                    ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.PhotoListResource.GetString('OK')}">
-
-                    <FontIcon FontSize="14" Glyph="&#xE8FB;" />
-                </Button>
-            </Grid>
-        </Grid>
-
-        <MenuFlyoutSeparator Grid.Row="1" Margin="4,0,34,3" />
+        <MenuFlyoutSeparator Grid.Row="1" Margin="34,0,35,3" />
 
         <Grid
             Grid.Row="2"

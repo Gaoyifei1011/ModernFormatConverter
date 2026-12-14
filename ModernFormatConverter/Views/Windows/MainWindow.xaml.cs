@@ -389,7 +389,7 @@ namespace ModernFormatConverter.Views.Windows
         }
 
         /// <summary>
-        /// 导航失败时发生
+        /// 导航失败后发生的事件
         /// </summary>
         private void OnNavigationFailed(object sender, NavigationFailedEventArgs args)
         {
@@ -884,19 +884,19 @@ namespace ModernFormatConverter.Views.Windows
         /// </summary>
         internal void NavigationFrom()
         {
-            if (GetFrameContent() is VideoConversionPage videoConversionPage && videoConversionPage.BreadCollection.Count is 2)
+            if (GetFrameContent() is VideoConversionPage videoConversionPage && videoConversionPage.BreadcrumbBarCollection.Count is 2)
             {
-                videoConversionPage.NavigateTo(videoConversionPage.PageList[0], null, false);
+                videoConversionPage.NavigateTo(videoConversionPage.PageCollection[0], null, false);
                 return;
             }
 
-            if (GetFrameContent() is AudioConversionPage audioConversionPage && audioConversionPage.BreadCollection.Count is 2)
+            if (GetFrameContent() is AudioConversionPage audioConversionPage && audioConversionPage.BreadcrumbBarCollection.Count is 2)
             {
-                audioConversionPage.NavigateTo(audioConversionPage.PageList[0], null, false);
+                audioConversionPage.NavigateTo(audioConversionPage.PageCollection[0], null, false);
                 return;
             }
 
-            if (GetFrameContent() is PhotoConversionPage photoConversionPage && photoConversionPage.BreadCollection.Count is 2)
+            if (GetFrameContent() is PhotoConversionPage photoConversionPage && photoConversionPage.BreadcrumbBarCollection.Count is 2)
             {
                 photoConversionPage.NavigateTo(photoConversionPage.PageList[0], null, false);
                 return;

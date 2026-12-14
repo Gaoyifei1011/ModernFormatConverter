@@ -491,7 +491,7 @@ namespace ModernFormatConverter.Views.Pages
             // 返回到上一页面
             if (MainWindow.Current.GetFrameContent() is AudioConversionPage audioConversionPage)
             {
-                audioConversionPage.NavigateTo(audioConversionPage.PageList[0], null, false);
+                audioConversionPage.NavigateTo(audioConversionPage.PageCollection[0], null, false);
             }
         }
 

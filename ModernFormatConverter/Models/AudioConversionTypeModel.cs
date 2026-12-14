@@ -1,4 +1,5 @@
-﻿using ModernFormatConverter.Extensions.DataType.Enums;
+﻿using Microsoft.UI.Xaml.Controls;
+using ModernFormatConverter.Extensions.DataType.Enums;
 
 namespace ModernFormatConverter.Models
 {
@@ -15,7 +16,7 @@ namespace ModernFormatConverter.Models
         /// <summary>
         /// 音频转换类型图标
         /// </summary>
-        internal string AudioConversionIcon { get; set; }
+        internal IconSource AudioConversionIcon { get; set; }
 
         /// <summary>
         /// 音频转换类型

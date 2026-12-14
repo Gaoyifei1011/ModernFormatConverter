@@ -377,7 +377,7 @@ namespace ModernFormatConverter.Views.Pages
             // 返回到上一页面
             if (MainWindow.Current.GetFrameContent() is VideoConversionPage videoConversionPage)
             {
-                videoConversionPage.NavigateTo(videoConversionPage.PageList[0], null, false);
+                videoConversionPage.NavigateTo(videoConversionPage.PageCollection[0], null, false);
             }
         }
 
