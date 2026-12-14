@@ -142,9 +142,9 @@ namespace ModernFormatConverter.Views.Windows
             }
         }
 
-        internal WinRTObservableCollection<NavigationViewItemModel> NavigationViewItemMenuItemsCollection { get; } = [];
+        internal WinRTObservableCollection<NavigationViewItemModel> NavigationViewItemMenuItemCollection { get; } = [];
 
-        private WinRTObservableCollection<NavigationViewItemModel> NavigationViewItemFooterMenuItemsCollection { get; } = [];
+        private WinRTObservableCollection<NavigationViewItemModel> NavigationViewItemFooterMenuItemCollection { get; } = [];
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -263,7 +263,7 @@ namespace ModernFormatConverter.Views.Windows
         {
             // 设置标题栏主题
             SetTitleBarTheme(AppWindow.TitleBar, (Content as FrameworkElement).ActualTheme);
-            SelectedItem = NavigationViewItemMenuItemsCollection[0];
+            SelectedItem = NavigationViewItemMenuItemCollection[0];
             NavigateTo(typeof(HomePage));
             IsBackEnabled = CanGoBack();
         }
@@ -286,14 +286,14 @@ namespace ModernFormatConverter.Views.Windows
                 if (SelectedItem.NavigationPage is null)
                 {
                     Type currentPageType = GetCurrentPageType();
-                    NavigationViewItemModel selectedNavigationViewItem = GetSelectedItem(currentPageType, NavigationViewItemMenuItemsCollection);
+                    NavigationViewItemModel selectedNavigationViewItem = GetSelectedItem(currentPageType, NavigationViewItemMenuItemCollection);
                     if (selectedNavigationViewItem is not null)
                     {
                         SelectedItem = selectedNavigationViewItem;
                     }
                     else
                     {
-                        selectedNavigationViewItem = GetSelectedItem(currentPageType, NavigationViewItemFooterMenuItemsCollection);
+                        selectedNavigationViewItem = GetSelectedItem(currentPageType, NavigationViewItemFooterMenuItemCollection);
                         SelectedItem = selectedNavigationViewItem is not null ? selectedNavigationViewItem : null;
                     }
                 }
@@ -319,14 +319,14 @@ namespace ModernFormatConverter.Views.Windows
 
             // 切换到选中页面对应的项
             SelectedItem = null;
-            NavigationViewItemModel selectedNavigationViewItem = GetSelectedItem(currentPageType, NavigationViewItemMenuItemsCollection);
+            NavigationViewItemModel selectedNavigationViewItem = GetSelectedItem(currentPageType, NavigationViewItemMenuItemCollection);
             if (selectedNavigationViewItem is not null)
             {
                 SelectedItem = selectedNavigationViewItem;
             }
             else
             {
-                selectedNavigationViewItem = GetSelectedItem(currentPageType, NavigationViewItemFooterMenuItemsCollection);
+                selectedNavigationViewItem = GetSelectedItem(currentPageType, NavigationViewItemFooterMenuItemCollection);
                 SelectedItem = selectedNavigationViewItem is not null ? selectedNavigationViewItem : null;
             }
         }
@@ -340,14 +340,14 @@ namespace ModernFormatConverter.Views.Windows
 
             // 切换到选中页面对应的项
             SelectedItem = null;
-            NavigationViewItemModel selectedNavigationViewItem = GetSelectedItem(currentPageType, NavigationViewItemMenuItemsCollection);
+            NavigationViewItemModel selectedNavigationViewItem = GetSelectedItem(currentPageType, NavigationViewItemMenuItemCollection);
             if (selectedNavigationViewItem is not null)
             {
                 SelectedItem = selectedNavigationViewItem;
             }
             else
             {
-                selectedNavigationViewItem = GetSelectedItem(currentPageType, NavigationViewItemFooterMenuItemsCollection);
+                selectedNavigationViewItem = GetSelectedItem(currentPageType, NavigationViewItemFooterMenuItemCollection);
                 SelectedItem = selectedNavigationViewItem is not null ? selectedNavigationViewItem : null;
             }
         }
@@ -362,7 +362,7 @@ namespace ModernFormatConverter.Views.Windows
                 Type currentPageType = GetCurrentPageType();
 
                 // 切换到选中页面对应的项
-                NavigationViewItemModel selectedNavigationViewItem = GetSelectedItem(currentPageType, NavigationViewItemMenuItemsCollection);
+                NavigationViewItemModel selectedNavigationViewItem = GetSelectedItem(currentPageType, NavigationViewItemMenuItemCollection);
                 // 显示未打开的父项
                 if (ShowParentNavigationViewItem(selectedNavigationViewItem))
                 {
@@ -376,7 +376,7 @@ namespace ModernFormatConverter.Views.Windows
                 }
                 else
                 {
-                    selectedNavigationViewItem = GetSelectedItem(currentPageType, NavigationViewItemFooterMenuItemsCollection);
+                    selectedNavigationViewItem = GetSelectedItem(currentPageType, NavigationViewItemFooterMenuItemCollection);
                     SelectedItem = selectedNavigationViewItem is not null ? selectedNavigationViewItem : null;
                 }
 
@@ -959,7 +959,7 @@ namespace ModernFormatConverter.Views.Windows
         /// </summary>
         private NavigationViewItemModel GetParentNavigationViewItem(NavigationViewItemModel searchNavigationViewItem)
         {
-            foreach (NavigationViewItemModel naviationViewItem in NavigationViewItemMenuItemsCollection)
+            foreach (NavigationViewItemModel naviationViewItem in NavigationViewItemMenuItemCollection)
             {
                 if (string.Equals(naviationViewItem.NavigationTag, searchNavigationViewItem.ParentTag))
                 {
@@ -967,7 +967,7 @@ namespace ModernFormatConverter.Views.Windows
                 }
             }
 
-            foreach (NavigationViewItemModel naviationViewItem in NavigationViewItemFooterMenuItemsCollection)
+            foreach (NavigationViewItemModel naviationViewItem in NavigationViewItemFooterMenuItemCollection)
             {
                 if (string.Equals(naviationViewItem.NavigationTag, searchNavigationViewItem.ParentTag))
                 {
@@ -1145,7 +1145,7 @@ namespace ModernFormatConverter.Views.Windows
         /// </summary>
         private void InitializeNavigationViewItemCollection()
         {
-            NavigationViewItemMenuItemsCollection.Add(new NavigationViewItemModel()
+            NavigationViewItemMenuItemCollection.Add(new NavigationViewItemModel()
             {
                 NavigationViewItemKind = NavigationViewItemKind.Item,
                 NavigationIcon = new ImageIcon() { Source = new BitmapImage() { UriSource = new Uri("ms-appx:///Assets/ControlIcon/Home.png") } },
@@ -1155,7 +1155,7 @@ namespace ModernFormatConverter.Views.Windows
                 NavigationPage = typeof(HomePage),
                 VisibleState = Visibility.Visible
             });
-            NavigationViewItemMenuItemsCollection.Add(new NavigationViewItemModel()
+            NavigationViewItemMenuItemCollection.Add(new NavigationViewItemModel()
             {
                 NavigationViewItemKind = NavigationViewItemKind.Seperator,
                 NavigationIcon = null,
@@ -1205,8 +1205,8 @@ namespace ModernFormatConverter.Views.Windows
                 NavigationPage = typeof(PhotoConversionPage),
                 VisibleState = Visibility.Visible
             });
-            NavigationViewItemMenuItemsCollection.Add(conversionToolsItem);
-            NavigationViewItemMenuItemsCollection.Add(new NavigationViewItemModel()
+            NavigationViewItemMenuItemCollection.Add(conversionToolsItem);
+            NavigationViewItemMenuItemCollection.Add(new NavigationViewItemModel()
             {
                 NavigationViewItemKind = NavigationViewItemKind.Seperator,
                 NavigationIcon = null,
@@ -1216,7 +1216,7 @@ namespace ModernFormatConverter.Views.Windows
                 NavigationPage = null,
                 VisibleState = Visibility.Visible
             });
-            NavigationViewItemMenuItemsCollection.Add(new NavigationViewItemModel()
+            NavigationViewItemMenuItemCollection.Add(new NavigationViewItemModel()
             {
                 NavigationViewItemKind = NavigationViewItemKind.Item,
                 NavigationIcon = new ImageIcon() { Source = new BitmapImage() { UriSource = new Uri("ms-appx:///Assets/ControlIcon/TaskManager.png") } },
@@ -1226,7 +1226,7 @@ namespace ModernFormatConverter.Views.Windows
                 NavigationPage = typeof(TaskManagerPage),
                 VisibleState = Visibility.Visible
             });
-            NavigationViewItemMenuItemsCollection.Add(new NavigationViewItemModel()
+            NavigationViewItemMenuItemCollection.Add(new NavigationViewItemModel()
             {
                 NavigationViewItemKind = NavigationViewItemKind.Seperator,
                 NavigationIcon = null,
@@ -1276,8 +1276,8 @@ namespace ModernFormatConverter.Views.Windows
                 NavigationPage = typeof(CustomCommandPage),
                 VisibleState = Visibility.Visible
             });
-            NavigationViewItemMenuItemsCollection.Add(otherToolsItem);
-            NavigationViewItemFooterMenuItemsCollection.Add(new NavigationViewItemModel()
+            NavigationViewItemMenuItemCollection.Add(otherToolsItem);
+            NavigationViewItemFooterMenuItemCollection.Add(new NavigationViewItemModel()
             {
                 NavigationViewItemKind = NavigationViewItemKind.Item,
                 NavigationIcon = new ImageIcon() { Source = new BitmapImage() { UriSource = new Uri("ms-appx:///Assets/ControlIcon/Settings.png") } },

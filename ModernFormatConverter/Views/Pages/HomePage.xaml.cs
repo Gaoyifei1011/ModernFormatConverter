@@ -56,7 +56,7 @@ namespace ModernFormatConverter.Views.Pages
         /// </summary>
         private void OnItemClicked(object sender, ItemClickEventArgs args)
         {
-            if (args.ClickedItem is HomeItemModel homeItem && MainWindow.Current.GetSelectedItem(homeItem.NavigationPage, MainWindow.Current.NavigationViewItemMenuItemsCollection) is NavigationViewItemModel navigationViewItem)
+            if (args.ClickedItem is HomeItemModel homeItem && MainWindow.Current.GetSelectedItem(homeItem.NavigationPage, MainWindow.Current.NavigationViewItemMenuItemCollection) is NavigationViewItemModel navigationViewItem)
             {
                 MainWindow.Current.NavigateTo(navigationViewItem.NavigationPage);
             }

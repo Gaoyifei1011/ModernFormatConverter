@@ -773,7 +773,8 @@
                                             TextAlignment="Left"
                                             TextTrimming="CharacterEllipsis"
                                             TextWrapping="NoWrap"
-                                            ToolTipService.ToolTip="{x:Bind Duration, Converter={StaticResource DurationConverter}}">>
+                                            ToolTipService.ToolTip="{x:Bind Duration, Converter={StaticResource DurationConverter}}">
+                                            >
                                         </TextBlock>
 
                                         <TextBlock
