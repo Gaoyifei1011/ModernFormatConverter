@@ -259,6 +259,7 @@
     <None Remove="Styles\SettingsCard.xaml" />
     <None Remove="Styles\SettingsExpander.xaml" />
     <None Remove="Styles\TextBox.xaml" />
+    <None Remove="Styles\TitleBar.xaml" />
     <None Remove="Styles\ToggleSwitch.xaml" />
     <None Remove="Views\Dialogs\AppInformationDialog.xaml" />
     <None Remove="Views\Dialogs\LicenseDialog.xaml" />
@@ -302,6 +303,7 @@
     <Page Include="Styles\SettingsExpander.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\TabView.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\TextBox.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
+    <Page Include="Styles\TitleBar.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\ToggleSwitch.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Dialogs\AppInformationDialog.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Dialogs\LicenseDialog.xaml" XamlRuntime="$(DefaultXamlRuntime)" />

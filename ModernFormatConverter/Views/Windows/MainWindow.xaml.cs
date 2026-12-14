@@ -26,7 +26,6 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -252,7 +251,7 @@ namespace ModernFormatConverter.Views.Windows
         /// <summary>
         /// 当后退按钮收到交互（如单击或点击）时发生
         /// </summary>
-        private void OnBackClicked(object sender, RoutedEventArgs args)
+        private void OnBackClicked(TitleBar sender, object args)
         {
             NavigationFrom();
         }
@@ -1076,7 +1075,7 @@ namespace ModernFormatConverter.Views.Windows
                         videoListPage.IsGettingFileInformation = true;
                         if (fileCollection is not null && fileCollection.Count > 0)
                         {
-                            await videoListPage.AddVideoDataAsync(fileCollection.ToList());
+                            await videoListPage.AddVideoDataAsync([.. fileCollection]);
                         }
                         videoListPage.IsGettingFileInformation = false;
                     }
@@ -1134,7 +1133,7 @@ namespace ModernFormatConverter.Views.Windows
                     photoListPage.IsGettingFileInformation = true;
                     if (fileCollection is not null && fileCollection.Count > 0)
                     {
-                        await photoListPage.AddPhotoDataAsync(fileCollection.ToList());
+                        await photoListPage.AddPhotoDataAsync([.. fileCollection]);
                     }
                     photoListPage.IsGettingFileInformation = false;
                 }
