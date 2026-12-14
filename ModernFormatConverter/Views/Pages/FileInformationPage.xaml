@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:animation="using:ModernFormatConverter.Views.Animations"
     xmlns:converter="using:ModernFormatConverter.Helpers.Converters"
+    xmlns:customcontrol="using:ModernFormatConverter.Views.CustomControls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:enum="using:ModernFormatConverter.Extensions.DataType.Enums"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -171,19 +172,13 @@
                 <!--  文件详细信息  -->
                 <Grid Visibility="{x:Bind GetFileInformationSuccessfullyState(FileInformationResultKind, x:True), Mode=OneWay}">
 
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="320" />
-                    </Grid.ColumnDefinitions>
-
                     <ScrollViewer
-                        Grid.Column="0"
                         HorizontalScrollBarVisibility="Disabled"
                         HorizontalScrollMode="Disabled"
                         VerticalScrollBarVisibility="Visible"
                         VerticalScrollMode="Enabled">
 
-                        <Grid Margin="0,0,0,30">
+                        <Grid Margin="0,0,300,30">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto " />
                                 <RowDefinition Height="Auto " />
@@ -193,1203 +188,1086 @@
                             </Grid.RowDefinitions>
 
                             <!--  基本信息  -->
-                            <Expander
+                            <customcontrol:SettingsExpander
                                 Grid.Row="0"
-                                Margin="0,0,0,3"
-                                HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Stretch"
+                                Margin="0,0,0,2"
+                                Header="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('BasicInformation')}"
                                 IsExpanded="True">
 
-                                <Expander.Header>
-                                    <CommandBar
-                                        Margin="0,0,-15,0"
-                                        Padding="0"
-                                        VerticalAlignment="Center"
-                                        VerticalContentAlignment="Center"
-                                        CommandBarOverflowPresenterStyle="{StaticResource CommandBarOverflowPresenterWithSystemBackdropStyle}"
-                                        DefaultLabelPosition="Right"
-                                        IsDynamicOverflowEnabled="False">
+                                <customcontrol:SettingsExpander.HeaderIcon>
+                                    <FontIcon Glyph="&#xE946;" />
+                                </customcontrol:SettingsExpander.HeaderIcon>
 
-                                        <CommandBar.Content>
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
+                                <Button
+                                    Margin="0,0,10,0"
+                                    Click="{x:Bind OnBasicInformationCopyClicked}"
+                                    Content="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('Copy')}" />
 
-                                                <FontIcon
-                                                    Grid.Column="0"
-                                                    Margin="0,0,12,0"
-                                                    FontSize="16"
-                                                    Glyph="&#xE946;" />
+                                <customcontrol:SettingsExpander.Items>
+                                    <customcontrol:SettingsCard
+                                        HorizontalContentAlignment="Stretch"
+                                        ContentAlignment="Vertical"
+                                        Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
-                                                <TextBlock
-                                                    Grid.Column="1"
-                                                    HorizontalAlignment="Left"
-                                                    VerticalAlignment="Center"
-                                                    Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('BasicInformation')}" />
-                                            </Grid>
-                                        </CommandBar.Content>
+                                        <ListView
+                                            ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
+                                            ItemsSource="{x:Bind BasicInformationCollection}"
+                                            SelectionMode="None"
+                                            Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(BasicInformationCollection.Count), Mode=OneWay}">
 
-                                        <CommandBar.PrimaryCommands>
-                                            <AppBarButton Click="{x:Bind OnBasicInformationCopyClicked}" Label="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('Copy')}">
+                                            <ListView.ItemContainerStyle>
+                                                <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                                    <Setter Property="Background" Value="Transparent" />
+                                                    <Setter Property="Margin" Value="0" />
+                                                    <Setter Property="MinHeight" Value="0" />
+                                                    <Setter Property="Padding" Value="0" />
+                                                </Style>
+                                            </ListView.ItemContainerStyle>
 
-                                                <AppBarButton.Icon>
-                                                    <FontIcon Glyph="&#xE8C8;" />
-                                                </AppBarButton.Icon>
-                                            </AppBarButton>
-                                        </CommandBar.PrimaryCommands>
-                                    </CommandBar>
-                                </Expander.Header>
-
-                                <ListView
-                                    ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
-                                    ItemsSource="{x:Bind BasicInformationCollection}"
-                                    SelectionMode="None"
-                                    Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(BasicInformationCollection.Count), Mode=OneWay}">
-
-                                    <ListView.ItemContainerStyle>
-                                        <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
-                                            <Setter Property="Background" Value="Transparent" />
-                                            <Setter Property="Margin" Value="0" />
-                                            <Setter Property="MinHeight" Value="0" />
-                                            <Setter Property="Padding" Value="0" />
-                                        </Style>
-                                    </ListView.ItemContainerStyle>
-
-                                    <ListView.ItemContainerTransitions>
-                                        <TransitionCollection />
-                                    </ListView.ItemContainerTransitions>
-                                </ListView>
-                            </Expander>
+                                            <ListView.ItemContainerTransitions>
+                                                <TransitionCollection />
+                                            </ListView.ItemContainerTransitions>
+                                        </ListView>
+                                    </customcontrol:SettingsCard>
+                                </customcontrol:SettingsExpander.Items>
+                            </customcontrol:SettingsExpander>
 
                             <!--  视频信息  -->
-                            <Expander
+                            <customcontrol:SettingsExpander
                                 Grid.Row="1"
-                                Margin="0,0,0,3"
-                                HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Stretch"
+                                Margin="0,0,0,2"
+                                Header="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('VideoInformation')}"
                                 IsExpanded="True"
                                 Visibility="{x:Bind CheckFileTypeKindState(FileTypeKind, enum:FileTypeKind.VideoFile), Mode=OneWay}">
 
-                                <Expander.Header>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                                <customcontrol:SettingsExpander.HeaderIcon>
+                                    <FontIcon Glyph="&#xE714;" />
+                                </customcontrol:SettingsExpander.HeaderIcon>
 
-                                        <FontIcon
-                                            Grid.Column="0"
-                                            Margin="0,0,12,0"
-                                            FontSize="16"
-                                            Glyph="&#xE714;" />
+                                <DropDownButton Margin="0,0,10,0" Content="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('Copy')}">
+                                    <DropDownButton.Flyout>
+                                        <MenuFlyout Placement="Bottom">
+                                            <MenuFlyoutItem Click="{x:Bind OnVideoInformationBasicPartCopyClicked}" Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyBasicInformation')}">
 
-                                        <TextBlock
-                                            Grid.Column="1"
-                                            VerticalAlignment="Center"
-                                            Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('VideoInformation')}" />
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE700;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
 
-                                        <CommandBar
-                                            Grid.Column="2"
-                                            Margin="0,0,-15,0"
-                                            DefaultLabelPosition="Right"
-                                            Style="{StaticResource CommandBarStyle}">
+                                            <MenuFlyoutItem
+                                                Click="{x:Bind OnVideoInformationVideoPartCopyClicked}"
+                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyVideoInformation')}"
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoInformationVideoPartPageCount), Mode=OneWay}">
 
-                                            <CommandBar.PrimaryCommands>
-                                                <AppBarButton Label="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('Copy')}">
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE714;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
 
-                                                    <AppBarButton.Icon>
-                                                        <FontIcon Glyph="&#xE8C8;" />
-                                                    </AppBarButton.Icon>
+                                            <MenuFlyoutItem
+                                                Click="{x:Bind OnVideoInformationAudioPartCopyClicked}"
+                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyAudioInformation')}"
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoInformationAudioPartPageCount), Mode=OneWay}">
 
-                                                    <AppBarButton.Flyout>
-                                                        <MenuFlyout Placement="Bottom">
-                                                            <MenuFlyoutItem Click="{x:Bind OnVideoInformationBasicPartCopyClicked}" Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyBasicInformation')}">
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE8D6;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
 
-                                                                <MenuFlyoutItem.Icon>
-                                                                    <FontIcon Glyph="&#xE700;" />
-                                                                </MenuFlyoutItem.Icon>
-                                                            </MenuFlyoutItem>
+                                            <MenuFlyoutItem
+                                                Click="{x:Bind OnVideoInformationTextPartCopyClicked}"
+                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyTextInformation')}"
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoInformationTextPartPageCount), Mode=OneWay}">
 
-                                                            <MenuFlyoutItem
-                                                                Click="{x:Bind OnVideoInformationVideoPartCopyClicked}"
-                                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyVideoInformation')}"
-                                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoInformationVideoPartPageCount), Mode=OneWay}">
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE8A5;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
 
-                                                                <MenuFlyoutItem.Icon>
-                                                                    <FontIcon Glyph="&#xE714;" />
-                                                                </MenuFlyoutItem.Icon>
-                                                            </MenuFlyoutItem>
+                                            <MenuFlyoutItem
+                                                Click="{x:Bind OnVideoInformationOverviewPartCopyClicked}"
+                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyOverviewInformation')}"
+                                                Visibility="{x:Bind IsVideoOverviewInformationExisted, Mode=OneWay}">
 
-                                                            <MenuFlyoutItem
-                                                                Click="{x:Bind OnVideoInformationAudioPartCopyClicked}"
-                                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyAudioInformation')}"
-                                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoInformationAudioPartPageCount), Mode=OneWay}">
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE8A9;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                        </MenuFlyout>
+                                    </DropDownButton.Flyout>
+                                </DropDownButton>
 
-                                                                <MenuFlyoutItem.Icon>
-                                                                    <FontIcon Glyph="&#xE8D6;" />
-                                                                </MenuFlyoutItem.Icon>
-                                                            </MenuFlyoutItem>
+                                <customcontrol:SettingsExpander.Items>
+                                    <customcontrol:SettingsCard
+                                        HorizontalContentAlignment="Stretch"
+                                        ContentAlignment="Vertical"
+                                        Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
-                                                            <MenuFlyoutItem
-                                                                Click="{x:Bind OnVideoInformationTextPartCopyClicked}"
-                                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyTextInformation')}"
-                                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoInformationTextPartPageCount), Mode=OneWay}">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
 
-                                                                <MenuFlyoutItem.Icon>
-                                                                    <FontIcon Glyph="&#xE8A5;" />
-                                                                </MenuFlyoutItem.Icon>
-                                                            </MenuFlyoutItem>
-
-                                                            <MenuFlyoutItem
-                                                                Click="{x:Bind OnVideoInformationOverviewPartCopyClicked}"
-                                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyOverviewInformation')}"
-                                                                Visibility="{x:Bind IsVideoOverviewInformationExisted, Mode=OneWay}">
-
-                                                                <MenuFlyoutItem.Icon>
-                                                                    <FontIcon Glyph="&#xE8A9;" />
-                                                                </MenuFlyoutItem.Icon>
-                                                            </MenuFlyoutItem>
-                                                        </MenuFlyout>
-                                                    </AppBarButton.Flyout>
-                                                </AppBarButton>
-                                            </CommandBar.PrimaryCommands>
-                                        </CommandBar>
-                                    </Grid>
-                                </Expander.Header>
-
-                                <Grid Margin="0,-8,0,0">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-
-                                    <TabView
-                                        Grid.Row="0"
-                                        Padding="0"
-                                        HorizontalAlignment="Center"
-                                        AllowDropTabs="False"
-                                        CanDrag="False"
-                                        CanDragTabs="False"
-                                        CanReorderTabs="False"
-                                        IsAddTabButtonVisible="False"
-                                        SelectedIndex="{x:Bind VideoInformationSelectedIndex, Mode=OneWay}"
-                                        SelectionChanged="{x:Bind OnVideoInformationSelectionChanged}"
-                                        Style="{StaticResource TabViewSelectorBarStyle}"
-                                        TabItemsSource="{x:Bind VideoInformationTabCollection}"
-                                        TabWidthMode="SizeToContent">
-
-                                        <TabView.Resources>
-                                            <SolidColorBrush x:Key="TabViewBorderBrush" Color="Transparent" />
-                                        </TabView.Resources>
-
-                                        <TabView.TabItemTemplate>
-                                            <DataTemplate x:DataType="x:String">
-                                                <TabViewItem
-                                                    FontSize="14"
-                                                    Header="{x:Bind}"
-                                                    IsClosable="False"
-                                                    Style="{StaticResource TabViewSelectorBarItemStyle}" />
-                                            </DataTemplate>
-                                        </TabView.TabItemTemplate>
-                                    </TabView>
-
-                                    <Grid Grid.Row="1">
-                                        <!--  视频信息——基本部分  -->
-                                        <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(VideoInformationSelectedIndex, 0), Mode=OneWay}">
-                                            <TextBlock
-                                                Margin="0,5,0,3"
+                                            <TabView
+                                                Grid.Row="0"
+                                                Padding="0"
                                                 HorizontalAlignment="Center"
-                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyBasicInformation')}"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(VideoInformationBasicPartCollection.Count), Mode=OneWay}" />
+                                                AllowDropTabs="False"
+                                                CanDrag="False"
+                                                CanDragTabs="False"
+                                                CanReorderTabs="False"
+                                                IsAddTabButtonVisible="False"
+                                                SelectedIndex="{x:Bind VideoInformationSelectedIndex, Mode=OneWay}"
+                                                SelectionChanged="{x:Bind OnVideoInformationSelectionChanged}"
+                                                Style="{StaticResource TabViewSelectorBarStyle}"
+                                                TabItemsSource="{x:Bind VideoInformationTabCollection}"
+                                                TabWidthMode="SizeToContent">
 
-                                            <ListView
-                                                ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
-                                                ItemsSource="{x:Bind VideoInformationBasicPartCollection}"
-                                                SelectionMode="None"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoInformationBasicPartCollection.Count), Mode=OneWay}">
+                                                <TabView.Resources>
+                                                    <SolidColorBrush x:Key="TabViewBorderBrush" Color="Transparent" />
+                                                </TabView.Resources>
 
-                                                <ListView.ItemContainerStyle>
-                                                    <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
-                                                        <Setter Property="Background" Value="Transparent" />
-                                                        <Setter Property="Margin" Value="0" />
-                                                        <Setter Property="MinHeight" Value="0" />
-                                                        <Setter Property="Padding" Value="0" />
-                                                    </Style>
-                                                </ListView.ItemContainerStyle>
+                                                <TabView.TabItemTemplate>
+                                                    <DataTemplate x:DataType="x:String">
+                                                        <TabViewItem
+                                                            FontSize="14"
+                                                            Header="{x:Bind}"
+                                                            IsClosable="False"
+                                                            Style="{StaticResource TabViewSelectorBarItemStyle}" />
+                                                    </DataTemplate>
+                                                </TabView.TabItemTemplate>
+                                            </TabView>
 
-                                                <ListView.ItemContainerTransitions>
-                                                    <TransitionCollection />
-                                                </ListView.ItemContainerTransitions>
-                                            </ListView>
-                                        </Grid>
+                                            <Grid Grid.Row="1">
+                                                <!--  视频信息——基本部分  -->
+                                                <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(VideoInformationSelectedIndex, 0), Mode=OneWay}">
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        HorizontalAlignment="Center"
+                                                        Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyBasicInformation')}"
+                                                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(VideoInformationBasicPartCollection.Count), Mode=OneWay}" />
 
-                                        <!--  视频信息——视频部分  -->
-                                        <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(VideoInformationSelectedIndex, 1), Mode=OneWay}">
-                                            <TextBlock
-                                                Margin="0,5,0,3"
-                                                HorizontalAlignment="Center"
-                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyVideoInformation')}"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(VideoInformationVideoPartCollection.Count), Mode=OneWay}" />
+                                                    <ListView
+                                                        ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
+                                                        ItemsSource="{x:Bind VideoInformationBasicPartCollection}"
+                                                        SelectionMode="None"
+                                                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoInformationBasicPartCollection.Count), Mode=OneWay}">
 
-                                            <Grid Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoInformationVideoPartCollection.Count), Mode=OneWay}">
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                </Grid.RowDefinitions>
+                                                        <ListView.ItemContainerStyle>
+                                                            <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                                                <Setter Property="Background" Value="Transparent" />
+                                                                <Setter Property="Margin" Value="0" />
+                                                                <Setter Property="MinHeight" Value="0" />
+                                                                <Setter Property="Padding" Value="0" />
+                                                            </Style>
+                                                        </ListView.ItemContainerStyle>
 
-                                                <ListView
-                                                    Grid.Row="0"
-                                                    ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
-                                                    ItemsSource="{x:Bind VideoInformationVideoPartCollection}"
-                                                    SelectionMode="None">
+                                                        <ListView.ItemContainerTransitions>
+                                                            <TransitionCollection />
+                                                        </ListView.ItemContainerTransitions>
+                                                    </ListView>
+                                                </Grid>
 
-                                                    <ListView.ItemContainerStyle>
-                                                        <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
-                                                            <Setter Property="Background" Value="Transparent" />
-                                                            <Setter Property="Margin" Value="0" />
-                                                            <Setter Property="MinHeight" Value="0" />
-                                                            <Setter Property="Padding" Value="0" />
-                                                        </Style>
-                                                    </ListView.ItemContainerStyle>
+                                                <!--  视频信息——视频部分  -->
+                                                <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(VideoInformationSelectedIndex, 1), Mode=OneWay}">
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        HorizontalAlignment="Center"
+                                                        Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyVideoInformation')}"
+                                                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(VideoInformationVideoPartCollection.Count), Mode=OneWay}" />
 
-                                                    <ListView.ItemContainerTransitions>
-                                                        <TransitionCollection />
-                                                    </ListView.ItemContainerTransitions>
-                                                </ListView>
+                                                    <Grid Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoInformationVideoPartCollection.Count), Mode=OneWay}">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
+                                                        </Grid.RowDefinitions>
 
-                                                <PagerControl
-                                                    Grid.Row="1"
-                                                    DisplayMode="ComboBox"
-                                                    FirstButtonVisibility="Visible"
-                                                    LastButtonVisibility="Visible"
-                                                    NextButtonVisibility="Visible"
-                                                    NumberOfPages="{x:Bind VideoInformationVideoPartPageCount, Mode=OneWay}"
-                                                    PreviousButtonVisibility="Visible"
-                                                    SelectedIndexChanged="{x:Bind OnVideoInformationVideoPartSelectedIndexChanged}"
-                                                    SelectedPageIndex="{x:Bind VideoInformationVideoPartSelectedPageIndex, Mode=OneWay}" />
+                                                        <ListView
+                                                            Grid.Row="0"
+                                                            ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
+                                                            ItemsSource="{x:Bind VideoInformationVideoPartCollection}"
+                                                            SelectionMode="None">
+
+                                                            <ListView.ItemContainerStyle>
+                                                                <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                                                    <Setter Property="Background" Value="Transparent" />
+                                                                    <Setter Property="Margin" Value="0" />
+                                                                    <Setter Property="MinHeight" Value="0" />
+                                                                    <Setter Property="Padding" Value="0" />
+                                                                </Style>
+                                                            </ListView.ItemContainerStyle>
+
+                                                            <ListView.ItemContainerTransitions>
+                                                                <TransitionCollection />
+                                                            </ListView.ItemContainerTransitions>
+                                                        </ListView>
+
+                                                        <PagerControl
+                                                            Grid.Row="1"
+                                                            DisplayMode="ComboBox"
+                                                            FirstButtonVisibility="Visible"
+                                                            LastButtonVisibility="Visible"
+                                                            NextButtonVisibility="Visible"
+                                                            NumberOfPages="{x:Bind VideoInformationVideoPartPageCount, Mode=OneWay}"
+                                                            PreviousButtonVisibility="Visible"
+                                                            SelectedIndexChanged="{x:Bind OnVideoInformationVideoPartSelectedIndexChanged}"
+                                                            SelectedPageIndex="{x:Bind VideoInformationVideoPartSelectedPageIndex, Mode=OneWay}" />
+                                                    </Grid>
+                                                </Grid>
+
+                                                <!--  视频信息——音频部分  -->
+                                                <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(VideoInformationSelectedIndex, 2), Mode=OneWay}">
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        HorizontalAlignment="Center"
+                                                        Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyAudioInformation')}"
+                                                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(VideoInformationAudioPartCollection.Count), Mode=OneWay}" />
+
+                                                    <Grid Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoInformationAudioPartCollection.Count), Mode=OneWay}">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
+                                                        </Grid.RowDefinitions>
+
+                                                        <ListView
+                                                            Grid.Row="0"
+                                                            ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
+                                                            ItemsSource="{x:Bind VideoInformationAudioPartCollection}"
+                                                            SelectionMode="None">
+
+                                                            <ListView.ItemContainerStyle>
+                                                                <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                                                    <Setter Property="Background" Value="Transparent" />
+                                                                    <Setter Property="Margin" Value="0" />
+                                                                    <Setter Property="MinHeight" Value="0" />
+                                                                    <Setter Property="Padding" Value="0" />
+                                                                </Style>
+                                                            </ListView.ItemContainerStyle>
+
+                                                            <ListView.ItemContainerTransitions>
+                                                                <TransitionCollection />
+                                                            </ListView.ItemContainerTransitions>
+                                                        </ListView>
+
+                                                        <PagerControl
+                                                            Grid.Row="1"
+                                                            DisplayMode="ComboBox"
+                                                            FirstButtonVisibility="Visible"
+                                                            LastButtonVisibility="Visible"
+                                                            NextButtonVisibility="Visible"
+                                                            NumberOfPages="{x:Bind VideoInformationAudioPartPageCount, Mode=OneWay}"
+                                                            PreviousButtonVisibility="Visible"
+                                                            SelectedIndexChanged="{x:Bind OnVideoInformationAudioPartSelectedIndexChanged}"
+                                                            SelectedPageIndex="{x:Bind VideoInformationAudioPartSelectedPageIndex, Mode=OneWay}" />
+                                                    </Grid>
+                                                </Grid>
+
+                                                <!--  视频信息——文本部分  -->
+                                                <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(VideoInformationSelectedIndex, 3), Mode=OneWay}">
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        HorizontalAlignment="Center"
+                                                        Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyTextInformation')}"
+                                                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(VideoInformationTextPartCollection.Count), Mode=OneWay}" />
+
+                                                    <Grid Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoInformationTextPartCollection.Count), Mode=OneWay}">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
+                                                        </Grid.RowDefinitions>
+
+                                                        <ListView
+                                                            Grid.Row="0"
+                                                            ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
+                                                            ItemsSource="{x:Bind VideoInformationTextPartCollection}"
+                                                            SelectionMode="None"
+                                                            Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoInformationTextPartCollection.Count), Mode=OneWay}">
+
+                                                            <ListView.ItemContainerStyle>
+                                                                <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                                                    <Setter Property="Background" Value="Transparent" />
+                                                                    <Setter Property="Margin" Value="0" />
+                                                                    <Setter Property="MinHeight" Value="0" />
+                                                                    <Setter Property="Padding" Value="0" />
+                                                                </Style>
+                                                            </ListView.ItemContainerStyle>
+
+                                                            <ListView.ItemContainerTransitions>
+                                                                <TransitionCollection />
+                                                            </ListView.ItemContainerTransitions>
+                                                        </ListView>
+
+                                                        <PagerControl
+                                                            Grid.Row="1"
+                                                            DisplayMode="ComboBox"
+                                                            FirstButtonVisibility="Visible"
+                                                            LastButtonVisibility="Visible"
+                                                            NextButtonVisibility="Visible"
+                                                            NumberOfPages="{x:Bind VideoInformationTextPartPageCount, Mode=OneWay}"
+                                                            PreviousButtonVisibility="Visible"
+                                                            SelectedIndexChanged="{x:Bind OnVideoInformationTextPartSelectedIndexChanged}"
+                                                            SelectedPageIndex="{x:Bind VideoInformationTextPartSelectedPageIndex, Mode=OneWay}" />
+                                                    </Grid>
+                                                </Grid>
+
+                                                <!--  视频信息——总览部分  -->
+                                                <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(VideoInformationSelectedIndex, 4), Mode=OneWay}">
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        HorizontalAlignment="Center"
+                                                        Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyOverviewInformation')}"
+                                                        Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(IsVideoOverviewInformationExisted), Mode=OneWay}" />
+
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        FontFamily="Consolas"
+                                                        IsTextSelectionEnabled="True"
+                                                        Text="{x:Bind VideoOverviewInformation, Mode=OneWay}"
+                                                        TextWrapping="Wrap"
+                                                        Visibility="{x:Bind IsVideoOverviewInformationExisted, Mode=OneWay}" />
+                                                </Grid>
                                             </Grid>
                                         </Grid>
-
-                                        <!--  视频信息——音频部分  -->
-                                        <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(VideoInformationSelectedIndex, 2), Mode=OneWay}">
-                                            <TextBlock
-                                                Margin="0,5,0,3"
-                                                HorizontalAlignment="Center"
-                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyAudioInformation')}"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(VideoInformationAudioPartCollection.Count), Mode=OneWay}" />
-
-                                            <Grid Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoInformationAudioPartCollection.Count), Mode=OneWay}">
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                </Grid.RowDefinitions>
-
-                                                <ListView
-                                                    Grid.Row="0"
-                                                    ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
-                                                    ItemsSource="{x:Bind VideoInformationAudioPartCollection}"
-                                                    SelectionMode="None">
-
-                                                    <ListView.ItemContainerStyle>
-                                                        <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
-                                                            <Setter Property="Background" Value="Transparent" />
-                                                            <Setter Property="Margin" Value="0" />
-                                                            <Setter Property="MinHeight" Value="0" />
-                                                            <Setter Property="Padding" Value="0" />
-                                                        </Style>
-                                                    </ListView.ItemContainerStyle>
-
-                                                    <ListView.ItemContainerTransitions>
-                                                        <TransitionCollection />
-                                                    </ListView.ItemContainerTransitions>
-                                                </ListView>
-
-                                                <PagerControl
-                                                    Grid.Row="1"
-                                                    DisplayMode="ComboBox"
-                                                    FirstButtonVisibility="Visible"
-                                                    LastButtonVisibility="Visible"
-                                                    NextButtonVisibility="Visible"
-                                                    NumberOfPages="{x:Bind VideoInformationAudioPartPageCount, Mode=OneWay}"
-                                                    PreviousButtonVisibility="Visible"
-                                                    SelectedIndexChanged="{x:Bind OnVideoInformationAudioPartSelectedIndexChanged}"
-                                                    SelectedPageIndex="{x:Bind VideoInformationAudioPartSelectedPageIndex, Mode=OneWay}" />
-                                            </Grid>
-                                        </Grid>
-
-                                        <!--  视频信息——文本部分  -->
-                                        <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(VideoInformationSelectedIndex, 3), Mode=OneWay}">
-                                            <TextBlock
-                                                Margin="0,5,0,3"
-                                                HorizontalAlignment="Center"
-                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyTextInformation')}"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(VideoInformationTextPartCollection.Count), Mode=OneWay}" />
-
-                                            <Grid Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoInformationTextPartCollection.Count), Mode=OneWay}">
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                </Grid.RowDefinitions>
-
-                                                <ListView
-                                                    Grid.Row="0"
-                                                    ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
-                                                    ItemsSource="{x:Bind VideoInformationTextPartCollection}"
-                                                    SelectionMode="None"
-                                                    Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoInformationTextPartCollection.Count), Mode=OneWay}">
-
-                                                    <ListView.ItemContainerStyle>
-                                                        <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
-                                                            <Setter Property="Background" Value="Transparent" />
-                                                            <Setter Property="Margin" Value="0" />
-                                                            <Setter Property="MinHeight" Value="0" />
-                                                            <Setter Property="Padding" Value="0" />
-                                                        </Style>
-                                                    </ListView.ItemContainerStyle>
-
-                                                    <ListView.ItemContainerTransitions>
-                                                        <TransitionCollection />
-                                                    </ListView.ItemContainerTransitions>
-                                                </ListView>
-
-                                                <PagerControl
-                                                    Grid.Row="1"
-                                                    DisplayMode="ComboBox"
-                                                    FirstButtonVisibility="Visible"
-                                                    LastButtonVisibility="Visible"
-                                                    NextButtonVisibility="Visible"
-                                                    NumberOfPages="{x:Bind VideoInformationTextPartPageCount, Mode=OneWay}"
-                                                    PreviousButtonVisibility="Visible"
-                                                    SelectedIndexChanged="{x:Bind OnVideoInformationTextPartSelectedIndexChanged}"
-                                                    SelectedPageIndex="{x:Bind VideoInformationTextPartSelectedPageIndex, Mode=OneWay}" />
-                                            </Grid>
-                                        </Grid>
-
-                                        <!--  视频信息——总览部分  -->
-                                        <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(VideoInformationSelectedIndex, 4), Mode=OneWay}">
-                                            <TextBlock
-                                                Margin="0,5,0,3"
-                                                HorizontalAlignment="Center"
-                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyOverviewInformation')}"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(IsVideoOverviewInformationExisted), Mode=OneWay}" />
-
-                                            <TextBlock
-                                                Margin="0,5,0,3"
-                                                FontFamily="Consolas"
-                                                IsTextSelectionEnabled="True"
-                                                Text="{x:Bind VideoOverviewInformation, Mode=OneWay}"
-                                                TextWrapping="Wrap"
-                                                Visibility="{x:Bind IsVideoOverviewInformationExisted, Mode=OneWay}" />
-                                        </Grid>
-                                    </Grid>
-                                </Grid>
-                            </Expander>
+                                    </customcontrol:SettingsCard>
+                                </customcontrol:SettingsExpander.Items>
+                            </customcontrol:SettingsExpander>
 
                             <!--  音频信息  -->
-                            <Expander
+                            <customcontrol:SettingsExpander
                                 Grid.Row="2"
-                                Margin="0,0,0,3"
-                                HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Stretch"
+                                Margin="0,0,0,2"
+                                Header="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('AudioInformation')}"
                                 IsExpanded="True"
                                 Visibility="{x:Bind CheckFileTypeKindState(FileTypeKind, enum:FileTypeKind.AudioFile), Mode=OneWay}">
 
-                                <Expander.Header>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                                <customcontrol:SettingsExpander.HeaderIcon>
+                                    <FontIcon Glyph="&#xE8D6;" />
+                                </customcontrol:SettingsExpander.HeaderIcon>
 
-                                        <FontIcon
-                                            Grid.Column="0"
-                                            Margin="0,0,12,0"
-                                            FontSize="16"
-                                            Glyph="&#xE8D6;" />
+                                <DropDownButton Margin="0,0,10,0" Content="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('Copy')}">
+                                    <DropDownButton.Flyout>
+                                        <MenuFlyout Placement="Bottom">
+                                            <MenuFlyoutItem Click="{x:Bind OnAudioInformationBasicPartCopyClicked}" Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyBasicInformation')}">
 
-                                        <TextBlock
-                                            Grid.Column="1"
-                                            VerticalAlignment="Center"
-                                            Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('AudioInformation')}" />
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE700;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
 
-                                        <CommandBar
-                                            Grid.Column="2"
-                                            Margin="0,0,-15,0"
-                                            DefaultLabelPosition="Right"
-                                            Style="{StaticResource CommandBarStyle}">
+                                            <MenuFlyoutItem
+                                                Click="{x:Bind OnAudioDetailAudioInfoCopyClicked}"
+                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyAudioInformation')}"
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(AudioInformationAudioPartPageCount), Mode=OneWay}">
 
-                                            <CommandBar.PrimaryCommands>
-                                                <AppBarButton Label="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('Copy')}">
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE8D6;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
 
-                                                    <AppBarButton.Icon>
-                                                        <FontIcon Glyph="&#xE8C8;" />
-                                                    </AppBarButton.Icon>
+                                            <MenuFlyoutItem
+                                                Click="{x:Bind OnAudioOverviewInfoCopyClicked}"
+                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyOverviewInformation')}"
+                                                Visibility="{x:Bind IsAudioOverviewInformationExisted, Mode=OneWay}">
 
-                                                    <AppBarButton.Flyout>
-                                                        <MenuFlyout Placement="Bottom">
-                                                            <MenuFlyoutItem Click="{x:Bind OnAudioInformationBasicPartCopyClicked}" Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyBasicInformation')}">
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE8A9;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                        </MenuFlyout>
+                                    </DropDownButton.Flyout>
+                                </DropDownButton>
 
-                                                                <MenuFlyoutItem.Icon>
-                                                                    <FontIcon Glyph="&#xE700;" />
-                                                                </MenuFlyoutItem.Icon>
-                                                            </MenuFlyoutItem>
+                                <customcontrol:SettingsExpander.Items>
+                                    <customcontrol:SettingsCard
+                                        HorizontalContentAlignment="Stretch"
+                                        ContentAlignment="Vertical"
+                                        Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
-                                                            <MenuFlyoutItem
-                                                                Click="{x:Bind OnAudioDetailAudioInfoCopyClicked}"
-                                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyAudioInformation')}"
-                                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(AudioInformationAudioPartPageCount), Mode=OneWay}">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
 
-                                                                <MenuFlyoutItem.Icon>
-                                                                    <FontIcon Glyph="&#xE8D6;" />
-                                                                </MenuFlyoutItem.Icon>
-                                                            </MenuFlyoutItem>
-
-                                                            <MenuFlyoutItem
-                                                                Click="{x:Bind OnAudioOverviewInfoCopyClicked}"
-                                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyOverviewInformation')}"
-                                                                Visibility="{x:Bind IsAudioOverviewInformationExisted, Mode=OneWay}">
-
-                                                                <MenuFlyoutItem.Icon>
-                                                                    <FontIcon Glyph="&#xE8A9;" />
-                                                                </MenuFlyoutItem.Icon>
-                                                            </MenuFlyoutItem>
-                                                        </MenuFlyout>
-                                                    </AppBarButton.Flyout>
-                                                </AppBarButton>
-                                            </CommandBar.PrimaryCommands>
-                                        </CommandBar>
-                                    </Grid>
-                                </Expander.Header>
-
-                                <Grid Margin="0,-8,0,0">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-
-                                    <TabView
-                                        Grid.Row="0"
-                                        Padding="0"
-                                        HorizontalAlignment="Center"
-                                        AllowDropTabs="False"
-                                        CanDrag="False"
-                                        CanDragTabs="False"
-                                        CanReorderTabs="False"
-                                        IsAddTabButtonVisible="False"
-                                        SelectedIndex="{x:Bind AudioInformationSelectedIndex, Mode=OneWay}"
-                                        SelectionChanged="{x:Bind OnAudioInformationSelectionChanged}"
-                                        Style="{StaticResource TabViewSelectorBarStyle}"
-                                        TabItemsSource="{x:Bind AudioInformationTabCollection}"
-                                        TabWidthMode="SizeToContent">
-
-                                        <TabView.Resources>
-                                            <SolidColorBrush x:Key="TabViewBorderBrush" Color="Transparent" />
-                                        </TabView.Resources>
-
-                                        <TabView.TabItemTemplate>
-                                            <DataTemplate x:DataType="x:String">
-                                                <TabViewItem
-                                                    FontSize="14"
-                                                    Header="{x:Bind}"
-                                                    IsClosable="False"
-                                                    Style="{StaticResource TabViewSelectorBarItemStyle}" />
-                                            </DataTemplate>
-                                        </TabView.TabItemTemplate>
-                                    </TabView>
-
-                                    <Grid Grid.Row="1">
-                                        <!--  音频信息——基本部分  -->
-                                        <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(AudioInformationSelectedIndex, 0), Mode=OneWay}">
-                                            <TextBlock
-                                                Margin="0,5,0,3"
+                                            <TabView
+                                                Grid.Row="0"
+                                                Padding="0"
                                                 HorizontalAlignment="Center"
-                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyBasicInformation')}"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(AudioInformationBasicPartCollection.Count), Mode=OneWay}" />
+                                                AllowDropTabs="False"
+                                                CanDrag="False"
+                                                CanDragTabs="False"
+                                                CanReorderTabs="False"
+                                                IsAddTabButtonVisible="False"
+                                                SelectedIndex="{x:Bind AudioInformationSelectedIndex, Mode=OneWay}"
+                                                SelectionChanged="{x:Bind OnAudioInformationSelectionChanged}"
+                                                Style="{StaticResource TabViewSelectorBarStyle}"
+                                                TabItemsSource="{x:Bind AudioInformationTabCollection}"
+                                                TabWidthMode="SizeToContent">
 
-                                            <ListView
-                                                ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
-                                                ItemsSource="{x:Bind AudioInformationBasicPartCollection}"
-                                                SelectionMode="None"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(AudioInformationBasicPartCollection.Count), Mode=OneWay}">
+                                                <TabView.Resources>
+                                                    <SolidColorBrush x:Key="TabViewBorderBrush" Color="Transparent" />
+                                                </TabView.Resources>
 
-                                                <ListView.ItemContainerStyle>
-                                                    <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
-                                                        <Setter Property="Background" Value="Transparent" />
-                                                        <Setter Property="Margin" Value="0" />
-                                                        <Setter Property="MinHeight" Value="0" />
-                                                        <Setter Property="Padding" Value="0" />
-                                                    </Style>
-                                                </ListView.ItemContainerStyle>
+                                                <TabView.TabItemTemplate>
+                                                    <DataTemplate x:DataType="x:String">
+                                                        <TabViewItem
+                                                            FontSize="14"
+                                                            Header="{x:Bind}"
+                                                            IsClosable="False"
+                                                            Style="{StaticResource TabViewSelectorBarItemStyle}" />
+                                                    </DataTemplate>
+                                                </TabView.TabItemTemplate>
+                                            </TabView>
 
-                                                <ListView.ItemContainerTransitions>
-                                                    <TransitionCollection />
-                                                </ListView.ItemContainerTransitions>
-                                            </ListView>
-                                        </Grid>
+                                            <Grid Grid.Row="1">
+                                                <!--  音频信息——基本部分  -->
+                                                <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(AudioInformationSelectedIndex, 0), Mode=OneWay}">
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        HorizontalAlignment="Center"
+                                                        Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyBasicInformation')}"
+                                                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(AudioInformationBasicPartCollection.Count), Mode=OneWay}" />
 
-                                        <!--  音频信息——音频部分  -->
-                                        <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(AudioInformationSelectedIndex, 1), Mode=OneWay}">
-                                            <TextBlock
-                                                Margin="0,5,0,3"
-                                                HorizontalAlignment="Center"
-                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyAudioInformation')}"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(AudioInformationAudioPartCollection.Count), Mode=OneWay}" />
+                                                    <ListView
+                                                        ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
+                                                        ItemsSource="{x:Bind AudioInformationBasicPartCollection}"
+                                                        SelectionMode="None"
+                                                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(AudioInformationBasicPartCollection.Count), Mode=OneWay}">
 
-                                            <Grid Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(AudioInformationAudioPartCollection.Count), Mode=OneWay}">
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                </Grid.RowDefinitions>
+                                                        <ListView.ItemContainerStyle>
+                                                            <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                                                <Setter Property="Background" Value="Transparent" />
+                                                                <Setter Property="Margin" Value="0" />
+                                                                <Setter Property="MinHeight" Value="0" />
+                                                                <Setter Property="Padding" Value="0" />
+                                                            </Style>
+                                                        </ListView.ItemContainerStyle>
 
-                                                <ListView
-                                                    Grid.Row="0"
-                                                    ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
-                                                    ItemsSource="{x:Bind AudioInformationAudioPartCollection}"
-                                                    SelectionMode="None">
+                                                        <ListView.ItemContainerTransitions>
+                                                            <TransitionCollection />
+                                                        </ListView.ItemContainerTransitions>
+                                                    </ListView>
+                                                </Grid>
 
-                                                    <ListView.ItemContainerStyle>
-                                                        <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
-                                                            <Setter Property="Background" Value="Transparent" />
-                                                            <Setter Property="Margin" Value="0" />
-                                                            <Setter Property="MinHeight" Value="0" />
-                                                            <Setter Property="Padding" Value="0" />
-                                                        </Style>
-                                                    </ListView.ItemContainerStyle>
+                                                <!--  音频信息——音频部分  -->
+                                                <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(AudioInformationSelectedIndex, 1), Mode=OneWay}">
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        HorizontalAlignment="Center"
+                                                        Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyAudioInformation')}"
+                                                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(AudioInformationAudioPartCollection.Count), Mode=OneWay}" />
 
-                                                    <ListView.ItemContainerTransitions>
-                                                        <TransitionCollection />
-                                                    </ListView.ItemContainerTransitions>
-                                                </ListView>
+                                                    <Grid Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(AudioInformationAudioPartCollection.Count), Mode=OneWay}">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
+                                                        </Grid.RowDefinitions>
 
-                                                <PagerControl
-                                                    Grid.Row="1"
-                                                    DisplayMode="ComboBox"
-                                                    FirstButtonVisibility="Visible"
-                                                    LastButtonVisibility="Visible"
-                                                    NextButtonVisibility="Visible"
-                                                    NumberOfPages="{x:Bind AudioInformationAudioPartPageCount, Mode=OneWay}"
-                                                    PreviousButtonVisibility="Visible"
-                                                    SelectedIndexChanged="{x:Bind OnAudioInformationAudioPartSelectedIndexChanged}"
-                                                    SelectedPageIndex="{x:Bind AudioInformationAudioPartSelectedPageIndex, Mode=OneWay}" />
+                                                        <ListView
+                                                            Grid.Row="0"
+                                                            ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
+                                                            ItemsSource="{x:Bind AudioInformationAudioPartCollection}"
+                                                            SelectionMode="None">
+
+                                                            <ListView.ItemContainerStyle>
+                                                                <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                                                    <Setter Property="Background" Value="Transparent" />
+                                                                    <Setter Property="Margin" Value="0" />
+                                                                    <Setter Property="MinHeight" Value="0" />
+                                                                    <Setter Property="Padding" Value="0" />
+                                                                </Style>
+                                                            </ListView.ItemContainerStyle>
+
+                                                            <ListView.ItemContainerTransitions>
+                                                                <TransitionCollection />
+                                                            </ListView.ItemContainerTransitions>
+                                                        </ListView>
+
+                                                        <PagerControl
+                                                            Grid.Row="1"
+                                                            DisplayMode="ComboBox"
+                                                            FirstButtonVisibility="Visible"
+                                                            LastButtonVisibility="Visible"
+                                                            NextButtonVisibility="Visible"
+                                                            NumberOfPages="{x:Bind AudioInformationAudioPartPageCount, Mode=OneWay}"
+                                                            PreviousButtonVisibility="Visible"
+                                                            SelectedIndexChanged="{x:Bind OnAudioInformationAudioPartSelectedIndexChanged}"
+                                                            SelectedPageIndex="{x:Bind AudioInformationAudioPartSelectedPageIndex, Mode=OneWay}" />
+                                                    </Grid>
+                                                </Grid>
+
+                                                <!--  音频信息——总览部分  -->
+                                                <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(AudioInformationSelectedIndex, 2), Mode=OneWay}">
+
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        HorizontalAlignment="Center"
+                                                        Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyOverviewInformation')}"
+                                                        Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(IsAudioOverviewInformationExisted), Mode=OneWay}" />
+
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        FontFamily="Consolas"
+                                                        IsTextSelectionEnabled="True"
+                                                        Text="{x:Bind AudioOverviewInformation, Mode=OneWay}"
+                                                        TextWrapping="Wrap"
+                                                        Visibility="{x:Bind IsAudioOverviewInformationExisted, Mode=OneWay}" />
+                                                </Grid>
                                             </Grid>
                                         </Grid>
-
-                                        <!--  音频信息——总览部分  -->
-                                        <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(AudioInformationSelectedIndex, 2), Mode=OneWay}">
-
-                                            <TextBlock
-                                                Margin="0,5,0,3"
-                                                HorizontalAlignment="Center"
-                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyOverviewInformation')}"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(IsAudioOverviewInformationExisted), Mode=OneWay}" />
-
-                                            <TextBlock
-                                                Margin="0,5,0,3"
-                                                FontFamily="Consolas"
-                                                IsTextSelectionEnabled="True"
-                                                Text="{x:Bind AudioOverviewInformation, Mode=OneWay}"
-                                                TextWrapping="Wrap"
-                                                Visibility="{x:Bind IsAudioOverviewInformationExisted, Mode=OneWay}" />
-                                        </Grid>
-                                    </Grid>
-                                </Grid>
-                            </Expander>
+                                    </customcontrol:SettingsCard>
+                                </customcontrol:SettingsExpander.Items>
+                            </customcontrol:SettingsExpander>
 
                             <!--  文本信息  -->
-                            <Expander
+                            <customcontrol:SettingsExpander
                                 Grid.Row="3"
-                                HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Stretch"
+                                Header="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('TextInformation')}"
                                 IsExpanded="True"
                                 Visibility="{x:Bind CheckFileTypeKindState(FileTypeKind, enum:FileTypeKind.TextFile), Mode=OneWay}">
 
-                                <Expander.Header>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                                <customcontrol:SettingsExpander.HeaderIcon>
+                                    <FontIcon Glyph="&#xE8A5;" />
+                                </customcontrol:SettingsExpander.HeaderIcon>
 
-                                        <FontIcon
-                                            Grid.Column="0"
-                                            Margin="0,0,12,0"
-                                            FontSize="16"
-                                            Glyph="&#xE8A5;" />
+                                <DropDownButton Margin="0,0,10,0" Content="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('Copy')}">
+                                    <DropDownButton.Flyout>
+                                        <MenuFlyout Placement="Bottom">
 
-                                        <TextBlock
-                                            Grid.Column="1"
-                                            VerticalAlignment="Center"
-                                            Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('TextInformation')}" />
+                                            <MenuFlyoutItem
+                                                Click="{x:Bind OnTextInformationTextPartCopyClicked}"
+                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyTextInformation')}"
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(TextInformationTextPartCollection.Count), Mode=OneWay}">
 
-                                        <CommandBar
-                                            Grid.Column="2"
-                                            Margin="0,0,-15,0"
-                                            DefaultLabelPosition="Right"
-                                            Style="{StaticResource CommandBarStyle}">
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE8A5;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
 
-                                            <CommandBar.PrimaryCommands>
-                                                <AppBarButton Label="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('Copy')}">
+                                            <MenuFlyoutItem
+                                                Click="{x:Bind OnTextOverviewInfoCopyClicked}"
+                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyOverviewInformation')}"
+                                                Visibility="{x:Bind IsTextOverviewInformationExisted, Mode=OneWay}">
 
-                                                    <AppBarButton.Icon>
-                                                        <FontIcon Glyph="&#xE8C8;" />
-                                                    </AppBarButton.Icon>
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE8A9;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                        </MenuFlyout>
+                                    </DropDownButton.Flyout>
+                                </DropDownButton>
 
-                                                    <AppBarButton.Flyout>
-                                                        <MenuFlyout Placement="Bottom">
+                                <customcontrol:SettingsExpander.Items>
+                                    <customcontrol:SettingsCard
+                                        HorizontalContentAlignment="Stretch"
+                                        ContentAlignment="Vertical"
+                                        Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
-                                                            <MenuFlyoutItem
-                                                                Click="{x:Bind OnTextInformationTextPartCopyClicked}"
-                                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyTextInformation')}"
-                                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(TextInformationTextPartCollection.Count), Mode=OneWay}">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
 
-                                                                <MenuFlyoutItem.Icon>
-                                                                    <FontIcon Glyph="&#xE8A5;" />
-                                                                </MenuFlyoutItem.Icon>
-                                                            </MenuFlyoutItem>
-
-                                                            <MenuFlyoutItem
-                                                                Click="{x:Bind OnTextOverviewInfoCopyClicked}"
-                                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyOverviewInformation')}"
-                                                                Visibility="{x:Bind IsTextOverviewInformationExisted, Mode=OneWay}">
-
-                                                                <MenuFlyoutItem.Icon>
-                                                                    <FontIcon Glyph="&#xE8A9;" />
-                                                                </MenuFlyoutItem.Icon>
-                                                            </MenuFlyoutItem>
-                                                        </MenuFlyout>
-                                                    </AppBarButton.Flyout>
-                                                </AppBarButton>
-                                            </CommandBar.PrimaryCommands>
-                                        </CommandBar>
-                                    </Grid>
-                                </Expander.Header>
-
-                                <Grid Margin="0,-8,0,0">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-
-                                    <TabView
-                                        Grid.Row="0"
-                                        Padding="0"
-                                        HorizontalAlignment="Center"
-                                        AllowDropTabs="False"
-                                        CanDrag="False"
-                                        CanDragTabs="False"
-                                        CanReorderTabs="False"
-                                        IsAddTabButtonVisible="False"
-                                        SelectedIndex="{x:Bind TextInformationSelectedIndex, Mode=OneWay}"
-                                        SelectionChanged="{x:Bind OnTextInformationSelectionChanged}"
-                                        Style="{StaticResource TabViewSelectorBarStyle}"
-                                        TabItemsSource="{x:Bind TextInformationTabCollection}"
-                                        TabWidthMode="SizeToContent">
-
-                                        <TabView.Resources>
-                                            <SolidColorBrush x:Key="TabViewBorderBrush" Color="Transparent" />
-                                        </TabView.Resources>
-
-                                        <TabView.TabItemTemplate>
-                                            <DataTemplate x:DataType="x:String">
-                                                <TabViewItem
-                                                    FontSize="14"
-                                                    Header="{x:Bind}"
-                                                    IsClosable="False"
-                                                    Style="{StaticResource TabViewSelectorBarItemStyle}" />
-                                            </DataTemplate>
-                                        </TabView.TabItemTemplate>
-                                    </TabView>
-
-                                    <Grid Grid.Row="1">
-                                        <!--  文本信息——文本部分  -->
-                                        <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(TextInformationSelectedIndex, 0), Mode=OneWay}">
-                                            <TextBlock
-                                                Margin="0,5,0,3"
+                                            <TabView
+                                                Grid.Row="0"
+                                                Padding="0"
                                                 HorizontalAlignment="Center"
-                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyTextInformation')}"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(TextInformationTextPartCollection.Count), Mode=OneWay}" />
+                                                AllowDropTabs="False"
+                                                CanDrag="False"
+                                                CanDragTabs="False"
+                                                CanReorderTabs="False"
+                                                IsAddTabButtonVisible="False"
+                                                SelectedIndex="{x:Bind TextInformationSelectedIndex, Mode=OneWay}"
+                                                SelectionChanged="{x:Bind OnTextInformationSelectionChanged}"
+                                                Style="{StaticResource TabViewSelectorBarStyle}"
+                                                TabItemsSource="{x:Bind TextInformationTabCollection}"
+                                                TabWidthMode="SizeToContent">
 
-                                            <Grid Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(TextInformationTextPartCollection.Count), Mode=OneWay}">
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                </Grid.RowDefinitions>
+                                                <TabView.Resources>
+                                                    <SolidColorBrush x:Key="TabViewBorderBrush" Color="Transparent" />
+                                                </TabView.Resources>
 
-                                                <ListView
-                                                    Grid.Row="0"
-                                                    ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
-                                                    ItemsSource="{x:Bind TextInformationTextPartCollection}"
-                                                    SelectionMode="None"
-                                                    Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(TextInformationTextPartCollection.Count), Mode=OneWay}">
+                                                <TabView.TabItemTemplate>
+                                                    <DataTemplate x:DataType="x:String">
+                                                        <TabViewItem
+                                                            FontSize="14"
+                                                            Header="{x:Bind}"
+                                                            IsClosable="False"
+                                                            Style="{StaticResource TabViewSelectorBarItemStyle}" />
+                                                    </DataTemplate>
+                                                </TabView.TabItemTemplate>
+                                            </TabView>
 
-                                                    <ListView.ItemContainerStyle>
-                                                        <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
-                                                            <Setter Property="Background" Value="Transparent" />
-                                                            <Setter Property="Margin" Value="0" />
-                                                            <Setter Property="MinHeight" Value="0" />
-                                                            <Setter Property="Padding" Value="0" />
-                                                        </Style>
-                                                    </ListView.ItemContainerStyle>
+                                            <Grid Grid.Row="1">
+                                                <!--  文本信息——文本部分  -->
+                                                <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(TextInformationSelectedIndex, 0), Mode=OneWay}">
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        HorizontalAlignment="Center"
+                                                        Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyTextInformation')}"
+                                                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(TextInformationTextPartCollection.Count), Mode=OneWay}" />
 
-                                                    <ListView.ItemContainerTransitions>
-                                                        <TransitionCollection />
-                                                    </ListView.ItemContainerTransitions>
-                                                </ListView>
+                                                    <Grid Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(TextInformationTextPartCollection.Count), Mode=OneWay}">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
+                                                        </Grid.RowDefinitions>
+
+                                                        <ListView
+                                                            Grid.Row="0"
+                                                            ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
+                                                            ItemsSource="{x:Bind TextInformationTextPartCollection}"
+                                                            SelectionMode="None"
+                                                            Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(TextInformationTextPartCollection.Count), Mode=OneWay}">
+
+                                                            <ListView.ItemContainerStyle>
+                                                                <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                                                    <Setter Property="Background" Value="Transparent" />
+                                                                    <Setter Property="Margin" Value="0" />
+                                                                    <Setter Property="MinHeight" Value="0" />
+                                                                    <Setter Property="Padding" Value="0" />
+                                                                </Style>
+                                                            </ListView.ItemContainerStyle>
+
+                                                            <ListView.ItemContainerTransitions>
+                                                                <TransitionCollection />
+                                                            </ListView.ItemContainerTransitions>
+                                                        </ListView>
+                                                    </Grid>
+                                                </Grid>
+
+                                                <!--  文本信息——总览部分  -->
+                                                <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(TextInformationSelectedIndex, 1), Mode=OneWay}">
+
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        HorizontalAlignment="Center"
+                                                        Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyOverviewInformation')}"
+                                                        Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(IsTextOverviewInformationExisted), Mode=OneWay}" />
+
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        FontFamily="Consolas"
+                                                        IsTextSelectionEnabled="True"
+                                                        Text="{x:Bind TextOverviewInformation, Mode=OneWay}"
+                                                        TextWrapping="Wrap"
+                                                        Visibility="{x:Bind IsTextOverviewInformationExisted, Mode=OneWay}" />
+                                                </Grid>
                                             </Grid>
                                         </Grid>
-
-                                        <!--  文本信息——总览部分  -->
-                                        <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(TextInformationSelectedIndex, 1), Mode=OneWay}">
-
-                                            <TextBlock
-                                                Margin="0,5,0,3"
-                                                HorizontalAlignment="Center"
-                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyOverviewInformation')}"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(IsTextOverviewInformationExisted), Mode=OneWay}" />
-
-                                            <TextBlock
-                                                Margin="0,5,0,3"
-                                                FontFamily="Consolas"
-                                                IsTextSelectionEnabled="True"
-                                                Text="{x:Bind TextOverviewInformation, Mode=OneWay}"
-                                                TextWrapping="Wrap"
-                                                Visibility="{x:Bind IsTextOverviewInformationExisted, Mode=OneWay}" />
-                                        </Grid>
-                                    </Grid>
-                                </Grid>
-                            </Expander>
+                                    </customcontrol:SettingsCard>
+                                </customcontrol:SettingsExpander.Items>
+                            </customcontrol:SettingsExpander>
 
                             <!--  图像信息  -->
-                            <Expander
+                            <customcontrol:SettingsExpander
                                 Grid.Row="4"
-                                HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Stretch"
+                                Header="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('ImageInformation')}"
                                 IsExpanded="True"
                                 Visibility="{x:Bind CheckFileTypeKindState(FileTypeKind, enum:FileTypeKind.ImageFile), Mode=OneWay}">
 
-                                <Expander.Header>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                                <customcontrol:SettingsExpander.HeaderIcon>
+                                    <FontIcon Glyph="&#xE8B9;" />
+                                </customcontrol:SettingsExpander.HeaderIcon>
 
-                                        <FontIcon
-                                            Grid.Column="0"
-                                            Margin="0,0,12,0"
-                                            FontSize="16"
-                                            Glyph="&#xE8B9;" />
+                                <DropDownButton Content="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('Copy')}">
+                                    <DropDownButton.Flyout>
+                                        <MenuFlyout Placement="Bottom">
 
-                                        <TextBlock
-                                            Grid.Column="1"
-                                            VerticalAlignment="Center"
-                                            Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('ImageInformation')}" />
+                                            <MenuFlyoutItem Click="{x:Bind OnImageInformationBasicPartCopyClicked}" Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyBasicInformation')}">
 
-                                        <CommandBar
-                                            Grid.Column="2"
-                                            Margin="0,0,-15,0"
-                                            DefaultLabelPosition="Right"
-                                            Style="{StaticResource CommandBarStyle}">
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE700;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
 
-                                            <CommandBar.PrimaryCommands>
-                                                <AppBarButton Label="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('Copy')}">
+                                            <MenuFlyoutItem Click="{x:Bind OnImageInformationImagePartCopyClicked}" Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyImageInformation')}">
 
-                                                    <AppBarButton.Icon>
-                                                        <FontIcon Glyph="&#xE8C8;" />
-                                                    </AppBarButton.Icon>
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE8B9;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
 
-                                                    <AppBarButton.Flyout>
-                                                        <MenuFlyout Placement="Bottom">
+                                            <MenuFlyoutItem Click="{x:Bind OnImageInformationExifPartCopyClicked}" Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyExifInformation')}">
 
-                                                            <MenuFlyoutItem Click="{x:Bind OnImageInformationBasicPartCopyClicked}" Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyBasicInformation')}">
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE722;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
 
-                                                                <MenuFlyoutItem.Icon>
-                                                                    <FontIcon Glyph="&#xE700;" />
-                                                                </MenuFlyoutItem.Icon>
-                                                            </MenuFlyoutItem>
+                                            <MenuFlyoutItem
+                                                Click="{x:Bind OnImageOverviewInfoCopyClicked}"
+                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyOverviewInformation')}"
+                                                Visibility="{x:Bind IsImageOverviewInformationExisted, Mode=OneWay}">
 
-                                                            <MenuFlyoutItem Click="{x:Bind OnImageInformationImagePartCopyClicked}" Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyImageInformation')}">
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xE8A9;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                        </MenuFlyout>
+                                    </DropDownButton.Flyout>
+                                </DropDownButton>
 
-                                                                <MenuFlyoutItem.Icon>
-                                                                    <FontIcon Glyph="&#xE8B9;" />
-                                                                </MenuFlyoutItem.Icon>
-                                                            </MenuFlyoutItem>
+                                <customcontrol:SettingsExpander.Items>
+                                    <customcontrol:SettingsCard
+                                        HorizontalContentAlignment="Stretch"
+                                        ContentAlignment="Vertical"
+                                        Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
-                                                            <MenuFlyoutItem Click="{x:Bind OnImageInformationExifPartCopyClicked}" Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyExifInformation')}">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
 
-                                                                <MenuFlyoutItem.Icon>
-                                                                    <FontIcon Glyph="&#xE722;" />
-                                                                </MenuFlyoutItem.Icon>
-                                                            </MenuFlyoutItem>
-
-                                                            <MenuFlyoutItem
-                                                                Click="{x:Bind OnImageOverviewInfoCopyClicked}"
-                                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('CopyOverviewInformation')}"
-                                                                Visibility="{x:Bind IsImageOverviewInformationExisted, Mode=OneWay}">
-
-                                                                <MenuFlyoutItem.Icon>
-                                                                    <FontIcon Glyph="&#xE8A9;" />
-                                                                </MenuFlyoutItem.Icon>
-                                                            </MenuFlyoutItem>
-                                                        </MenuFlyout>
-                                                    </AppBarButton.Flyout>
-                                                </AppBarButton>
-                                            </CommandBar.PrimaryCommands>
-                                        </CommandBar>
-                                    </Grid>
-                                </Expander.Header>
-
-                                <Grid Margin="0,-8,0,0">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-
-                                    <TabView
-                                        Grid.Row="0"
-                                        Padding="0"
-                                        HorizontalAlignment="Center"
-                                        AllowDropTabs="False"
-                                        CanDrag="False"
-                                        CanDragTabs="False"
-                                        CanReorderTabs="False"
-                                        IsAddTabButtonVisible="False"
-                                        SelectedIndex="{x:Bind ImageInformationSelectedIndex, Mode=OneWay}"
-                                        SelectionChanged="{x:Bind OnImageInformationSelectionChanged}"
-                                        Style="{StaticResource TabViewSelectorBarStyle}"
-                                        TabItemsSource="{x:Bind ImageInformationTabCollection}"
-                                        TabWidthMode="SizeToContent">
-
-                                        <TabView.Resources>
-                                            <SolidColorBrush x:Key="TabViewBorderBrush" Color="Transparent" />
-                                        </TabView.Resources>
-
-                                        <TabView.TabItemTemplate>
-                                            <DataTemplate x:DataType="x:String">
-                                                <TabViewItem
-                                                    FontSize="14"
-                                                    Header="{x:Bind}"
-                                                    IsClosable="False"
-                                                    Style="{StaticResource TabViewSelectorBarItemStyle}" />
-                                            </DataTemplate>
-                                        </TabView.TabItemTemplate>
-                                    </TabView>
-
-                                    <Grid Grid.Row="1">
-                                        <!--  图像信息——基本部分  -->
-                                        <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(ImageInformationSelectedIndex, 0), Mode=OneWay}">
-                                            <TextBlock
-                                                Margin="0,5,0,3"
+                                            <TabView
+                                                Grid.Row="0"
+                                                Padding="0"
                                                 HorizontalAlignment="Center"
-                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyBasicInformation')}"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(ImageInformationBasicPartCollection.Count), Mode=OneWay}" />
+                                                AllowDropTabs="False"
+                                                CanDrag="False"
+                                                CanDragTabs="False"
+                                                CanReorderTabs="False"
+                                                IsAddTabButtonVisible="False"
+                                                SelectedIndex="{x:Bind ImageInformationSelectedIndex, Mode=OneWay}"
+                                                SelectionChanged="{x:Bind OnImageInformationSelectionChanged}"
+                                                Style="{StaticResource TabViewSelectorBarStyle}"
+                                                TabItemsSource="{x:Bind ImageInformationTabCollection}"
+                                                TabWidthMode="SizeToContent">
 
-                                            <Grid Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(ImageInformationBasicPartCollection.Count), Mode=OneWay}">
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                </Grid.RowDefinitions>
+                                                <TabView.Resources>
+                                                    <SolidColorBrush x:Key="TabViewBorderBrush" Color="Transparent" />
+                                                </TabView.Resources>
 
-                                                <ListView
-                                                    Grid.Row="0"
-                                                    ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
-                                                    ItemsSource="{x:Bind ImageInformationBasicPartCollection}"
-                                                    SelectionMode="None"
-                                                    Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(ImageInformationBasicPartCollection.Count), Mode=OneWay}">
+                                                <TabView.TabItemTemplate>
+                                                    <DataTemplate x:DataType="x:String">
+                                                        <TabViewItem
+                                                            FontSize="14"
+                                                            Header="{x:Bind}"
+                                                            IsClosable="False"
+                                                            Style="{StaticResource TabViewSelectorBarItemStyle}" />
+                                                    </DataTemplate>
+                                                </TabView.TabItemTemplate>
+                                            </TabView>
 
-                                                    <ListView.ItemContainerStyle>
-                                                        <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
-                                                            <Setter Property="Background" Value="Transparent" />
-                                                            <Setter Property="Margin" Value="0" />
-                                                            <Setter Property="MinHeight" Value="0" />
-                                                            <Setter Property="Padding" Value="0" />
-                                                        </Style>
-                                                    </ListView.ItemContainerStyle>
+                                            <Grid Grid.Row="1">
+                                                <!--  图像信息——基本部分  -->
+                                                <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(ImageInformationSelectedIndex, 0), Mode=OneWay}">
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        HorizontalAlignment="Center"
+                                                        Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyBasicInformation')}"
+                                                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(ImageInformationBasicPartCollection.Count), Mode=OneWay}" />
 
-                                                    <ListView.ItemContainerTransitions>
-                                                        <TransitionCollection />
-                                                    </ListView.ItemContainerTransitions>
-                                                </ListView>
-                                            </Grid>
-                                        </Grid>
+                                                    <Grid Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(ImageInformationBasicPartCollection.Count), Mode=OneWay}">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
+                                                        </Grid.RowDefinitions>
 
-                                        <!--  图像信息——图像部分  -->
-                                        <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(ImageInformationSelectedIndex, 1), Mode=OneWay}">
+                                                        <ListView
+                                                            Grid.Row="0"
+                                                            ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
+                                                            ItemsSource="{x:Bind ImageInformationBasicPartCollection}"
+                                                            SelectionMode="None"
+                                                            Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(ImageInformationBasicPartCollection.Count), Mode=OneWay}">
 
-                                            <TextBlock
-                                                Margin="0,5,0,3"
-                                                HorizontalAlignment="Center"
-                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyImageInformation')}"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(ImageInformationImagePartCollection.Count), Mode=OneWay}" />
+                                                            <ListView.ItemContainerStyle>
+                                                                <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                                                    <Setter Property="Background" Value="Transparent" />
+                                                                    <Setter Property="Margin" Value="0" />
+                                                                    <Setter Property="MinHeight" Value="0" />
+                                                                    <Setter Property="Padding" Value="0" />
+                                                                </Style>
+                                                            </ListView.ItemContainerStyle>
 
-                                            <Grid Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(ImageInformationImagePartCollection.Count), Mode=OneWay}">
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                </Grid.RowDefinitions>
+                                                            <ListView.ItemContainerTransitions>
+                                                                <TransitionCollection />
+                                                            </ListView.ItemContainerTransitions>
+                                                        </ListView>
+                                                    </Grid>
+                                                </Grid>
 
-                                                <ListView
-                                                    Grid.Row="0"
-                                                    ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
-                                                    ItemsSource="{x:Bind ImageInformationImagePartCollection}"
-                                                    SelectionMode="None">
+                                                <!--  图像信息——图像部分  -->
+                                                <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(ImageInformationSelectedIndex, 1), Mode=OneWay}">
 
-                                                    <ListView.ItemContainerStyle>
-                                                        <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
-                                                            <Setter Property="Background" Value="Transparent" />
-                                                            <Setter Property="Margin" Value="0" />
-                                                            <Setter Property="MinHeight" Value="0" />
-                                                            <Setter Property="Padding" Value="0" />
-                                                        </Style>
-                                                    </ListView.ItemContainerStyle>
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        HorizontalAlignment="Center"
+                                                        Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyImageInformation')}"
+                                                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(ImageInformationImagePartCollection.Count), Mode=OneWay}" />
 
-                                                    <ListView.ItemContainerTransitions>
-                                                        <TransitionCollection />
-                                                    </ListView.ItemContainerTransitions>
-                                                </ListView>
+                                                    <Grid Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(ImageInformationImagePartCollection.Count), Mode=OneWay}">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
+                                                        </Grid.RowDefinitions>
 
-                                                <PagerControl
-                                                    Grid.Row="1"
-                                                    DisplayMode="ComboBox"
-                                                    FirstButtonVisibility="Visible"
-                                                    LastButtonVisibility="Visible"
-                                                    NextButtonVisibility="Visible"
-                                                    NumberOfPages="{x:Bind ImageInformationImagePartPageCount, Mode=OneWay}"
-                                                    PreviousButtonVisibility="Visible"
-                                                    SelectedIndexChanged="{x:Bind OnImageInformationImagePartSelectedIndexChanged}"
-                                                    SelectedPageIndex="{x:Bind ImageInformationImagePartSelectedPageIndex, Mode=OneWay}" />
-                                            </Grid>
-                                        </Grid>
+                                                        <ListView
+                                                            Grid.Row="0"
+                                                            ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
+                                                            ItemsSource="{x:Bind ImageInformationImagePartCollection}"
+                                                            SelectionMode="None">
 
-                                        <!--  图像信息——EXIF 部分  -->
-                                        <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(ImageInformationSelectedIndex, 2), Mode=OneWay}">
+                                                            <ListView.ItemContainerStyle>
+                                                                <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                                                    <Setter Property="Background" Value="Transparent" />
+                                                                    <Setter Property="Margin" Value="0" />
+                                                                    <Setter Property="MinHeight" Value="0" />
+                                                                    <Setter Property="Padding" Value="0" />
+                                                                </Style>
+                                                            </ListView.ItemContainerStyle>
 
-                                            <TextBlock
-                                                Margin="0,5,0,3"
-                                                HorizontalAlignment="Center"
-                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyExifInformation')}"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(ImageInformationExifPartCollection.Count), Mode=OneWay}" />
+                                                            <ListView.ItemContainerTransitions>
+                                                                <TransitionCollection />
+                                                            </ListView.ItemContainerTransitions>
+                                                        </ListView>
 
-                                            <ListView
-                                                Margin="0,-10,0,0"
-                                                ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
-                                                ItemsSource="{x:Bind ImageInformationExifPartCollectionViewSource.View, Mode=OneWay}"
-                                                SelectionMode="None"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(ImageInformationExifPartCollection.Count), Mode=OneWay}">
+                                                        <PagerControl
+                                                            Grid.Row="1"
+                                                            DisplayMode="ComboBox"
+                                                            FirstButtonVisibility="Visible"
+                                                            LastButtonVisibility="Visible"
+                                                            NextButtonVisibility="Visible"
+                                                            NumberOfPages="{x:Bind ImageInformationImagePartPageCount, Mode=OneWay}"
+                                                            PreviousButtonVisibility="Visible"
+                                                            SelectedIndexChanged="{x:Bind OnImageInformationImagePartSelectedIndexChanged}"
+                                                            SelectedPageIndex="{x:Bind ImageInformationImagePartSelectedPageIndex, Mode=OneWay}" />
+                                                    </Grid>
+                                                </Grid>
 
-                                                <ListView.Resources>
-                                                    <CollectionViewSource
-                                                        x:Name="ImageInformationExifPartCollectionViewSource"
-                                                        IsSourceGrouped="True"
-                                                        ItemsPath="FileInformationInfoList"
-                                                        Source="{x:Bind ImageInformationExifPartCollection}" />
-                                                </ListView.Resources>
+                                                <!--  图像信息——EXIF 部分  -->
+                                                <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(ImageInformationSelectedIndex, 2), Mode=OneWay}">
 
-                                                <ListView.GroupStyle>
-                                                    <GroupStyle>
-                                                        <GroupStyle.HeaderContainerStyle>
-                                                            <Style TargetType="ListViewHeaderItem">
-                                                                <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
-                                                                <Setter Property="FontSize" Value="{ThemeResource ListViewHeaderItemThemeFontSize}" />
-                                                                <Setter Property="Background" Value="{ThemeResource ListViewHeaderItemBackground}" />
-                                                                <Setter Property="Padding" Value="0" />
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        HorizontalAlignment="Center"
+                                                        Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyExifInformation')}"
+                                                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(ImageInformationExifPartCollection.Count), Mode=OneWay}" />
+
+                                                    <ListView
+                                                        Margin="0,-10,0,0"
+                                                        ItemTemplate="{StaticResource FileInformationModelDataTemplate}"
+                                                        ItemsSource="{x:Bind ImageInformationExifPartCollectionViewSource.View, Mode=OneWay}"
+                                                        SelectionMode="None"
+                                                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(ImageInformationExifPartCollection.Count), Mode=OneWay}">
+
+                                                        <ListView.Resources>
+                                                            <CollectionViewSource
+                                                                x:Name="ImageInformationExifPartCollectionViewSource"
+                                                                IsSourceGrouped="True"
+                                                                ItemsPath="FileInformationInfoList"
+                                                                Source="{x:Bind ImageInformationExifPartCollection}" />
+                                                        </ListView.Resources>
+
+                                                        <ListView.GroupStyle>
+                                                            <GroupStyle>
+                                                                <GroupStyle.HeaderContainerStyle>
+                                                                    <Style TargetType="ListViewHeaderItem">
+                                                                        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+                                                                        <Setter Property="FontSize" Value="{ThemeResource ListViewHeaderItemThemeFontSize}" />
+                                                                        <Setter Property="Background" Value="{ThemeResource ListViewHeaderItemBackground}" />
+                                                                        <Setter Property="Padding" Value="0" />
+                                                                        <Setter Property="Margin" Value="0" />
+                                                                        <Setter Property="HorizontalContentAlignment" Value="Left" />
+                                                                        <Setter Property="VerticalContentAlignment" Value="Top" />
+                                                                        <Setter Property="MinHeight" Value="0" />
+                                                                        <Setter Property="UseSystemFocusVisuals" Value="{StaticResource UseSystemFocusVisuals}" />
+                                                                        <Setter Property="Template">
+                                                                            <Setter.Value>
+                                                                                <ControlTemplate TargetType="ListViewHeaderItem">
+                                                                                    <StackPanel
+                                                                                        Background="{TemplateBinding Background}"
+                                                                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                                                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                                                                        CornerRadius="{TemplateBinding CornerRadius}">
+                                                                                        <ContentPresenter
+                                                                                            x:Name="ContentPresenter"
+                                                                                            Margin="{TemplateBinding Padding}"
+                                                                                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                                                            Content="{TemplateBinding Content}"
+                                                                                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                                                            ContentTransitions="{TemplateBinding ContentTransitions}" />
+                                                                                    </StackPanel>
+                                                                                </ControlTemplate>
+                                                                            </Setter.Value>
+                                                                        </Setter>
+                                                                    </Style>
+                                                                </GroupStyle.HeaderContainerStyle>
+
+                                                                <GroupStyle.HeaderTemplate>
+                                                                    <DataTemplate x:DataType="model:FileInformationInfoGroupModel">
+                                                                        <TextBlock
+                                                                            Margin="0,10,0,0"
+                                                                            HorizontalAlignment="Left"
+                                                                            FontSize="16"
+                                                                            IsTextSelectionEnabled="True"
+                                                                            Text="{x:Bind GroupName}"
+                                                                            TextWrapping="Wrap" />
+                                                                    </DataTemplate>
+                                                                </GroupStyle.HeaderTemplate>
+
+                                                                <GroupStyle.Panel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <ItemsStackPanel Margin="0,0,0,16" />
+                                                                    </ItemsPanelTemplate>
+                                                                </GroupStyle.Panel>
+                                                            </GroupStyle>
+                                                        </ListView.GroupStyle>
+
+                                                        <ListView.ItemContainerStyle>
+                                                            <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                                                <Setter Property="Background" Value="Transparent" />
                                                                 <Setter Property="Margin" Value="0" />
-                                                                <Setter Property="HorizontalContentAlignment" Value="Left" />
-                                                                <Setter Property="VerticalContentAlignment" Value="Top" />
                                                                 <Setter Property="MinHeight" Value="0" />
-                                                                <Setter Property="UseSystemFocusVisuals" Value="{StaticResource UseSystemFocusVisuals}" />
-                                                                <Setter Property="Template">
-                                                                    <Setter.Value>
-                                                                        <ControlTemplate TargetType="ListViewHeaderItem">
-                                                                            <StackPanel
-                                                                                Background="{TemplateBinding Background}"
-                                                                                BorderBrush="{TemplateBinding BorderBrush}"
-                                                                                BorderThickness="{TemplateBinding BorderThickness}"
-                                                                                CornerRadius="{TemplateBinding CornerRadius}">
-                                                                                <ContentPresenter
-                                                                                    x:Name="ContentPresenter"
-                                                                                    Margin="{TemplateBinding Padding}"
-                                                                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                                                                    Content="{TemplateBinding Content}"
-                                                                                    ContentTemplate="{TemplateBinding ContentTemplate}"
-                                                                                    ContentTransitions="{TemplateBinding ContentTransitions}" />
-                                                                            </StackPanel>
-                                                                        </ControlTemplate>
-                                                                    </Setter.Value>
-                                                                </Setter>
+                                                                <Setter Property="Padding" Value="0" />
                                                             </Style>
-                                                        </GroupStyle.HeaderContainerStyle>
+                                                        </ListView.ItemContainerStyle>
 
-                                                        <GroupStyle.HeaderTemplate>
-                                                            <DataTemplate x:DataType="model:FileInformationInfoGroupModel">
-                                                                <TextBlock
-                                                                    Margin="0,10,0,0"
-                                                                    HorizontalAlignment="Left"
-                                                                    FontSize="16"
-                                                                    IsTextSelectionEnabled="True"
-                                                                    Text="{x:Bind GroupName}"
-                                                                    TextWrapping="Wrap" />
-                                                            </DataTemplate>
-                                                        </GroupStyle.HeaderTemplate>
+                                                        <ListView.ItemContainerTransitions>
+                                                            <TransitionCollection />
+                                                        </ListView.ItemContainerTransitions>
+                                                    </ListView>
+                                                </Grid>
 
-                                                        <GroupStyle.Panel>
-                                                            <ItemsPanelTemplate>
-                                                                <ItemsStackPanel Margin="0,0,0,16" />
-                                                            </ItemsPanelTemplate>
-                                                        </GroupStyle.Panel>
-                                                    </GroupStyle>
-                                                </ListView.GroupStyle>
+                                                <!--  图像信息——总览部分  -->
+                                                <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(ImageInformationSelectedIndex, 3), Mode=OneWay}">
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        HorizontalAlignment="Center"
+                                                        Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyOverviewInformation')}"
+                                                        Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(IsImageOverviewInformationExisted), Mode=OneWay}" />
 
-                                                <ListView.ItemContainerStyle>
-                                                    <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
-                                                        <Setter Property="Background" Value="Transparent" />
-                                                        <Setter Property="Margin" Value="0" />
-                                                        <Setter Property="MinHeight" Value="0" />
-                                                        <Setter Property="Padding" Value="0" />
-                                                    </Style>
-                                                </ListView.ItemContainerStyle>
-
-                                                <ListView.ItemContainerTransitions>
-                                                    <TransitionCollection />
-                                                </ListView.ItemContainerTransitions>
-                                            </ListView>
+                                                    <TextBlock
+                                                        Margin="0,5,0,3"
+                                                        FontFamily="Consolas"
+                                                        IsTextSelectionEnabled="True"
+                                                        Text="{x:Bind ImageOverviewInformation, Mode=OneWay}"
+                                                        TextWrapping="Wrap"
+                                                        Visibility="{x:Bind IsImageOverviewInformationExisted, Mode=OneWay}" />
+                                                </Grid>
+                                            </Grid>
                                         </Grid>
-
-                                        <!--  图像信息——总览部分  -->
-                                        <Grid Visibility="{x:Bind GetSelectedTabViewItemVisibility(ImageInformationSelectedIndex, 3), Mode=OneWay}">
-                                            <TextBlock
-                                                Margin="0,5,0,3"
-                                                HorizontalAlignment="Center"
-                                                Text="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('EmptyOverviewInformation')}"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(IsImageOverviewInformationExisted), Mode=OneWay}" />
-
-                                            <TextBlock
-                                                Margin="0,5,0,3"
-                                                FontFamily="Consolas"
-                                                IsTextSelectionEnabled="True"
-                                                Text="{x:Bind ImageOverviewInformation, Mode=OneWay}"
-                                                TextWrapping="Wrap"
-                                                Visibility="{x:Bind IsImageOverviewInformationExisted, Mode=OneWay}" />
-                                        </Grid>
-                                    </Grid>
-                                </Grid>
-                            </Expander>
+                                    </customcontrol:SettingsCard>
+                                </customcontrol:SettingsExpander.Items>
+                            </customcontrol:SettingsExpander>
                         </Grid>
                     </ScrollViewer>
 
                     <Grid
-                        Grid.Column="1"
-                        Margin="5,0,30,0"
-                        VerticalAlignment="Stretch"
-                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                        Margin="0,0,30,2"
+                        Padding="0,3"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1"
                         CornerRadius="{StaticResource ControlCornerRadius}">
 
-                        <Grid VerticalAlignment="Top">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
 
-                            <Grid
-                                Grid.Row="0"
-                                Height="220"
-                                Padding="6"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="0,0,0,1">
+                        <Grid
+                            Grid.Row="0"
+                            Width="260"
+                            Margin="0,0,0,2"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Top">
 
-                                <Image
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Source="{x:Bind FileThumbnailImage, Mode=OneWay}" />
-                            </Grid>
-
-                            <Grid
-                                Grid.Row="1"
-                                Margin="0,3,0,3"
-                                HorizontalAlignment="Center">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <Image
-                                    Grid.Column="0"
-                                    Width="32"
-                                    Height="32"
-                                    Margin="0,0,8,0"
-                                    Source="{x:Bind FileAssociateIconImage, Mode=OneWay}" />
-
-                                <TextBlock
-                                    x:Name="FileNameTextBlock"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Center"
-                                    FontSize="16"
-                                    FontWeight="SemiBold"
-                                    Text="{x:Bind FileName, Mode=OneWay}"
-                                    TextAlignment="Center"
-                                    TextTrimming="CharacterEllipsis">
-
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind FileName, Mode=OneWay}" Visibility="{x:Bind FileNameTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
-                            </Grid>
-
-                            <Grid
-                                Grid.Row="2"
+                            <Image
+                                MaxWidth="256"
+                                MaxHeight="256"
                                 HorizontalAlignment="Center"
-                                ColumnSpacing="3">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
+                                VerticalAlignment="Center"
+                                Source="{x:Bind FileThumbnailImage, Mode=OneWay}"
+                                Stretch="Uniform" />
+                        </Grid>
 
-                                <Button
-                                    Grid.Column="0"
-                                    Width="32"
-                                    Height="32"
-                                    Padding="0"
-                                    Click="{x:Bind OnFilePropertiesClicked}"
-                                    ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('FileProperties')}">
+                        <MenuFlyoutSeparator Grid.Row="1" Margin="0,2" />
 
-                                    <FontIcon FontSize="14" Glyph="&#xE90F;" />
-                                </Button>
+                        <Grid
+                            Grid.Row="2"
+                            Margin="0,0,0,2"
+                            HorizontalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
 
-                                <Button
-                                    Grid.Column="1"
-                                    Width="32"
-                                    Height="32"
-                                    Padding="0"
-                                    Click="{x:Bind OnOpenFileLocationClicked}"
-                                    ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('FileLocation')}">
+                            <Image
+                                Grid.Column="0"
+                                Width="32"
+                                Height="32"
+                                Margin="0,0,8,0"
+                                Source="{x:Bind FileAssociateIconImage, Mode=OneWay}" />
 
-                                    <FontIcon FontSize="14" Glyph="&#xECAF;" />
-                                </Button>
+                            <TextBlock
+                                x:Name="FileNameTextBlock"
+                                Grid.Column="1"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                Text="{x:Bind FileName, Mode=OneWay}"
+                                TextAlignment="Center"
+                                TextTrimming="CharacterEllipsis">
 
-                                <Button
-                                    Grid.Column="2"
-                                    Width="32"
-                                    Height="32"
-                                    Padding="0"
-                                    Click="{x:Bind OnShareClicked}"
-                                    ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('Share')}">
+                                <ToolTipService.ToolTip>
+                                    <ToolTip Content="{x:Bind FileName, Mode=OneWay}" Visibility="{x:Bind FileNameTextBlock.IsTextTrimmed, Mode=OneWay}" />
+                                </ToolTipService.ToolTip>
+                            </TextBlock>
+                        </Grid>
 
-                                    <FontIcon FontSize="14" Glyph="&#xE72D;" />
-                                </Button>
-                            </Grid>
+                        <Grid
+                            Grid.Row="3"
+                            HorizontalAlignment="Center"
+                            ColumnSpacing="3">
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Button
+                                Grid.Column="0"
+                                Width="32"
+                                Height="32"
+                                Padding="0"
+                                Click="{x:Bind OnFilePropertiesClicked}"
+                                ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('FileProperties')}">
+
+                                <FontIcon FontSize="14" Glyph="&#xE90F;" />
+                            </Button>
+
+                            <Button
+                                Grid.Column="1"
+                                Width="32"
+                                Height="32"
+                                Padding="0"
+                                Click="{x:Bind OnOpenFileLocationClicked}"
+                                ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('FileLocation')}">
+
+                                <FontIcon FontSize="14" Glyph="&#xECAF;" />
+                            </Button>
+
+                            <Button
+                                Grid.Column="2"
+                                Width="32"
+                                Height="32"
+                                Padding="0"
+                                Click="{x:Bind OnShareClicked}"
+                                ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.FileInformationResource.GetString('Share')}">
+
+                                <FontIcon FontSize="14" Glyph="&#xE72D;" />
+                            </Button>
                         </Grid>
                     </Grid>
                 </Grid>

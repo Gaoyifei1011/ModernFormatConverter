@@ -2317,7 +2317,7 @@ namespace ModernFormatConverter.Views.Pages
                             audioInformation.BasicPartList.Add(new() { ClassName = EncodedLibraryString, Content = generalEncodedLibrary });
                         }
                         string album = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.General, 0, "Album", InfoKind.Text, InfoKind.Name));
-                        if (!string.IsNullOrEmpty(generalEncodedLibrary))
+                        if (!string.IsNullOrEmpty(album))
                         {
                             audioInformation.BasicPartList.Add(new() { ClassName = AlbumString, Content = album });
                         }
