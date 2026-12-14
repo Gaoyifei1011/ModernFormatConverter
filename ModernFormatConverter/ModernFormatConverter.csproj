@@ -256,6 +256,8 @@
     <None Remove="Styles\MediaPlayerElement.xaml" />
     <None Remove="Styles\NavigationView.xaml" />
     <None Remove="Styles\NumberBox.xaml" />
+    <None Remove="Styles\SettingsCard.xaml" />
+    <None Remove="Styles\SettingsExpander.xaml" />
     <None Remove="Styles\TextBox.xaml" />
     <None Remove="Styles\ToggleSwitch.xaml" />
     <None Remove="Views\Dialogs\AppInformationDialog.xaml" />
@@ -296,6 +298,8 @@
     <Page Include="Styles\MediaPlayerElement.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\NavigationView.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\NumberBox.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
+    <Page Include="Styles\SettingsCard.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
+    <Page Include="Styles\SettingsExpander.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\TabView.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\TextBox.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\ToggleSwitch.xaml" XamlRuntime="$(DefaultXamlRuntime)" />

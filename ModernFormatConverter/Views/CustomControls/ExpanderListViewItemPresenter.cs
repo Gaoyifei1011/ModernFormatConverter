@@ -1,0 +1,35 @@
+﻿using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Media;
+
+namespace ModernFormatConverter.Views.CustomControls
+{
+    /// <summary>
+    /// 带扩展器的表示列表项的视觉元素
+    /// </summary>
+    internal partial class ExpanderListViewItemPresenter : ListViewItemPresenter
+    {
+        internal ExpanderListViewItemPresenter()
+        {
+            Loaded += (sender, args) =>
+            {
+                if (VisualTreeHelper.GetChildrenCount(this) is 3)
+                {
+                    if (VisualTreeHelper.GetChild(this, 0) is Border listViewItemPresenterBorder)
+                    {
+                        listViewItemPresenterBorder.BorderBrush = BorderBrush;
+                        listViewItemPresenterBorder.BorderThickness = BorderThickness;
+                        listViewItemPresenterBorder.Margin = new();
+                    }
+
+                    if (VisualTreeHelper.GetChild(this, 2) is Border checkBoxListViewItemPresenterBorder)
+                    {
+                        checkBoxListViewItemPresenterBorder.VerticalAlignment = VerticalAlignment.Top;
+                        checkBoxListViewItemPresenterBorder.Margin = ThicknessHelper.FromLengths(14, 20, 0, 0);
+                    }
+                }
+            };
+        }
+    }
+}

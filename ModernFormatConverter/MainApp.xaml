@@ -160,6 +160,8 @@
                         <ResourceDictionary Source="ms-appx:///Styles/MediaPlayerElement.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/NavigationView.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/NumberBox.xaml" />
+                        <ResourceDictionary Source="ms-appx:///Styles/SettingsCard.xaml" />
+                        <ResourceDictionary Source="ms-appx:///Styles/SettingsExpander.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/TabView.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/TextBox.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/ToggleSwitch.xaml" />
