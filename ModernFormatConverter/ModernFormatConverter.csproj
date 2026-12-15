@@ -80,7 +80,6 @@
     <Content Include="Assets\ControlIcon\AudioConversion.png" CopyToOutputDirectory="Always" />
     <Content Include="Assets\ControlIcon\ConversionTools.png" CopyToOutputDirectory="Always" />
     <Content Include="Assets\ControlIcon\CustomCommand.png" CopyToOutputDirectory="Always" />
-    <Content Include="Assets\ControlIcon\CutAudio.png" CopyToOutputDirectory="Always" />
     <Content Include="Assets\ControlIcon\FileInformation.png" CopyToOutputDirectory="Always" />
     <Content Include="Assets\ControlIcon\HATest.png" CopyToOutputDirectory="Always" />
     <Content Include="Assets\ControlIcon\Home.png" CopyToOutputDirectory="Always" />
