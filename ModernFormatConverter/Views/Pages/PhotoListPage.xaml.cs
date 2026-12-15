@@ -18,6 +18,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Windows.ApplicationModel.DataTransfer;
@@ -38,6 +39,7 @@ namespace ModernFormatConverter.Views.Pages
         private readonly string PhotoFormatConversionDragOverContentString = ResourceService.PhotoListResource.GetString("PhotoFormatConversionDragOverContent");
         private readonly string SelectFileString = ResourceService.PhotoListResource.GetString("SelectFile");
         private readonly string SelectFolderString = ResourceService.PhotoListResource.GetString("SelectFolder");
+        private readonly SynchronizationContext synchronizationContext = SynchronizationContext.Current;
 
         internal int SelectedIndex
         {
@@ -228,6 +230,7 @@ namespace ModernFormatConverter.Views.Pages
             if (!IsGettingFileInformation)
             {
                 IsGettingFileInformation = true;
+                UpdateAnimatedVisualState(true);
                 DragOperationDeferral dragOperationDeferral = args.GetDeferral();
                 List<string> fileList = null;
 
@@ -266,6 +269,7 @@ namespace ModernFormatConverter.Views.Pages
                     await AddPhotoDataAsync(fileList);
                 }
                 IsGettingFileInformation = false;
+                UpdateAnimatedVisualState(false);
             }
         }
 
@@ -296,8 +300,10 @@ namespace ModernFormatConverter.Views.Pages
                 if (!IsGettingFileInformation)
                 {
                     IsGettingFileInformation = true;
+                    UpdateAnimatedVisualState(true);
                     await SortDataAsync();
                     IsGettingFileInformation = false;
+                    UpdateAnimatedVisualState(false);
                 }
             }
         }
@@ -313,8 +319,10 @@ namespace ModernFormatConverter.Views.Pages
                 if (!IsGettingFileInformation)
                 {
                     IsGettingFileInformation = true;
+                    UpdateAnimatedVisualState(true);
                     await SortDataAsync();
                     IsGettingFileInformation = false;
+                    UpdateAnimatedVisualState(false);
                 }
             }
         }
@@ -344,8 +352,10 @@ namespace ModernFormatConverter.Views.Pages
             if (openFileDialog.ShowDialog() is DialogResult.OK && !IsGettingFileInformation)
             {
                 IsGettingFileInformation = true;
+                UpdateAnimatedVisualState(true);
                 await AddPhotoDataAsync([.. openFileDialog.FileNames]);
                 IsGettingFileInformation = false;
+                UpdateAnimatedVisualState(false);
             }
             openFileDialog.Dispose();
         }
@@ -364,9 +374,11 @@ namespace ModernFormatConverter.Views.Pages
             if (dialogResult is DialogResult.OK || dialogResult is DialogResult.Yes && !IsGettingFileInformation)
             {
                 IsGettingFileInformation = true;
+                UpdateAnimatedVisualState(true);
                 List<string> fileList = [.. Directory.GetFiles(openFolderDialog.SelectedPath)];
                 await AddPhotoDataAsync(fileList);
                 IsGettingFileInformation = false;
+                UpdateAnimatedVisualState(false);
             }
             openFolderDialog.Dispose();
         }
@@ -604,6 +616,24 @@ namespace ModernFormatConverter.Views.Pages
             else
             {
                 return null;
+            }
+        }
+
+        /// <summary>
+        /// 更新动画播放器状态
+        /// </summary>
+        private void UpdateAnimatedVisualState(bool isLoading)
+        {
+            if (isLoading && !LoadingVisualPlayer.IsPlaying)
+            {
+                synchronizationContext.Post(async (_) =>
+                {
+                    await LoadingVisualPlayer.PlayAsync(0, 1, true);
+                }, null);
+            }
+            else if (!isLoading && LoadingVisualPlayer.IsPlaying)
+            {
+                LoadingVisualPlayer.Stop();
             }
         }
     }

@@ -18,6 +18,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Windows.ApplicationModel.DataTransfer;
@@ -49,6 +50,7 @@ namespace ModernFormatConverter.Views.Pages
         private readonly string VideoMixedFlowVideoDragOverContentString = ResourceService.VideoListResource.GetString("VideoMixedFlowVideoDragOverContent");
         private readonly string VideoSeparationString = ResourceService.VideoListResource.GetString("VideoSeparation");
         private readonly string VideoSeparationDragOverContentString = ResourceService.VideoListResource.GetString("VideoSeparationDragOverContent");
+        private readonly SynchronizationContext synchronizationContext = SynchronizationContext.Current;
         private readonly global::Windows.UI.Color accentColor = (global::Windows.UI.Color)Microsoft.UI.Xaml.Application.Current.Resources["SystemAccentColor"];
 
         internal int SelectedIndex
@@ -475,6 +477,7 @@ namespace ModernFormatConverter.Views.Pages
             if (!IsGettingFileInformation)
             {
                 IsGettingFileInformation = true;
+                UpdateAnimatedVisualState(true);
                 DragOperationDeferral dragOperationDeferral = args.GetDeferral();
                 List<string> fileList = null;
 
@@ -513,6 +516,7 @@ namespace ModernFormatConverter.Views.Pages
                     await AddVideoDataAsync(fileList);
                 }
                 IsGettingFileInformation = false;
+                UpdateAnimatedVisualState(false);
             }
         }
 
@@ -524,6 +528,7 @@ namespace ModernFormatConverter.Views.Pages
             if (!IsGettingFileInformation)
             {
                 IsGettingFileInformation = true;
+                UpdateAnimatedVisualState(true);
                 DragOperationDeferral dragOperationDeferral = args.GetDeferral();
                 string filePath = string.Empty;
 
@@ -574,6 +579,7 @@ namespace ModernFormatConverter.Views.Pages
                     }
                 }
                 IsGettingFileInformation = false;
+                UpdateAnimatedVisualState(false);
             }
         }
 
@@ -664,6 +670,7 @@ namespace ModernFormatConverter.Views.Pages
             if (!IsGettingFileInformation)
             {
                 IsGettingFileInformation = true;
+                UpdateAnimatedVisualState(true);
                 DragOperationDeferral dragOperationDeferral = args.GetDeferral();
                 string filePath = string.Empty;
 
@@ -714,6 +721,7 @@ namespace ModernFormatConverter.Views.Pages
                     }
                 }
                 IsGettingFileInformation = false;
+                UpdateAnimatedVisualState(false);
             }
         }
 
@@ -788,6 +796,7 @@ namespace ModernFormatConverter.Views.Pages
             if (!IsGettingFileInformation)
             {
                 IsGettingFileInformation = true;
+                UpdateAnimatedVisualState(true);
                 DragOperationDeferral dragOperationDeferral = args.GetDeferral();
                 string filePath = string.Empty;
 
@@ -838,6 +847,7 @@ namespace ModernFormatConverter.Views.Pages
                     }
                 }
                 IsGettingFileInformation = false;
+                UpdateAnimatedVisualState(false);
             }
         }
 
@@ -864,8 +874,10 @@ namespace ModernFormatConverter.Views.Pages
                 if (!IsGettingFileInformation)
                 {
                     IsGettingFileInformation = true;
+                    UpdateAnimatedVisualState(true);
                     await SortDataAsync();
                     IsGettingFileInformation = false;
+                    UpdateAnimatedVisualState(false);
                 }
             }
         }
@@ -881,8 +893,10 @@ namespace ModernFormatConverter.Views.Pages
                 if (!IsGettingFileInformation)
                 {
                     IsGettingFileInformation = true;
+                    UpdateAnimatedVisualState(true);
                     await SortDataAsync();
                     IsGettingFileInformation = false;
+                    UpdateAnimatedVisualState(false);
                 }
             }
         }
@@ -937,8 +951,10 @@ namespace ModernFormatConverter.Views.Pages
             if (openFileDialog.ShowDialog() is DialogResult.OK && !IsGettingFileInformation)
             {
                 IsGettingFileInformation = true;
+                UpdateAnimatedVisualState(true);
                 await AddVideoDataAsync([.. openFileDialog.FileNames]);
                 IsGettingFileInformation = false;
+                UpdateAnimatedVisualState(false);
             }
             openFileDialog.Dispose();
         }
@@ -956,6 +972,7 @@ namespace ModernFormatConverter.Views.Pages
             if (openFileDialog.ShowDialog() is DialogResult.OK && !IsGettingFileInformation)
             {
                 IsGettingFileInformation = true;
+                UpdateAnimatedVisualState(true);
                 if (await Task.Run(() => { return GetFileInformation(openFileDialog.FileName, StreamKind.Video); }) is VideoMixedFlowFileModel videoMixedFlowFile)
                 {
                     SelectedConversionType.VideoMixedFlow.VideoFile = videoMixedFlowFile;
@@ -966,6 +983,7 @@ namespace ModernFormatConverter.Views.Pages
                     SelectedConversionType.VideoMixedFlow.VideoFile.FileThumbnailSource = GetThumbnail(openFileDialog.FileName);
                 }
                 IsGettingFileInformation = false;
+                UpdateAnimatedVisualState(false);
             }
             openFileDialog.Dispose();
         }
@@ -983,6 +1001,7 @@ namespace ModernFormatConverter.Views.Pages
             if (openFileDialog.ShowDialog() is DialogResult.OK && !IsGettingFileInformation)
             {
                 IsGettingFileInformation = true;
+                UpdateAnimatedVisualState(true);
                 if (await Task.Run(() => { return GetFileInformation(openFileDialog.FileName, StreamKind.Audio); }) is VideoMixedFlowFileModel videoMixedFlowFile)
                 {
                     SelectedConversionType.VideoMixedFlow.AudioFile = videoMixedFlowFile;
@@ -993,6 +1012,7 @@ namespace ModernFormatConverter.Views.Pages
                     SelectedConversionType.VideoMixedFlow.AudioFile.FileThumbnailSource = GetThumbnail(openFileDialog.FileName);
                 }
                 IsGettingFileInformation = false;
+                UpdateAnimatedVisualState(false);
             }
             openFileDialog.Dispose();
         }
@@ -1010,6 +1030,7 @@ namespace ModernFormatConverter.Views.Pages
             if (openFileDialog.ShowDialog() is DialogResult.OK && !IsGettingFileInformation)
             {
                 IsGettingFileInformation = true;
+                UpdateAnimatedVisualState(true);
                 if (await Task.Run(() => { return GetFileInformation(openFileDialog.FileName); }) is VideoMixedFlowFileModel videoMixedFlowFile)
                 {
                     SelectedConversionType.VideoMixedFlow.SubtitleFile = videoMixedFlowFile;
@@ -1020,6 +1041,7 @@ namespace ModernFormatConverter.Views.Pages
                     SelectedConversionType.VideoMixedFlow.SubtitleFile.FileThumbnailSource = GetThumbnail(openFileDialog.FileName);
                 }
                 IsGettingFileInformation = false;
+                UpdateAnimatedVisualState(false);
             }
             openFileDialog.Dispose();
         }
@@ -1038,9 +1060,11 @@ namespace ModernFormatConverter.Views.Pages
             if (dialogResult is DialogResult.OK || dialogResult is DialogResult.Yes && !IsGettingFileInformation)
             {
                 IsGettingFileInformation = true;
+                UpdateAnimatedVisualState(true);
                 List<string> fileList = [.. Directory.GetFiles(openFolderDialog.SelectedPath)];
                 await AddVideoDataAsync(fileList);
                 IsGettingFileInformation = false;
+                UpdateAnimatedVisualState(false);
             }
             openFolderDialog.Dispose();
         }
@@ -1727,6 +1751,24 @@ namespace ModernFormatConverter.Views.Pages
         private bool GetAllowDropVideoConversionFile(VideoConversionTypeKind videoConversionTypeKind)
         {
             return videoConversionTypeKind is not VideoConversionTypeKind.VideoMixedFlow;
+        }
+
+        /// <summary>
+        /// 更新动画播放器状态
+        /// </summary>
+        private void UpdateAnimatedVisualState(bool isLoading)
+        {
+            if (isLoading && !LoadingVisualPlayer.IsPlaying)
+            {
+                synchronizationContext.Post(async (_) =>
+                {
+                    await LoadingVisualPlayer.PlayAsync(0, 1, true);
+                }, null);
+            }
+            else if (!isLoading && LoadingVisualPlayer.IsPlaying)
+            {
+                LoadingVisualPlayer.Stop();
+            }
         }
     }
 }
