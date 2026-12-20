@@ -1158,6 +1158,7 @@
                     </ScrollViewer>
 
                     <Grid
+                        Width="260"
                         Margin="0,0,30,2"
                         Padding="0,3"
                         HorizontalAlignment="Right"

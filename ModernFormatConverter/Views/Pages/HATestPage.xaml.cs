@@ -45,7 +45,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsTesting)));
+                    PropertyChanged?.Invoke(this, new(nameof(IsTesting)));
                 }
             }
         }

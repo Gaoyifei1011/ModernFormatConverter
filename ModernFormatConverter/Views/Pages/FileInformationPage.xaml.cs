@@ -255,7 +255,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileInformationResultKind)));
+                    PropertyChanged?.Invoke(this, new(nameof(FileInformationResultKind)));
                 }
             }
         }
@@ -269,7 +269,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileTypeKind)));
+                    PropertyChanged?.Invoke(this, new(nameof(FileTypeKind)));
                 }
             }
         }
@@ -283,7 +283,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!string.Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileInformationFailedContent)));
+                    PropertyChanged?.Invoke(this, new(nameof(FileInformationFailedContent)));
                 }
             }
         }
@@ -297,7 +297,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileThumbnailImage)));
+                    PropertyChanged?.Invoke(this, new(nameof(FileThumbnailImage)));
                 }
             }
         }
@@ -311,7 +311,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileAssociateIconImage)));
+                    PropertyChanged?.Invoke(this, new(nameof(FileAssociateIconImage)));
                 }
             }
         }
@@ -325,7 +325,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!string.Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileName)));
+                    PropertyChanged?.Invoke(this, new(nameof(FileName)));
                 }
             }
         }
@@ -339,7 +339,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoInformationSelectedIndex)));
+                    PropertyChanged?.Invoke(this, new(nameof(VideoInformationSelectedIndex)));
                 }
             }
         }
@@ -353,7 +353,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoInformationVideoPartSelectedPageIndex)));
+                    PropertyChanged?.Invoke(this, new(nameof(VideoInformationVideoPartSelectedPageIndex)));
                 }
             }
         }
@@ -367,7 +367,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoInformationVideoPartPageCount)));
+                    PropertyChanged?.Invoke(this, new(nameof(VideoInformationVideoPartPageCount)));
                 }
             }
         }
@@ -381,7 +381,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoInformationAudioPartSelectedPageIndex)));
+                    PropertyChanged?.Invoke(this, new(nameof(VideoInformationAudioPartSelectedPageIndex)));
                 }
             }
         }
@@ -395,7 +395,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoInformationAudioPartPageCount)));
+                    PropertyChanged?.Invoke(this, new(nameof(VideoInformationAudioPartPageCount)));
                 }
             }
         }
@@ -409,7 +409,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoInformationTextPartSelectedPageIndex)));
+                    PropertyChanged?.Invoke(this, new(nameof(VideoInformationTextPartSelectedPageIndex)));
                 }
             }
         }
@@ -423,7 +423,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoInformationTextPartPageCount)));
+                    PropertyChanged?.Invoke(this, new(nameof(VideoInformationTextPartPageCount)));
                 }
             }
         }
@@ -437,7 +437,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoOverviewInformation)));
+                    PropertyChanged?.Invoke(this, new(nameof(VideoOverviewInformation)));
                 }
             }
         }
@@ -451,7 +451,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsVideoOverviewInformationExisted)));
+                    PropertyChanged?.Invoke(this, new(nameof(IsVideoOverviewInformationExisted)));
                 }
             }
         }
@@ -465,7 +465,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AudioInformationSelectedIndex)));
+                    PropertyChanged?.Invoke(this, new(nameof(AudioInformationSelectedIndex)));
                 }
             }
         }
@@ -479,7 +479,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AudioInformationAudioPartSelectedPageIndex)));
+                    PropertyChanged?.Invoke(this, new(nameof(AudioInformationAudioPartSelectedPageIndex)));
                 }
             }
         }
@@ -493,7 +493,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AudioInformationAudioPartPageCount)));
+                    PropertyChanged?.Invoke(this, new(nameof(AudioInformationAudioPartPageCount)));
                 }
             }
         }
@@ -507,7 +507,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AudioOverviewInformation)));
+                    PropertyChanged?.Invoke(this, new(nameof(AudioOverviewInformation)));
                 }
             }
         }
@@ -521,7 +521,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsAudioOverviewInformationExisted)));
+                    PropertyChanged?.Invoke(this, new(nameof(IsAudioOverviewInformationExisted)));
                 }
             }
         }
@@ -535,7 +535,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TextInformationSelectedIndex)));
+                    PropertyChanged?.Invoke(this, new(nameof(TextInformationSelectedIndex)));
                 }
             }
         }
@@ -549,7 +549,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TextOverviewInformation)));
+                    PropertyChanged?.Invoke(this, new(nameof(TextOverviewInformation)));
                 }
             }
         }
@@ -563,7 +563,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsTextOverviewInformationExisted)));
+                    PropertyChanged?.Invoke(this, new(nameof(IsTextOverviewInformationExisted)));
                 }
             }
         }
@@ -577,7 +577,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ImageInformationSelectedIndex)));
+                    PropertyChanged?.Invoke(this, new(nameof(ImageInformationSelectedIndex)));
                 }
             }
         }
@@ -591,7 +591,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ImageInformationImagePartSelectedPageIndex)));
+                    PropertyChanged?.Invoke(this, new(nameof(ImageInformationImagePartSelectedPageIndex)));
                 }
             }
         }
@@ -605,7 +605,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ImageInformationImagePartPageCount)));
+                    PropertyChanged?.Invoke(this, new(nameof(ImageInformationImagePartPageCount)));
                 }
             }
         }
@@ -619,7 +619,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ImageOverviewInformation)));
+                    PropertyChanged?.Invoke(this, new(nameof(ImageOverviewInformation)));
                 }
             }
         }
@@ -633,7 +633,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsImageOverviewInformationExisted)));
+                    PropertyChanged?.Invoke(this, new(nameof(IsImageOverviewInformationExisted)));
                 }
             }
         }
@@ -751,22 +751,12 @@ namespace ModernFormatConverter.Views.Pages
             base.OnDrop(args);
             DragOperationDeferral dragOperationDeferral = args.GetDeferral();
             filePath = string.Empty;
-
-            try
+            ReadOnlyCollection<string> fileCollection = await GetDragDropSelectedFileCollectionAsync(args.DataView);
+            args.Handled = true;
+            dragOperationDeferral.Complete();
+            if (fileCollection is not null && fileCollection.Count is 1)
             {
-                if (await GetDragDropSelectedFileCollectionAsync(args.DataView) is ReadOnlyCollection<string> fileCollection && fileCollection.Count is 1)
-                {
-                    filePath = fileCollection[0];
-                }
-            }
-            catch (Exception e)
-            {
-                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(OnDrop), 1, e);
-            }
-            finally
-            {
-                args.Handled = true;
-                dragOperationDeferral.Complete();
+                filePath = fileCollection[0];
             }
 
             if (File.Exists(filePath))

@@ -45,7 +45,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsRunning)));
+                    PropertyChanged?.Invoke(this, new(nameof(IsRunning)));
                 }
             }
         }
@@ -59,7 +59,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!string.Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CommandText)));
+                    PropertyChanged?.Invoke(this, new(nameof(CommandText)));
                 }
             }
         }
@@ -73,7 +73,7 @@ namespace ModernFormatConverter.Views.Pages
                 if (!string.Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CommandResultText)));
+                    PropertyChanged?.Invoke(this, new(nameof(CommandResultText)));
                 }
             }
         }
