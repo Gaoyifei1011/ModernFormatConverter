@@ -6,6 +6,7 @@
     xmlns:animation="using:ModernFormatConverter.Views.Animations"
     xmlns:class="using:ModernFormatConverter.Extensions.DataType.Class"
     xmlns:converter="using:ModernFormatConverter.Helpers.Converters"
+    xmlns:customcontrol="using:ModernFormatConverter.Views.CustomControls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:enum="using:ModernFormatConverter.Extensions.DataType.Enums"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -44,10 +45,10 @@
             CanDragTabs="False"
             CanReorderTabs="False"
             IsAddTabButtonVisible="False"
-            SelectedIndex="{x:Bind SelectedIndex, Mode=OneWay}"
+            SelectedItem="{x:Bind SelectedConversionType, Mode=OneWay}"
             SelectionChanged="{x:Bind OnSelectionChanged}"
             Style="{StaticResource TabViewSelectorBarStyle}"
-            TabItemsSource="{x:Bind VideoConversionTypeCollection}"
+            TabItemsSource="{x:Bind VideoConversionTypeTabList}"
             TabWidthMode="SizeToContent">
 
             <TabView.Resources>
@@ -96,30 +97,46 @@
                                 <RadioMenuFlyoutItem
                                     Click="{x:Bind OnSortRuleClicked}"
                                     GroupName="VideoSortRuleGroup"
-                                    IsChecked="{x:Bind x:Object.Equals(SelectedSortRule, SortRuleList[0]), Mode=OneWay}"
-                                    Tag="{x:Bind SortRuleList[0]}"
-                                    Text="{x:Bind rootservice:ResourceService.VideoListResource.GetString('NotSort')}" />
+                                    IsChecked="{x:Bind GetSelectedSortRule(SelectedSortRule, 0), Mode=OneWay}"
+                                    Text="{x:Bind rootservice:ResourceService.VideoListResource.GetString('NotSort')}">
+
+                                    <RadioMenuFlyoutItem.Tag>
+                                        <x:Int32>0</x:Int32>
+                                    </RadioMenuFlyoutItem.Tag>
+                                </RadioMenuFlyoutItem>
 
                                 <RadioMenuFlyoutItem
                                     Click="{x:Bind OnSortRuleClicked}"
                                     GroupName="VideoSortRuleGroup"
-                                    IsChecked="{x:Bind x:Object.Equals(SelectedSortRule, SortRuleList[1]), Mode=OneWay}"
-                                    Tag="{x:Bind SortRuleList[1]}"
-                                    Text="{x:Bind rootservice:ResourceService.VideoListResource.GetString('SortByFileName')}" />
+                                    IsChecked="{x:Bind GetSelectedSortRule(SelectedSortRule, 1), Mode=OneWay}"
+                                    Text="{x:Bind rootservice:ResourceService.VideoListResource.GetString('SortByFileName')}">
+
+                                    <RadioMenuFlyoutItem.Tag>
+                                        <x:Int32>1</x:Int32>
+                                    </RadioMenuFlyoutItem.Tag>
+                                </RadioMenuFlyoutItem>
 
                                 <RadioMenuFlyoutItem
                                     Click="{x:Bind OnSortRuleClicked}"
                                     GroupName="VideoSortRuleGroup"
-                                    IsChecked="{x:Bind x:Object.Equals(SelectedSortRule, SortRuleList[2]), Mode=OneWay}"
-                                    Tag="{x:Bind SortRuleList[2]}"
-                                    Text="{x:Bind rootservice:ResourceService.VideoListResource.GetString('SortByFileSize')}" />
+                                    IsChecked="{x:Bind GetSelectedSortRule(SelectedSortRule, 2), Mode=OneWay}"
+                                    Text="{x:Bind rootservice:ResourceService.VideoListResource.GetString('SortByFileSize')}">
+
+                                    <RadioMenuFlyoutItem.Tag>
+                                        <x:Int32>2</x:Int32>
+                                    </RadioMenuFlyoutItem.Tag>
+                                </RadioMenuFlyoutItem>
 
                                 <RadioMenuFlyoutItem
                                     Click="{x:Bind OnSortRuleClicked}"
                                     GroupName="VideoSortRuleGroup"
-                                    IsChecked="{x:Bind x:Object.Equals(SelectedSortRule, SortRuleList[3]), Mode=OneWay}"
-                                    Tag="{x:Bind SortRuleList[3]}"
-                                    Text="{x:Bind rootservice:ResourceService.VideoListResource.GetString('SortByDuration')}" />
+                                    IsChecked="{x:Bind GetSelectedSortRule(SelectedSortRule, 3), Mode=OneWay}"
+                                    Text="{x:Bind rootservice:ResourceService.VideoListResource.GetString('SortByDuration')}">
+
+                                    <RadioMenuFlyoutItem.Tag>
+                                        <x:Int32>3</x:Int32>
+                                    </RadioMenuFlyoutItem.Tag>
+                                </RadioMenuFlyoutItem>
 
                                 <MenuFlyoutSeparator />
 
@@ -268,7 +285,7 @@
             </TabView.TabStripFooter>
         </TabView>
 
-        <MenuFlyoutSeparator Grid.Row="1" Margin="18,0,35,3" />
+        <MenuFlyoutSeparator Grid.Row="1" Margin="20,0,35,3" />
 
         <!--  视频列表内容  -->
         <Grid
@@ -316,7 +333,7 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         CornerRadius="{StaticResource ControlCornerRadius}"
-                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(VideoConversionTypeCollection[0].VideoFormatConversion.VideoFormatConversionFileCollection.Count), Mode=OneWay}">
+                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(VideoFormatConversionCollection.Count), Mode=OneWay}">
 
                         <Grid
                             Margin="30"
@@ -353,14 +370,14 @@
 
                     <!--  视频格式转换文件信息列表  -->
                     <ListView
-                        Padding="0,0,26,30"
-                        ItemsSource="{x:Bind VideoConversionTypeCollection[0].VideoFormatConversion.VideoFormatConversionFileCollection, Mode=OneWay}"
+                        Padding="14,0,26,30"
+                        ItemsSource="{x:Bind VideoFormatConversionCollection, Mode=OneWay}"
                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                         ScrollViewer.HorizontalScrollMode="Disabled"
                         ScrollViewer.VerticalScrollBarVisibility="Auto"
                         ScrollViewer.VerticalScrollMode="Enabled"
                         SelectionMode="None"
-                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoConversionTypeCollection[0].VideoFormatConversion.VideoFormatConversionFileCollection.Count), Mode=OneWay}">
+                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoFormatConversionCollection.Count), Mode=OneWay}">
 
                         <ListView.ItemContainerStyle>
                             <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
@@ -370,24 +387,25 @@
                         </ListView.ItemContainerStyle>
 
                         <ListView.ItemTemplate>
-                            <DataTemplate x:DataType="model:VideoFormatConversionFileModel">
+                            <DataTemplate x:DataType="model:VideoFormatConversionModel">
                                 <Grid
-                                    Height="100"
-                                    Margin="0,0,3,3"
+                                    Height="60"
+                                    Margin="0,0,3,2"
                                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1"
                                     CornerRadius="{StaticResource ControlCornerRadius}">
 
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
 
                                     <Grid
                                         Grid.Column="0"
-                                        Width="120"
+                                        Width="105"
+                                        HorizontalAlignment="Left"
                                         Background="{ThemeResource SolidBackgroundFillColorBaseAltBrush}"
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                         BorderThickness="0,0,1,0">
@@ -424,7 +442,7 @@
                                             <Run Text=" | " />
                                             <Run Text="{x:Bind Duration, Converter={StaticResource DurationConverter}}" />
                                             <Run Text=" | " />
-                                            <Run Text="{x:Bind ScreenSizeWidth}" /><Run Text="x" /><Run Text="{x:Bind ScreenSizeHeight}" />
+                                            <Run Text="{x:Bind ScreenSize.Width}" /><Run Text="x" /><Run Text="{x:Bind ScreenSize.Height}" />
                                         </TextBlock>
                                     </Grid>
 
@@ -499,7 +517,7 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         CornerRadius="{StaticResource ControlCornerRadius}"
-                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(VideoConversionTypeCollection[1].VideoConcat.VideoConcatFileCollection.Count), Mode=OneWay}">
+                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(VideoConcat.VideoConcatFileInfoCollection.Count), Mode=OneWay}">
 
                         <Grid
                             Margin="30"
@@ -534,7 +552,7 @@
                             StrokeThickness="1" />
                     </Grid>
 
-                    <Grid Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoConversionTypeCollection[1].VideoConcat.VideoConcatFileCollection.Count), Mode=OneWay}">
+                    <Grid Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoConcat.VideoConcatFileInfoCollection.Count), Mode=OneWay}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
@@ -543,11 +561,11 @@
                         <Grid
                             Grid.Row="0"
                             Height="35"
-                            Margin="0,0,30,0"
+                            Margin="14,0,30,0"
                             HorizontalAlignment="Stretch"
                             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="0,1,0,1">
+                            BorderThickness="1,1,1,1">
 
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="2*" />
@@ -634,8 +652,8 @@
                         <!--  视频合并信息列表  -->
                         <ListView
                             Grid.Row="1"
-                            Padding="0,0,26,30"
-                            ItemsSource="{x:Bind VideoConversionTypeCollection[1].VideoConcat.VideoConcatFileCollection, Mode=OneWay}"
+                            Padding="14,0,26,30"
+                            ItemsSource="{x:Bind VideoConcat.VideoConcatFileInfoCollection, Mode=OneWay}"
                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                             ScrollViewer.HorizontalScrollMode="Disabled"
                             ScrollViewer.VerticalScrollBarVisibility="Auto"
@@ -643,21 +661,98 @@
                             SelectionMode="None">
 
                             <ListView.ItemContainerStyle>
-                                <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+                                    <Setter Property="FontSize" Value="{ThemeResource ControlContentThemeFontSize}" />
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Setter Property="Foreground" Value="{ThemeResource ListViewItemForeground}" />
+                                    <Setter Property="TabNavigation" Value="Local" />
+                                    <Setter Property="IsHoldingEnabled" Value="True" />
                                     <Setter Property="Padding" Value="0" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="VerticalContentAlignment" Value="Center" />
+                                    <Setter Property="MinWidth" Value="{ThemeResource ListViewItemMinWidth}" />
                                     <Setter Property="MinHeight" Value="0" />
+                                    <Setter Property="AllowDrop" Value="False" />
+                                    <Setter Property="UseSystemFocusVisuals" Value="True" />
+                                    <Setter Property="FocusVisualMargin" Value="1" />
+                                    <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource ListViewItemFocusVisualPrimaryBrush}" />
+                                    <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+                                    <Setter Property="FocusVisualSecondaryBrush" Value="{ThemeResource ListViewItemFocusVisualSecondaryBrush}" />
+                                    <Setter Property="FocusVisualSecondaryThickness" Value="1" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListViewItem">
+                                                <customcontrol:BorderedListViewItemPresenter
+                                                    x:Name="Root"
+                                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                                    BorderThickness="0,0,0,1"
+                                                    CheckBoxBorderBrush="Transparent"
+                                                    CheckBoxBrush="Transparent"
+                                                    CheckBoxCornerRadius="0"
+                                                    CheckBoxDisabledBorderBrush="Transparent"
+                                                    CheckBoxDisabledBrush="Transparent"
+                                                    CheckBoxPointerOverBorderBrush="Transparent"
+                                                    CheckBoxPointerOverBrush="Transparent"
+                                                    CheckBoxPressedBorderBrush="Transparent"
+                                                    CheckBoxPressedBrush="Transparent"
+                                                    CheckBoxSelectedBrush="Transparent"
+                                                    CheckBoxSelectedDisabledBrush="Transparent"
+                                                    CheckBoxSelectedPointerOverBrush="Transparent"
+                                                    CheckBoxSelectedPressedBrush="Transparent"
+                                                    CheckBrush="{ThemeResource ListViewItemCheckBrush}"
+                                                    CheckDisabledBrush="{ThemeResource ListViewItemCheckDisabledBrush}"
+                                                    CheckMode="{ThemeResource ListViewItemCheckMode}"
+                                                    CheckPressedBrush="{ThemeResource ListViewItemCheckPressedBrush}"
+                                                    ContentMargin="{TemplateBinding Padding}"
+                                                    ContentTransitions="{TemplateBinding ContentTransitions}"
+                                                    Control.IsTemplateFocusTarget="True"
+                                                    CornerRadius="0"
+                                                    DisabledOpacity="{ThemeResource ListViewItemDisabledThemeOpacity}"
+                                                    DragBackground="{ThemeResource ListViewItemDragBackground}"
+                                                    DragForeground="{ThemeResource ListViewItemDragForeground}"
+                                                    DragOpacity="{ThemeResource ListViewItemDragThemeOpacity}"
+                                                    FocusBorderBrush="{ThemeResource ListViewItemFocusBorderBrush}"
+                                                    FocusSecondaryBorderBrush="{ThemeResource ListViewItemFocusSecondaryBorderBrush}"
+                                                    FocusVisualMargin="{TemplateBinding FocusVisualMargin}"
+                                                    FocusVisualPrimaryBrush="{TemplateBinding FocusVisualPrimaryBrush}"
+                                                    FocusVisualPrimaryThickness="{TemplateBinding FocusVisualPrimaryThickness}"
+                                                    FocusVisualSecondaryBrush="{TemplateBinding FocusVisualSecondaryBrush}"
+                                                    FocusVisualSecondaryThickness="{TemplateBinding FocusVisualSecondaryThickness}"
+                                                    PlaceholderBackground="{ThemeResource ListViewItemPlaceholderBackground}"
+                                                    PointerOverBackground="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                                    PointerOverForeground="{ThemeResource ListViewItemForegroundPointerOver}"
+                                                    PressedBackground="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                                    ReorderHintOffset="{ThemeResource ListViewItemReorderHintThemeOffset}"
+                                                    SelectedBackground="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                                    SelectedDisabledBackground="{ThemeResource ListViewItemBackgroundSelectedDisabled}"
+                                                    SelectedForeground="{ThemeResource ListViewItemForegroundSelected}"
+                                                    SelectedPointerOverBackground="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                                    SelectedPressedBackground="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                                    SelectionCheckMarkVisualEnabled="{ThemeResource ListViewItemSelectionCheckMarkVisualEnabled}"
+                                                    SelectionIndicatorBrush="{ThemeResource ListViewItemSelectionIndicatorBrush}"
+                                                    SelectionIndicatorCornerRadius="{ThemeResource ListViewItemSelectionIndicatorCornerRadius}"
+                                                    SelectionIndicatorDisabledBrush="{ThemeResource ListViewItemSelectionIndicatorDisabledBrush}"
+                                                    SelectionIndicatorPointerOverBrush="{ThemeResource ListViewItemSelectionIndicatorPointerOverBrush}"
+                                                    SelectionIndicatorPressedBrush="{ThemeResource ListViewItemSelectionIndicatorPressedBrush}"
+                                                    SelectionIndicatorVisualEnabled="{ThemeResource ListViewItemSelectionIndicatorVisualEnabled}" />
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
                                 </Style>
                             </ListView.ItemContainerStyle>
 
                             <ListView.ItemTemplate>
-                                <DataTemplate x:DataType="model:VideoConcatFileModel">
+                                <DataTemplate x:DataType="model:VideoConcatFileInfoModel">
                                     <Grid
                                         Height="35"
                                         Margin="0,0,4,0"
                                         HorizontalAlignment="Stretch"
                                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                        BorderThickness="0,0,0,1">
+                                        BorderThickness="1,0,0,1">
 
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="2*" />
@@ -704,7 +799,8 @@
                                             TextAlignment="Left"
                                             TextTrimming="CharacterEllipsis"
                                             TextWrapping="NoWrap"
-                                            ToolTipService.ToolTip="{x:Bind Duration, Converter={StaticResource DurationConverter}}">>
+                                            ToolTipService.ToolTip="{x:Bind Duration, Converter={StaticResource DurationConverter}}">
+                                            >
                                         </TextBlock>
 
                                         <TextBlock
@@ -718,12 +814,12 @@
                                             TextTrimming="CharacterEllipsis"
                                             TextWrapping="NoWrap">
 
-                                            <Run Text="{x:Bind ScreenSizeWidth}" /><Run Text="x" /><Run Text="{x:Bind ScreenSizeHeight}" />
+                                            <Run Text="{x:Bind ScreenSize.Width}" /><Run Text="x" /><Run Text="{x:Bind ScreenSize.Height}" />
 
                                             <ToolTipService.ToolTip>
                                                 <ToolTip Visibility="{Binding ElementName=ScreenSizeTextBlock, Path=IsTextTrimmed, Mode=OneWay}">
                                                     <TextBlock>
-                                                        <Run Text="{x:Bind ScreenSizeWidth}" /><Run Text="x" /><Run Text="{x:Bind ScreenSizeHeight}" />
+                                                        <Run Text="{x:Bind ScreenSize.Width}" /><Run Text="x" /><Run Text="{x:Bind ScreenSize.Height}" />
                                                     </TextBlock>
                                                 </ToolTip>
                                             </ToolTipService.ToolTip>
@@ -753,7 +849,7 @@
                     VerticalScrollBarVisibility="Auto"
                     VerticalScrollMode="Enabled">
 
-                    <Grid Margin="0,0,0,30" RowSpacing="5">
+                    <Grid Margin="14,0,0,30" RowSpacing="5">
 
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -777,9 +873,9 @@
                             VerticalAlignment="Center"
                             AllowDrop="{x:Bind x:Object.Equals(SelectedConversionType.VideoConversionTypeKind, enum:VideoConversionTypeKind.VideoMixedFlow), Mode=OneWay}"
                             CornerRadius="{StaticResource ControlCornerRadius}"
-                            DragEnter="{x:Bind OnVideoMixedFlowVideoDragEnter}"
-                            Drop="{x:Bind OnVideoMixedFlowVideoDrop}"
-                            Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(VideoConversionTypeCollection[2].VideoMixedFlow.IsVideoFileExisted), Mode=OneWay}">
+                            DragEnter="{x:Bind OnVideoMixedFlowVideoPartDragEnter}"
+                            Drop="{x:Bind OnVideoMixedFlowVideoPartDrop}"
+                            Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(VideoMixedFlow.IsVideoPartFileExisted), Mode=OneWay}">
 
                             <Grid Canvas.ZIndex="1">
 
@@ -823,24 +919,25 @@
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="{StaticResource ControlCornerRadius}"
-                            DragEnter="{x:Bind OnVideoMixedFlowVideoDragEnter}"
-                            Drop="{x:Bind OnVideoMixedFlowVideoDrop}"
-                            Visibility="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.IsVideoFileExisted, Mode=OneWay}">
+                            DragEnter="{x:Bind OnVideoMixedFlowVideoPartDragEnter}"
+                            Drop="{x:Bind OnVideoMixedFlowVideoPartDrop}"
+                            Visibility="{x:Bind VideoMixedFlow.IsVideoPartFileExisted, Mode=OneWay}">
 
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
                             <Grid
                                 Grid.Column="0"
-                                Width="120"
+                                Width="105"
+                                HorizontalAlignment="Left"
                                 Background="{ThemeResource SolidBackgroundFillColorBaseAltBrush}"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="0,0,1,0">
 
-                                <Image Grid.Column="0" Source="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.VideoFile.FileThumbnailSource, Mode=OneWay}" />
+                                <Image Grid.Column="0" Source="{x:Bind VideoMixedFlow.VideoPartFile.FileThumbnailSource, Mode=OneWay}" />
                             </Grid>
 
                             <Grid
@@ -857,10 +954,10 @@
                                 <TextBlock
                                     Grid.Row="0"
                                     Style="{StaticResource BodyStrongTextBlockStyle}"
-                                    Text="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.VideoFile.FileName, Mode=OneWay}"
+                                    Text="{x:Bind VideoMixedFlow.VideoPartFile.FileName, Mode=OneWay}"
                                     TextLineBounds="TrimToCapHeight"
                                     TextWrapping="NoWrap"
-                                    ToolTipService.ToolTip="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.VideoFile.FilePath, Mode=OneWay}" />
+                                    ToolTipService.ToolTip="{x:Bind VideoMixedFlow.VideoPartFile.FilePath, Mode=OneWay}" />
 
                                 <TextBlock
                                     Grid.Row="1"
@@ -868,11 +965,11 @@
                                     Style="{StaticResource CaptionTextBlockStyle}"
                                     TextTrimming="CharacterEllipsis">
 
-                                    <Run Text="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.VideoFile.FileSize, Mode=OneWay}" />
+                                    <Run Text="{x:Bind VideoMixedFlow.VideoPartFile.FileSize, Mode=OneWay}" />
                                     <Run Text=" | " />
-                                    <Run Text="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.VideoFile.Duration, Mode=OneWay}" />
+                                    <Run Text="{x:Bind VideoMixedFlow.VideoPartFile.Duration, Mode=OneWay}" />
                                     <Run Text=" | " />
-                                    <Run Text="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.VideoFile.ScreenSizeWidth, Mode=OneWay}" /><Run Text="x" /><Run Text="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.VideoFile.ScreenSizeHeight, Mode=OneWay}" />
+                                    <Run Text="{x:Bind VideoMixedFlow.VideoPartFile.ScreenSize.Width, Mode=OneWay}" /><Run Text="x" /><Run Text="{x:Bind VideoMixedFlow.VideoPartFile.ScreenSize.Height, Mode=OneWay}" />
                                 </TextBlock>
                             </Grid>
 
@@ -882,7 +979,7 @@
                                 Height="32"
                                 Margin="5,0,20,0"
                                 Padding="0"
-                                Click="{x:Bind OnRemoveVideoMixedFlowVideoFileClicked}"
+                                Click="{x:Bind OnRemoveVideoMixedFlowVideoPartClicked}"
                                 CornerRadius="{StaticResource ControlCornerRadius}"
                                 ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.VideoListResource.GetString('Remove')}">
 
@@ -901,11 +998,11 @@
                             Height="100"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Center"
-                            AllowDrop="{x:Bind x:Object.Equals(VideoConversionTypeCollection[2].VideoConversionTypeKind, enum:VideoConversionTypeKind.VideoMixedFlow), Mode=OneWay}"
+                            AllowDrop="{x:Bind x:Object.Equals(SelectedConversionType.VideoConversionTypeKind, enum:VideoConversionTypeKind.VideoMixedFlow), Mode=OneWay}"
                             CornerRadius="{StaticResource ControlCornerRadius}"
-                            DragEnter="{x:Bind OnVideoMixedFlowAudioDragEnter}"
-                            Drop="{x:Bind OnVideoMixedFlowAudioDrop}"
-                            Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(VideoConversionTypeCollection[2].VideoMixedFlow.IsAudioFileExisted), Mode=OneWay}">
+                            DragEnter="{x:Bind OnVideoMixedFlowAudioPartDragEnter}"
+                            Drop="{x:Bind OnVideoMixedFlowAudioPartDrop}"
+                            Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(VideoMixedFlow.IsAudioPartFileExisted), Mode=OneWay}">
 
                             <Grid Canvas.ZIndex="1">
 
@@ -949,24 +1046,25 @@
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="{StaticResource ControlCornerRadius}"
-                            DragEnter="{x:Bind OnVideoMixedFlowAudioDragEnter}"
-                            Drop="{x:Bind OnVideoMixedFlowAudioDrop}"
-                            Visibility="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.IsAudioFileExisted, Mode=OneWay}">
+                            DragEnter="{x:Bind OnVideoMixedFlowAudioPartDragEnter}"
+                            Drop="{x:Bind OnVideoMixedFlowAudioPartDrop}"
+                            Visibility="{x:Bind VideoMixedFlow.IsAudioPartFileExisted, Mode=OneWay}">
 
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
                             <Grid
                                 Grid.Column="0"
-                                Width="120"
+                                Width="105"
+                                HorizontalAlignment="Left"
                                 Background="{ThemeResource SolidBackgroundFillColorBaseAltBrush}"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="0,0,1,0">
 
-                                <Image Grid.Column="0" Source="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.AudioFile.FileThumbnailSource, Mode=OneWay}" />
+                                <Image Grid.Column="0" Source="{x:Bind VideoMixedFlow.AudioPartFile.FileThumbnailSource, Mode=OneWay}" />
                             </Grid>
 
                             <Grid
@@ -983,10 +1081,10 @@
                                 <TextBlock
                                     Grid.Row="0"
                                     Style="{StaticResource BodyStrongTextBlockStyle}"
-                                    Text="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.AudioFile.FileName, Mode=OneWay}"
+                                    Text="{x:Bind VideoMixedFlow.AudioPartFile.FileName, Mode=OneWay}"
                                     TextLineBounds="TrimToCapHeight"
                                     TextWrapping="NoWrap"
-                                    ToolTipService.ToolTip="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.AudioFile.FilePath, Mode=OneWay}" />
+                                    ToolTipService.ToolTip="{x:Bind VideoMixedFlow.AudioPartFile.FilePath, Mode=OneWay}" />
 
                                 <TextBlock
                                     Grid.Row="1"
@@ -994,15 +1092,15 @@
                                     Style="{StaticResource CaptionTextBlockStyle}"
                                     TextTrimming="CharacterEllipsis">
 
-                                    <Run Text="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.AudioFile.FileSize, Mode=OneWay}" />
+                                    <Run Text="{x:Bind VideoMixedFlow.AudioPartFile.FileSize, Mode=OneWay}" />
                                     <Run Text=" | " />
-                                    <Run Text="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.AudioFile.Duration, Mode=OneWay}" />
+                                    <Run Text="{x:Bind VideoMixedFlow.AudioPartFile.Duration, Mode=OneWay}" />
                                     <Run Text=" | " />
-                                    <Run Text="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.AudioFile.Channel, Mode=OneWay}" />
+                                    <Run Text="{x:Bind VideoMixedFlow.AudioPartFile.Channel, Mode=OneWay}" />
                                     <Run Text=" | " />
-                                    <Run Text="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.AudioFile.SamplingRate, Mode=OneWay}" />
+                                    <Run Text="{x:Bind VideoMixedFlow.AudioPartFile.SamplingRate, Mode=OneWay}" />
                                     <Run Text=" | " />
-                                    <Run Text="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.AudioFile.BitRate, Mode=OneWay}" />
+                                    <Run Text="{x:Bind VideoMixedFlow.AudioPartFile.BitRate, Mode=OneWay}" />
                                 </TextBlock>
                             </Grid>
 
@@ -1012,7 +1110,7 @@
                                 Height="32"
                                 Margin="5,0,20,0"
                                 Padding="0"
-                                Click="{x:Bind OnRemoveVideoMixedFlowAudioFileClicked}"
+                                Click="{x:Bind OnRemoveVideoMixedFlowAudioPartClicked}"
                                 CornerRadius="{StaticResource ControlCornerRadius}"
                                 ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.VideoListResource.GetString('Remove')}">
 
@@ -1031,11 +1129,11 @@
                             Height="100"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Center"
-                            AllowDrop="{x:Bind x:Object.Equals(VideoConversionTypeCollection[2].VideoConversionTypeKind, enum:VideoConversionTypeKind.VideoMixedFlow), Mode=OneWay}"
+                            AllowDrop="{x:Bind x:Object.Equals(SelectedConversionType.VideoConversionTypeKind, enum:VideoConversionTypeKind.VideoMixedFlow), Mode=OneWay}"
                             CornerRadius="{StaticResource ControlCornerRadius}"
-                            DragEnter="{x:Bind OnVideoMixedFlowSubtitleDragEnter}"
-                            Drop="{x:Bind OnVideoMixedFlowSubtitleDrop}"
-                            Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(VideoConversionTypeCollection[2].VideoMixedFlow.IsSubtitleFileExisted), Mode=OneWay}">
+                            DragEnter="{x:Bind OnVideoMixedFlowSubtitlePartDragEnter}"
+                            Drop="{x:Bind OnVideoMixedFlowSubtitlePartDrop}"
+                            Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(VideoMixedFlow.IsSubtitlePartFileExisted), Mode=OneWay}">
 
                             <Grid Margin="0" Canvas.ZIndex="1">
 
@@ -1079,24 +1177,25 @@
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="{StaticResource ControlCornerRadius}"
-                            DragEnter="{x:Bind OnVideoMixedFlowSubtitleDragEnter}"
-                            Drop="{x:Bind OnVideoMixedFlowSubtitleDrop}"
-                            Visibility="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.IsSubtitleFileExisted, Mode=OneWay}">
+                            DragEnter="{x:Bind OnVideoMixedFlowSubtitlePartDragEnter}"
+                            Drop="{x:Bind OnVideoMixedFlowSubtitlePartDrop}"
+                            Visibility="{x:Bind VideoMixedFlow.IsSubtitlePartFileExisted, Mode=OneWay}">
 
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
                             <Grid
                                 Grid.Column="0"
-                                Width="120"
+                                Width="105"
+                                HorizontalAlignment="Left"
                                 Background="{ThemeResource SolidBackgroundFillColorBaseAltBrush}"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="0,0,1,0">
 
-                                <Image Grid.Column="0" Source="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.SubtitleFile.FileThumbnailSource, Mode=OneWay}" />
+                                <Image Grid.Column="0" Source="{x:Bind VideoMixedFlow.SubtitlePartFile.FileThumbnailSource, Mode=OneWay}" />
                             </Grid>
 
                             <Grid
@@ -1113,16 +1212,16 @@
                                 <TextBlock
                                     Grid.Row="0"
                                     Style="{StaticResource BodyStrongTextBlockStyle}"
-                                    Text="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.SubtitleFile.FileName, Mode=OneWay}"
+                                    Text="{x:Bind VideoMixedFlow.SubtitlePartFile.FileName, Mode=OneWay}"
                                     TextLineBounds="TrimToCapHeight"
                                     TextWrapping="NoWrap"
-                                    ToolTipService.ToolTip="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.SubtitleFile.FilePath, Mode=OneWay}" />
+                                    ToolTipService.ToolTip="{x:Bind VideoMixedFlow.SubtitlePartFile.FilePath, Mode=OneWay}" />
 
                                 <TextBlock
                                     Grid.Row="1"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind VideoConversionTypeCollection[2].VideoMixedFlow.SubtitleFile.FileSize, Mode=OneWay}"
+                                    Text="{x:Bind VideoMixedFlow.SubtitlePartFile.FileSize, Mode=OneWay}"
                                     TextTrimming="CharacterEllipsis" />
                             </Grid>
 
@@ -1132,7 +1231,7 @@
                                 Height="32"
                                 Margin="5,0,20,0"
                                 Padding="0"
-                                Click="{x:Bind OnRemoveVideoMixedFlowSubtitleFileClicked}"
+                                Click="{x:Bind OnRemoveVideoMixedFlowSubtitlePartClicked}"
                                 CornerRadius="{StaticResource ControlCornerRadius}"
                                 ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.VideoListResource.GetString('Remove')}">
 
@@ -1151,7 +1250,7 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         CornerRadius="{StaticResource ControlCornerRadius}"
-                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(VideoConversionTypeCollection[3].VideoSeparation.VideoSeparationFileCollection.Count), Mode=OneWay}">
+                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(VideoSeparationCollection.Count), Mode=OneWay}">
 
                         <Grid
                             Margin="30"
@@ -1188,14 +1287,14 @@
 
                     <!--  视频分离文件信息列表  -->
                     <ListView
-                        Padding="0,0,26,30"
-                        ItemsSource="{x:Bind VideoConversionTypeCollection[3].VideoSeparation.VideoSeparationFileCollection, Mode=OneWay}"
+                        Padding="14,0,26,30"
+                        ItemsSource="{x:Bind VideoSeparationCollection, Mode=OneWay}"
                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                         ScrollViewer.HorizontalScrollMode="Disabled"
                         ScrollViewer.VerticalScrollBarVisibility="Auto"
                         ScrollViewer.VerticalScrollMode="Enabled"
                         SelectionMode="None"
-                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoConversionTypeCollection[3].VideoSeparation.VideoSeparationFileCollection.Count), Mode=OneWay}">
+                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoSeparationCollection.Count), Mode=OneWay}">
 
                         <ListView.ItemContainerStyle>
                             <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
@@ -1205,24 +1304,25 @@
                         </ListView.ItemContainerStyle>
 
                         <ListView.ItemTemplate>
-                            <DataTemplate x:DataType="model:VideoSeparationFileModel">
+                            <DataTemplate x:DataType="model:VideoSeparationModel">
                                 <Grid
-                                    Height="100"
-                                    Margin="0,0,3,3"
+                                    Height="60"
+                                    Margin="0,0,3,2"
                                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1"
                                     CornerRadius="{StaticResource ControlCornerRadius}">
 
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
 
                                     <Grid
                                         Grid.Column="0"
-                                        Width="120"
+                                        Width="105"
+                                        HorizontalAlignment="Left"
                                         Background="{ThemeResource SolidBackgroundFillColorBaseAltBrush}"
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                         BorderThickness="0,0,1,0">
@@ -1259,7 +1359,7 @@
                                             <Run Text=" | " />
                                             <Run Text="{x:Bind Duration, Converter={StaticResource DurationConverter}}" />
                                             <Run Text=" | " />
-                                            <Run Text="{x:Bind ScreenSizeWidth}" /><Run Text="x" /><Run Text="{x:Bind ScreenSizeHeight}" />
+                                            <Run Text="{x:Bind ScreenSize.Width}" /><Run Text="x" /><Run Text="{x:Bind ScreenSize.Height}" />
                                         </TextBlock>
                                     </Grid>
 
@@ -1298,7 +1398,7 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         CornerRadius="{StaticResource ControlCornerRadius}"
-                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(VideoConversionTypeCollection[4].VideoExportPicture.VideoExportPictureFileCollection.Count), Mode=OneWay}">
+                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(VideoExportPictureCollection.Count), Mode=OneWay}">
 
                         <Grid
                             Margin="30"
@@ -1335,14 +1435,14 @@
 
                     <!--  视频导出图片文件信息列表  -->
                     <ListView
-                        Padding="0,0,26,30"
-                        ItemsSource="{x:Bind VideoConversionTypeCollection[4].VideoExportPicture.VideoExportPictureFileCollection, Mode=OneWay}"
+                        Padding="14,0,26,30"
+                        ItemsSource="{x:Bind VideoExportPictureCollection, Mode=OneWay}"
                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                         ScrollViewer.HorizontalScrollMode="Disabled"
                         ScrollViewer.VerticalScrollBarVisibility="Auto"
                         ScrollViewer.VerticalScrollMode="Enabled"
                         SelectionMode="None"
-                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoConversionTypeCollection[4].VideoExportPicture.VideoExportPictureFileCollection.Count), Mode=OneWay}">
+                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(VideoExportPictureCollection.Count), Mode=OneWay}">
 
                         <ListView.ItemContainerStyle>
                             <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
@@ -1352,24 +1452,25 @@
                         </ListView.ItemContainerStyle>
 
                         <ListView.ItemTemplate>
-                            <DataTemplate x:DataType="model:VideoExportPictureFileModel">
+                            <DataTemplate x:DataType="model:VideoExportPictureModel">
                                 <Grid
-                                    Height="100"
-                                    Margin="0,0,3,3"
+                                    Height="60"
+                                    Margin="0,0,3,2"
                                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1"
                                     CornerRadius="{StaticResource ControlCornerRadius}">
 
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
 
                                     <Grid
                                         Grid.Column="0"
-                                        Width="120"
+                                        Width="105"
+                                        HorizontalAlignment="Left"
                                         Background="{ThemeResource SolidBackgroundFillColorBaseAltBrush}"
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                         BorderThickness="0,0,1,0">
@@ -1406,7 +1507,7 @@
                                             <Run Text=" | " />
                                             <Run Text="{x:Bind Duration, Converter={StaticResource DurationConverter}}" />
                                             <Run Text=" | " />
-                                            <Run Text="{x:Bind ScreenSizeWidth}" /><Run Text="x" /><Run Text="{x:Bind ScreenSizeHeight}" />
+                                            <Run Text="{x:Bind ScreenSize.Width}" /><Run Text="x" /><Run Text="{x:Bind ScreenSize.Height}" />
                                         </TextBlock>
                                     </Grid>
 

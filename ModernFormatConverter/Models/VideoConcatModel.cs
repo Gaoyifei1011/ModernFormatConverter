@@ -10,7 +10,7 @@ namespace ModernFormatConverter.Models
         /// <summary>
         /// 视频合并文件列表
         /// </summary>
-        internal WinRTObservableCollection<VideoConcatFileModel> VideoConcatFileCollection { get; } = [];
+        internal WinRTObservableCollection<VideoConcatFileInfoModel> VideoConcatFileInfoCollection { get; } = [];
 
         /// <summary>
         /// 视频转换输出配置

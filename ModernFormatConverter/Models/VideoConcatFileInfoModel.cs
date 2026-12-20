@@ -1,11 +1,12 @@
 ﻿using System;
+using System.Drawing;
 
 namespace ModernFormatConverter.Models
 {
     /// <summary>
-    /// 视频合并文件数据模型
+    /// 视频合并文件信息数据模型
     /// </summary>
-    internal class VideoConcatFileModel
+    internal class VideoConcatFileInfoModel
     {
         /// <summary>
         /// 文件名称
@@ -28,13 +29,8 @@ namespace ModernFormatConverter.Models
         internal string FilePath { get; set; }
 
         /// <summary>
-        /// 屏幕高度
+        /// 屏幕大小
         /// </summary>
-        internal string ScreenSizeHeight { get; set; }
-
-        /// <summary>
-        /// 屏幕宽度
-        /// </summary>
-        internal string ScreenSizeWidth { get; set; }
+        internal Size ScreenSize { get; set; }
     }
 }

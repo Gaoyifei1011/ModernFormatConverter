@@ -7,18 +7,16 @@ namespace ModernFormatConverter.Models
     /// </summary>
     internal class VideoMixedFlowModel : INotifyPropertyChanged
     {
-        private bool _isVideoFileExisted;
-
-        internal bool IsVideoFileExisted
+        internal bool IsVideoPartFileExisted
         {
-            get { return _isVideoFileExisted; }
+            get;
 
             set
             {
-                if (!Equals(_isVideoFileExisted, value))
+                if (!Equals(field, value))
                 {
-                    _isVideoFileExisted = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsVideoFileExisted)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new(nameof(IsVideoPartFileExisted)));
                 }
             }
         }
@@ -26,34 +24,30 @@ namespace ModernFormatConverter.Models
         /// <summary>
         /// 视频文件部分
         /// </summary>
-        private VideoMixedFlowFileModel _videoFile;
-
-        internal VideoMixedFlowFileModel VideoFile
+        internal VideoMixedFlowVideoPartModel VideoPartFile
         {
-            get { return _videoFile; }
+            get;
 
             set
             {
-                if (!Equals(_videoFile, value))
+                if (!Equals(field, value))
                 {
-                    _videoFile = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoFile)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new(nameof(VideoPartFile)));
                 }
             }
         }
 
-        private bool _isAudioFileExisted;
-
-        internal bool IsAudioFileExisted
+        internal bool IsAudioPartFileExisted
         {
-            get { return _isAudioFileExisted; }
+            get;
 
             set
             {
-                if (!Equals(_isAudioFileExisted, value))
+                if (!Equals(field, value))
                 {
-                    _isAudioFileExisted = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsAudioFileExisted)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new(nameof(IsAudioPartFileExisted)));
                 }
             }
         }
@@ -61,34 +55,30 @@ namespace ModernFormatConverter.Models
         /// <summary>
         /// 音频文件部分
         /// </summary>
-        private VideoMixedFlowFileModel _audioFile;
-
-        internal VideoMixedFlowFileModel AudioFile
+        internal VideoMixedFlowAudioPartModel AudioPartFile
         {
-            get { return _audioFile; }
+            get;
 
             set
             {
-                if (!Equals(_audioFile, value))
+                if (!Equals(field, value))
                 {
-                    _audioFile = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AudioFile)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new(nameof(AudioPartFile)));
                 }
             }
         }
 
-        private bool _isSubtitleFileExisted;
-
-        internal bool IsSubtitleFileExisted
+        internal bool IsSubtitlePartFileExisted
         {
-            get { return _isSubtitleFileExisted; }
+            get;
 
             set
             {
-                if (!Equals(_isSubtitleFileExisted, value))
+                if (!Equals(field, value))
                 {
-                    _isSubtitleFileExisted = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSubtitleFileExisted)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new(nameof(IsSubtitlePartFileExisted)));
                 }
             }
         }
@@ -96,18 +86,16 @@ namespace ModernFormatConverter.Models
         /// <summary>
         /// 字幕文件部分
         /// </summary>
-        private VideoMixedFlowFileModel _subtitleFile;
-
-        internal VideoMixedFlowFileModel SubtitleFile
+        internal VideoMixedFlowSubtitlePartModel SubtitlePartFile
         {
-            get { return _subtitleFile; }
+            get;
 
             set
             {
-                if (!Equals(_subtitleFile, value))
+                if (!Equals(field, value))
                 {
-                    _subtitleFile = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SubtitleFile)));
+                    field = value;
+                    PropertyChanged?.Invoke(this, new(nameof(SubtitlePartFile)));
                 }
             }
         }

@@ -11,6 +11,8 @@ using ModernFormatConverter.WindowsAPI.ComTypes;
 using ModernFormatConverter.WindowsAPI.PInvoke.MediaInfo;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
@@ -34,8 +36,11 @@ namespace ModernFormatConverter.Views.Pages
     /// </summary>
     internal sealed partial class VideoListPage : Page, INotifyPropertyChanged
     {
+        #region 第一部分：常量、资源与状态字段
+
         private readonly string NoFolderString = ResourceService.VideoListResource.GetString("NoFolder");
-        private readonly string NoMultiFileString = ResourceService.VideoListResource.GetString("NoMultiFileString");
+        private readonly string NoMultiFileString = ResourceService.VideoListResource.GetString("NoMultiFile");
+        private readonly string NotSupportString = ResourceService.VideoListResource.GetString("NotSupport");
         private readonly string SelectFileString = ResourceService.VideoListResource.GetString("SelectFile");
         private readonly string SelectFolderString = ResourceService.VideoListResource.GetString("SelectFolder");
         private readonly string VideoConcatString = ResourceService.VideoListResource.GetString("VideoConcat");
@@ -52,22 +57,15 @@ namespace ModernFormatConverter.Views.Pages
         private readonly string VideoSeparationDragOverContentString = ResourceService.VideoListResource.GetString("VideoSeparationDragOverContent");
         private readonly SynchronizationContext synchronizationContext = SynchronizationContext.Current;
         private readonly global::Windows.UI.Color accentColor = (global::Windows.UI.Color)Microsoft.UI.Xaml.Application.Current.Resources["SystemAccentColor"];
+        private VideoConversionOutputConfigurationModel initialVideoConversionOutputConfiguration;
+        private VideoExportPictureOutputConfigurationModel initialVideoExportPictureOutputConfiguration;
+        private VideoEditModel initialVideoEdit;
 
-        internal int SelectedIndex
-        {
-            get;
+        #endregion 第一部分：常量、资源与状态字段
 
-            set
-            {
-                if (!Equals(field, value))
-                {
-                    field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectorBarItem)));
-                }
-            }
-        }
+        #region 第二部分：属性、集合与事件
 
-        internal VideoConversionTypeModel SelectedConversionType
+        private VideoConversionTypeModel SelectedConversionType
         {
             get;
 
@@ -81,7 +79,7 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        internal bool IsGettingFileInformation
+        private bool IsGettingFileInformation
         {
             get;
 
@@ -95,7 +93,7 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        internal string SelectedSortRule
+        private string SelectedSortRule
         {
             get;
 
@@ -109,7 +107,7 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        internal bool SortWay
+        private bool SortWay
         {
             get;
 
@@ -123,178 +121,75 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        internal List<string> SortRuleList { get; } = ["NotSort", "SortByFileName", "SortByFileSize", "SortByDuration"];
+        private VideoConcatModel VideoConcat { get; set; }
 
-        internal WinRTObservableCollection<VideoConversionTypeModel> VideoConversionTypeCollection { get; } = [];
+        private VideoMixedFlowModel VideoMixedFlow { get; set; }
+
+        private StringCollection SortRuleCollection { get; } = ["NotSort", "SortByFileName", "SortByFileSize", "SortByDuration"];
+
+        private List<VideoConversionTypeModel> VideoConversionTypeTabList { get; } = [];
+
+        private WinRTObservableCollection<VideoFormatConversionModel> VideoFormatConversionCollection { get; } = [];
+
+        private WinRTObservableCollection<VideoSeparationModel> VideoSeparationCollection { get; } = [];
+
+        private WinRTObservableCollection<VideoExportPictureModel> VideoExportPictureCollection { get; } = [];
 
         public event PropertyChangedEventHandler PropertyChanged;
 
+        #endregion 第二部分：属性、集合与事件
+
+        #region 第三部分：构造函数
+
         internal VideoListPage()
         {
-            VideoConversionTypeCollection.Add(new VideoConversionTypeModel
-            {
-                VideoConversionType = VideoFormatConversionString,
-                VideoConversionIcon = new FontIconSource() { Glyph = "\uE895" },
-                VideoConversionTypeKind = VideoConversionTypeKind.VideoFormatConversion,
-                VideoFormatConversion = new()
-            });
-            VideoConversionTypeCollection.Add(new VideoConversionTypeModel
-            {
-                VideoConversionType = VideoConcatString,
-                VideoConversionIcon = new FontIconSource() { Glyph = "\uEA3C" },
-                VideoConversionTypeKind = VideoConversionTypeKind.VideoConcat,
-                VideoConcat = new()
-                {
-                    VideoConversionOutputConfiguration = new()
-                    {
-                        FormatConversionType = "MP4",
-                        SizeLimitation = "Copy",
-                        VideoEncoding = "None",
-                        ScreenSize = "DefaultSize",
-                        VideoBitRate = "Default",
-                        CRF = -1,
-                        GPU = "None",
-                        FramePerSecond = "Default",
-                        AspectRatio = "Default",
-                        SecondaryEncoding = false,
-                        KeyFrameInterval = "Default",
-                        DeInterlace = false,
-                        SpeedPlayback = 1.0,
-                        ReverseVideo = false,
-                        Rotation = System.Windows.Media.Imaging.Rotation.Rotate0,
-                        MirrorReversal = false,
-                        VideoFadeInEffect = "None",
-                        VideoFadeOutEffect = "None",
-                        OutputFolder = string.Empty,
-
-                        AudioEncoding = "Copy",
-                        SamplingRate = "Default",
-                        AudioBitRate = "Default",
-                        SoundTrack = "Default",
-                        CloseSoundEffect = false,
-                        Volume = "100%",
-                        PreserveAllSourceInputAudioStream = false,
-                        AudioFadeInEffect = "None",
-                        AudioFadeOutEffect = "None",
-                        Echo = false,
-                        DeNoise = false,
-                        Reverse = false,
-
-                        PreserveAllSourceInputSubtitleStream = false,
-                        AdditionalSubtitlePath = string.Empty,
-                        SubtitleNestType = "Default",
-                        FontName = SystemFonts.DefaultFont.Name,
-                        FontSize = 1,
-                        FontColor = accentColor,
-                        FontBorderStyle = "BorderAndShadow",
-                        CounterLineSize = 0,
-                        CounterLineColor = accentColor,
-                        ShadowSize = 0
-                    }
-                }
-            });
-            VideoConversionTypeCollection.Add(new VideoConversionTypeModel
-            {
-                VideoConversionType = VideoMixedFlowString,
-                VideoConversionIcon = new FontIconSource() { Glyph = "\uE8B1" },
-                VideoConversionTypeKind = VideoConversionTypeKind.VideoMixedFlow,
-                VideoMixedFlow = new()
-                {
-                    VideoConversionOutputConfiguration = new()
-                    {
-                        FormatConversionType = "MP4",
-                        SizeLimitation = "Copy",
-                        VideoEncoding = "None",
-                        ScreenSize = "DefaultSize",
-                        VideoBitRate = "Default",
-                        CRF = -1,
-                        GPU = "None",
-                        FramePerSecond = "Default",
-                        AspectRatio = "Default",
-                        SecondaryEncoding = false,
-                        KeyFrameInterval = "Default",
-                        DeInterlace = false,
-                        SpeedPlayback = 1.0,
-                        ReverseVideo = false,
-                        Rotation = System.Windows.Media.Imaging.Rotation.Rotate0,
-                        MirrorReversal = false,
-                        VideoFadeInEffect = "None",
-                        VideoFadeOutEffect = "None",
-                        OutputFolder = string.Empty,
-
-                        AudioEncoding = "Copy",
-                        SamplingRate = "Default",
-                        AudioBitRate = "Default",
-                        SoundTrack = "Default",
-                        CloseSoundEffect = false,
-                        Volume = "100%",
-                        PreserveAllSourceInputAudioStream = false,
-                        AudioFadeInEffect = "None",
-                        AudioFadeOutEffect = "None",
-                        Echo = false,
-                        DeNoise = false,
-                        Reverse = false,
-
-                        PreserveAllSourceInputSubtitleStream = false,
-                        AdditionalSubtitlePath = string.Empty,
-                        SubtitleNestType = "Default",
-                        FontName = SystemFonts.DefaultFont.Name,
-                        FontSize = 1,
-                        FontColor = accentColor,
-                        FontBorderStyle = "BorderAndShadow",
-                        CounterLineSize = 0,
-                        CounterLineColor = accentColor,
-                        ShadowSize = 0
-                    }
-                }
-            });
-            VideoConversionTypeCollection.Add(new VideoConversionTypeModel
-            {
-                VideoConversionType = VideoSeparationString,
-                VideoConversionIcon = new FontIconSource() { Glyph = "\uE740" },
-                VideoConversionTypeKind = VideoConversionTypeKind.VideoSeparation,
-                VideoSeparation = new()
-            });
-            VideoConversionTypeCollection.Add(new VideoConversionTypeModel
-            {
-                VideoConversionType = VideoExportPictureString,
-                VideoConversionIcon = new FontIconSource() { Glyph = "\uE91B" },
-                VideoConversionTypeKind = VideoConversionTypeKind.VideoExportPicture,
-                VideoExportPicture = new()
-            });
             InitializeComponent();
-            SelectedIndex = 0;
-            SelectedConversionType = VideoConversionTypeCollection[0];
-            SelectedSortRule = SortRuleList[0];
-            SortWay = true;
+            InitializeData();
         }
 
-        #region 第一部分：ExecuteCommand 命令调用时挂载的事件
+        #endregion 第三部分：构造函数
+
+        #region 第四部分：命令调用处理
 
         /// <summary>
         /// 移除选中项
         /// </summary>
         private void OnRemoveExecuteRequested(object sender, ExecuteRequestedEventArgs args)
         {
-            // 视频格式转换
-            if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoFormatConversion)
+            if (SelectedConversionType is not null)
             {
-                SelectedConversionType.VideoFormatConversion.VideoFormatConversionFileCollection.Remove(args.Parameter as VideoFormatConversionFileModel);
-            }
-            // 视频合并
-            else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoConcat)
-            {
-                SelectedConversionType.VideoConcat.VideoConcatFileCollection.Remove(args.Parameter as VideoConcatFileModel);
-            }
-            // 视频分离
-            else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoSeparation)
-            {
-                SelectedConversionType.VideoSeparation.VideoSeparationFileCollection.Remove(args.Parameter as VideoSeparationFileModel);
-            }
-            // 视频导出图片
-            else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoExportPicture)
-            {
-                SelectedConversionType.VideoExportPicture.VideoExportPictureFileCollection.Remove(args.Parameter as VideoExportPictureFileModel);
+                // 视频格式转换
+                if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoFormatConversion)
+                {
+                    if (args.Parameter is VideoFormatConversionModel videoFormatConversion)
+                    {
+                        VideoFormatConversionCollection.Remove(videoFormatConversion);
+                    }
+                }
+                // 视频合并
+                else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoConcat)
+                {
+                    if (args.Parameter is VideoConcatFileInfoModel videoConcatFileInfo && VideoConcat is not null)
+                    {
+                        VideoConcat.VideoConcatFileInfoCollection.Remove(videoConcatFileInfo);
+                    }
+                }
+                // 视频分离
+                else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoSeparation)
+                {
+                    if (args.Parameter is VideoSeparationModel videoSeparation)
+                    {
+                        VideoSeparationCollection.Remove(videoSeparation);
+                    }
+                }
+                // 视频导出图片
+                else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoExportPicture)
+                {
+                    if (args.Parameter is VideoExportPictureModel videoExportPicture)
+                    {
+                        VideoExportPictureCollection.Remove(videoExportPicture);
+                    }
+                }
             }
         }
 
@@ -306,23 +201,23 @@ namespace ModernFormatConverter.Views.Pages
             if (MainWindow.Current.GetFrameContent() is VideoConversionPage videoConversionPage)
             {
                 // 视频格式转换
-                if (args.Parameter is VideoFormatConversionFileModel videoFormatConversionFile && videoFormatConversionFile.VideoConversionOutputConfiguration is not null)
+                if (args.Parameter is VideoFormatConversionModel videoFormatConversion && videoFormatConversion.VideoConversionOutputConfiguration is not null)
                 {
                     videoConversionPage.NavigateTo(videoConversionPage.PageCollection[2], new VideoConversionNavigationParameter()
                     {
                         VideoConversionTypeKind = VideoConversionTypeKind.VideoFormatConversion,
                         IsGlobalSettings = false,
-                        VideoConversionData = videoFormatConversionFile
+                        VideoConversionData = videoFormatConversion
                     }, true);
                 }
                 // 视频导出图片
-                else if (args.Parameter is VideoExportPictureFileModel videoExportPictureFile && videoExportPictureFile.VideoExportPictureOutputConfiguration is not null)
+                else if (args.Parameter is VideoExportPictureModel videoExportPicture && videoExportPicture.VideoExportPictureOutputConfiguration is not null)
                 {
                     videoConversionPage.NavigateTo(videoConversionPage.PageCollection[3], new VideoConversionNavigationParameter()
                     {
                         VideoConversionTypeKind = VideoConversionTypeKind.VideoExportPicture,
                         IsGlobalSettings = false,
-                        VideoConversionData = videoExportPictureFile
+                        VideoConversionData = videoExportPicture
                     }, true);
                 }
             }
@@ -333,15 +228,26 @@ namespace ModernFormatConverter.Views.Pages
         /// </summary>
         private async void OnVideoEditExecuteRequested(object sender, ExecuteRequestedEventArgs args)
         {
-            if (MainWindow.Current.GetFrameContent() is VideoConversionPage videoConversionPage && args.Parameter is VideoFormatConversionFileModel videoFormatConversionFile && videoFormatConversionFile.VideoEdit is not null)
+            if (MainWindow.Current.GetFrameContent() is VideoConversionPage videoConversionPage && args.Parameter is VideoFormatConversionModel videoFormatConversion && videoFormatConversion.VideoEdit is not null)
             {
-                videoConversionPage.NavigateTo(videoConversionPage.PageCollection[1], videoFormatConversionFile, true);
+                videoConversionPage.NavigateTo(videoConversionPage.PageCollection[1], videoFormatConversion, true);
             }
         }
 
-        #endregion 第一部分：ExecuteCommand 命令调用时挂载的事件
+        #endregion 第四部分：命令调用处理
 
-        #region 第二部分：视频转换页面——挂载的事件
+        #region 第五部分：挂载事件处理
+
+        /// <summary>
+        /// 视频转换选择器栏选中项发生变化时触发的事件
+        /// </summary>
+        private async void OnSelectionChanged(object sender, SelectionChangedEventArgs args)
+        {
+            if (sender is TabView tabView && !Equals(SelectedConversionType, tabView.SelectedItem))
+            {
+                SelectedConversionType = tabView.SelectedItem is VideoConversionTypeModel videoConversionType ? videoConversionType : null;
+            }
+        }
 
         /// <summary>
         /// 设置拖动的数据的可视表示形式
@@ -352,59 +258,69 @@ namespace ModernFormatConverter.Views.Pages
 
             try
             {
-                IReadOnlyList<IStorageItem> dragItemsList = await args.DataView.GetStorageItemsAsync();
-                bool containsFolder = dragItemsList.Any(item => item.IsOfType(StorageItemTypes.Folder));
+                if (await GetDragDropSelectedFileCollectionAsync(args.DataView) is ReadOnlyCollection<string> fileCollection && fileCollection.Count > 0)
+                {
+                    bool containsFolder = fileCollection.Any(Directory.Exists);
 
-                if (containsFolder)
+                    if (containsFolder)
+                    {
+                        args.AcceptedOperation = DataPackageOperation.None;
+                        args.DragUIOverride.IsCaptionVisible = true;
+                        args.DragUIOverride.IsContentVisible = false;
+                        args.DragUIOverride.IsGlyphVisible = true;
+                        args.DragUIOverride.Caption = NoFolderString;
+                    }
+                    else
+                    {
+                        if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoFormatConversion)
+                        {
+                            args.AcceptedOperation = DataPackageOperation.Copy;
+                            args.DragUIOverride.IsCaptionVisible = true;
+                            args.DragUIOverride.IsContentVisible = false;
+                            args.DragUIOverride.IsGlyphVisible = true;
+                            args.DragUIOverride.Caption = VideoFormatConversionDragOverContentString;
+                        }
+                        else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoConcat)
+                        {
+                            args.AcceptedOperation = DataPackageOperation.Copy;
+                            args.DragUIOverride.IsCaptionVisible = true;
+                            args.DragUIOverride.IsContentVisible = false;
+                            args.DragUIOverride.IsGlyphVisible = true;
+                            args.DragUIOverride.Caption = VideoConcatDragOverContentString;
+                        }
+                        else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoSeparation)
+                        {
+                            args.AcceptedOperation = DataPackageOperation.Copy;
+                            args.DragUIOverride.IsCaptionVisible = true;
+                            args.DragUIOverride.IsContentVisible = false;
+                            args.DragUIOverride.IsGlyphVisible = true;
+                            args.DragUIOverride.Caption = VideoSeparationDragOverContentString;
+                        }
+                        else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoExportPicture)
+                        {
+                            args.AcceptedOperation = DataPackageOperation.Copy;
+                            args.DragUIOverride.IsCaptionVisible = true;
+                            args.DragUIOverride.IsContentVisible = false;
+                            args.DragUIOverride.IsGlyphVisible = true;
+                            args.DragUIOverride.Caption = VideoExportPictureDragOverContentString;
+                        }
+                        else
+                        {
+                            args.AcceptedOperation = DataPackageOperation.None;
+                            args.DragUIOverride.IsCaptionVisible = true;
+                            args.DragUIOverride.IsContentVisible = false;
+                            args.DragUIOverride.IsGlyphVisible = true;
+                            args.DragUIOverride.Caption = NotSupportString;
+                        }
+                    }
+                }
+                else
                 {
                     args.AcceptedOperation = DataPackageOperation.None;
                     args.DragUIOverride.IsCaptionVisible = true;
                     args.DragUIOverride.IsContentVisible = false;
                     args.DragUIOverride.IsGlyphVisible = true;
-                    args.DragUIOverride.Caption = NoFolderString;
-                }
-                else
-                {
-                    if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoFormatConversion)
-                    {
-                        args.AcceptedOperation = DataPackageOperation.Copy;
-                        args.DragUIOverride.IsCaptionVisible = true;
-                        args.DragUIOverride.IsContentVisible = false;
-                        args.DragUIOverride.IsGlyphVisible = true;
-                        args.DragUIOverride.Caption = VideoFormatConversionDragOverContentString;
-                    }
-                    else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoConcat)
-                    {
-                        args.AcceptedOperation = DataPackageOperation.Copy;
-                        args.DragUIOverride.IsCaptionVisible = true;
-                        args.DragUIOverride.IsContentVisible = false;
-                        args.DragUIOverride.IsGlyphVisible = true;
-                        args.DragUIOverride.Caption = VideoConcatDragOverContentString;
-                    }
-                    else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoSeparation)
-                    {
-                        args.AcceptedOperation = DataPackageOperation.Copy;
-                        args.DragUIOverride.IsCaptionVisible = true;
-                        args.DragUIOverride.IsContentVisible = false;
-                        args.DragUIOverride.IsGlyphVisible = true;
-                        args.DragUIOverride.Caption = VideoSeparationDragOverContentString;
-                    }
-                    else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoExportPicture)
-                    {
-                        args.AcceptedOperation = DataPackageOperation.Copy;
-                        args.DragUIOverride.IsCaptionVisible = true;
-                        args.DragUIOverride.IsContentVisible = false;
-                        args.DragUIOverride.IsGlyphVisible = true;
-                        args.DragUIOverride.Caption = VideoExportPictureDragOverContentString;
-                    }
-                    else
-                    {
-                        args.AcceptedOperation = DataPackageOperation.Copy;
-                        args.DragUIOverride.IsCaptionVisible = false;
-                        args.DragUIOverride.IsContentVisible = false;
-                        args.DragUIOverride.IsGlyphVisible = true;
-                        args.DragUIOverride.Caption = string.Empty;
-                    }
+                    args.DragUIOverride.Caption = NotSupportString;
                 }
             }
             catch (Exception e)
@@ -421,46 +337,178 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 设置拖动的视频混流数据视频部分的可视表示形式
         /// </summary>
-        private async void OnVideoMixedFlowVideoDragEnter(object sender, Microsoft.UI.Xaml.DragEventArgs args)
+        private async void OnVideoMixedFlowVideoPartDragEnter(object sender, Microsoft.UI.Xaml.DragEventArgs args)
         {
             DragOperationDeferral dragOperationDeferral = args.GetDeferral();
 
             try
             {
-                IReadOnlyList<IStorageItem> dragItemsList = await args.DataView.GetStorageItemsAsync();
-                bool containsFolder = dragItemsList.Any(item => item.IsOfType(StorageItemTypes.Folder));
+                if (await GetDragDropSelectedFileCollectionAsync(args.DataView) is ReadOnlyCollection<string> fileCollection && fileCollection.Count > 0)
+                {
+                    bool containsFolder = fileCollection.Any(Directory.Exists);
 
-                if (containsFolder)
-                {
-                    args.AcceptedOperation = DataPackageOperation.None;
-                    args.DragUIOverride.IsCaptionVisible = true;
-                    args.DragUIOverride.IsContentVisible = false;
-                    args.DragUIOverride.IsGlyphVisible = true;
-                    args.DragUIOverride.Caption = NoFolderString;
-                }
-                else
-                {
-                    if (dragItemsList.Count is 1)
-                    {
-                        args.AcceptedOperation = DataPackageOperation.Copy;
-                        args.DragUIOverride.IsCaptionVisible = true;
-                        args.DragUIOverride.IsContentVisible = false;
-                        args.DragUIOverride.IsGlyphVisible = true;
-                        args.DragUIOverride.Caption = VideoMixedFlowVideoDragOverContentString;
-                    }
-                    else
+                    if (containsFolder)
                     {
                         args.AcceptedOperation = DataPackageOperation.None;
                         args.DragUIOverride.IsCaptionVisible = true;
                         args.DragUIOverride.IsContentVisible = false;
                         args.DragUIOverride.IsGlyphVisible = true;
-                        args.DragUIOverride.Caption = NoMultiFileString;
+                        args.DragUIOverride.Caption = NoFolderString;
                     }
+                    else
+                    {
+                        if (fileCollection.Count is 1)
+                        {
+                            args.AcceptedOperation = DataPackageOperation.Copy;
+                            args.DragUIOverride.IsCaptionVisible = true;
+                            args.DragUIOverride.IsContentVisible = false;
+                            args.DragUIOverride.IsGlyphVisible = true;
+                            args.DragUIOverride.Caption = VideoMixedFlowVideoDragOverContentString;
+                        }
+                        else
+                        {
+                            args.AcceptedOperation = DataPackageOperation.None;
+                            args.DragUIOverride.IsCaptionVisible = true;
+                            args.DragUIOverride.IsContentVisible = false;
+                            args.DragUIOverride.IsGlyphVisible = true;
+                            args.DragUIOverride.Caption = NoMultiFileString;
+                        }
+                    }
+                }
+                else
+                {
+                    args.AcceptedOperation = DataPackageOperation.None;
+                    args.DragUIOverride.IsCaptionVisible = true;
+                    args.DragUIOverride.IsContentVisible = false;
+                    args.DragUIOverride.IsGlyphVisible = true;
+                    args.DragUIOverride.Caption = NotSupportString;
                 }
             }
             catch (Exception e)
             {
-                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(VideoListPage), nameof(OnVideoMixedFlowVideoDragEnter), 1, e);
+                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(VideoListPage), nameof(OnVideoMixedFlowVideoPartDragEnter), 1, e);
+            }
+            finally
+            {
+                args.Handled = true;
+                dragOperationDeferral.Complete();
+            }
+        }
+
+        /// <summary>
+        /// 设置拖动的视频混流数据音频部分的可视表示形式
+        /// </summary>
+        private async void OnVideoMixedFlowAudioPartDragEnter(object sender, Microsoft.UI.Xaml.DragEventArgs args)
+        {
+            DragOperationDeferral dragOperationDeferral = args.GetDeferral();
+
+            try
+            {
+                if (await GetDragDropSelectedFileCollectionAsync(args.DataView) is ReadOnlyCollection<string> fileCollection && fileCollection.Count > 0)
+                {
+                    bool containsFolder = fileCollection.Any(Directory.Exists);
+
+                    if (containsFolder)
+                    {
+                        args.AcceptedOperation = DataPackageOperation.None;
+                        args.DragUIOverride.IsCaptionVisible = true;
+                        args.DragUIOverride.IsContentVisible = false;
+                        args.DragUIOverride.IsGlyphVisible = true;
+                        args.DragUIOverride.Caption = NoFolderString;
+                    }
+                    else
+                    {
+                        if (fileCollection.Count is 1)
+                        {
+                            args.AcceptedOperation = DataPackageOperation.Copy;
+                            args.DragUIOverride.IsCaptionVisible = true;
+                            args.DragUIOverride.IsContentVisible = false;
+                            args.DragUIOverride.IsGlyphVisible = true;
+                            args.DragUIOverride.Caption = VideoMixedFlowAudioDragOverContentString;
+                        }
+                        else
+                        {
+                            args.AcceptedOperation = DataPackageOperation.None;
+                            args.DragUIOverride.IsCaptionVisible = true;
+                            args.DragUIOverride.IsContentVisible = false;
+                            args.DragUIOverride.IsGlyphVisible = true;
+                            args.DragUIOverride.Caption = NoMultiFileString;
+                        }
+                    }
+                }
+                else
+                {
+                    args.AcceptedOperation = DataPackageOperation.None;
+                    args.DragUIOverride.IsCaptionVisible = true;
+                    args.DragUIOverride.IsContentVisible = false;
+                    args.DragUIOverride.IsGlyphVisible = true;
+                    args.DragUIOverride.Caption = NotSupportString;
+                }
+            }
+            catch (Exception e)
+            {
+                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(VideoListPage), nameof(OnVideoMixedFlowAudioPartDragEnter), 1, e);
+            }
+            finally
+            {
+                args.Handled = true;
+                dragOperationDeferral.Complete();
+            }
+        }
+
+        /// <summary>
+        /// 设置拖动的视频混流数据字幕部分的可视表示形式
+        /// </summary>
+        private async void OnVideoMixedFlowSubtitlePartDragEnter(object sender, Microsoft.UI.Xaml.DragEventArgs args)
+        {
+            DragOperationDeferral dragOperationDeferral = args.GetDeferral();
+
+            try
+            {
+                if (await GetDragDropSelectedFileCollectionAsync(args.DataView) is ReadOnlyCollection<string> fileCollection && fileCollection.Count > 0)
+                {
+                    bool containsFolder = fileCollection.Any(Directory.Exists);
+
+                    if (containsFolder)
+                    {
+                        args.AcceptedOperation = DataPackageOperation.None;
+                        args.DragUIOverride.IsCaptionVisible = true;
+                        args.DragUIOverride.IsContentVisible = false;
+                        args.DragUIOverride.IsGlyphVisible = true;
+                        args.DragUIOverride.Caption = NoFolderString;
+                    }
+                    else
+                    {
+                        if (fileCollection.Count is 1)
+                        {
+                            args.AcceptedOperation = DataPackageOperation.Copy;
+                            args.DragUIOverride.IsCaptionVisible = true;
+                            args.DragUIOverride.IsContentVisible = false;
+                            args.DragUIOverride.IsGlyphVisible = true;
+                            args.DragUIOverride.Caption = VideoMixedFlowSubtitleDragOverContentString;
+                        }
+                        else
+                        {
+                            args.AcceptedOperation = DataPackageOperation.None;
+                            args.DragUIOverride.IsCaptionVisible = true;
+                            args.DragUIOverride.IsContentVisible = false;
+                            args.DragUIOverride.IsGlyphVisible = true;
+                            args.DragUIOverride.Caption = NoMultiFileString;
+                        }
+                    }
+                }
+                else
+                {
+                    args.AcceptedOperation = DataPackageOperation.None;
+                    args.DragUIOverride.IsCaptionVisible = true;
+                    args.DragUIOverride.IsContentVisible = false;
+                    args.DragUIOverride.IsGlyphVisible = true;
+                    args.DragUIOverride.Caption = NotSupportString;
+                }
+            }
+            catch (Exception e)
+            {
+                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(VideoListPage), nameof(OnVideoMixedFlowSubtitlePartDragEnter), 1, e);
             }
             finally
             {
@@ -479,41 +527,12 @@ namespace ModernFormatConverter.Views.Pages
                 IsGettingFileInformation = true;
                 UpdateAnimatedVisualState(true);
                 DragOperationDeferral dragOperationDeferral = args.GetDeferral();
-                List<string> fileList = null;
-
-                try
+                ReadOnlyCollection<string> fileCollection = await GetDragDropSelectedFileCollectionAsync(args.DataView);
+                args.Handled = true;
+                dragOperationDeferral.Complete();
+                if (fileCollection is not null && fileCollection.Count > 0)
                 {
-                    DataPackageView dataPackageView = args.DataView;
-                    fileList = await Task.Run(async () =>
-                    {
-                        try
-                        {
-                            if (dataPackageView.Contains(StandardDataFormats.StorageItems))
-                            {
-                                IReadOnlyList<IStorageItem> storeageItem = await dataPackageView.GetStorageItemsAsync();
-                                return storeageItem.Select(item => item.Path).ToList();
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(VideoListPage), nameof(OnVideoListDrop), 1, e);
-                        }
-
-                        return null;
-                    });
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(VideoListPage), nameof(OnVideoListDrop), 2, e);
-                }
-                finally
-                {
-                    dragOperationDeferral.Complete();
-                }
-
-                if (fileList is not null && fileList.Count > 0)
-                {
-                    await AddVideoDataAsync(fileList);
+                    await AddVideoDataAsync(SelectedConversionType.VideoConversionTypeKind, fileCollection);
                 }
                 IsGettingFileInformation = false;
                 UpdateAnimatedVisualState(false);
@@ -523,7 +542,7 @@ namespace ModernFormatConverter.Views.Pages
         /// <summary>
         /// 拖动文件完成后获取视频混流——视频部分文件信息
         /// </summary>
-        private async void OnVideoMixedFlowVideoDrop(object sender, Microsoft.UI.Xaml.DragEventArgs args)
+        private async void OnVideoMixedFlowVideoPartDrop(object sender, Microsoft.UI.Xaml.DragEventArgs args)
         {
             if (!IsGettingFileInformation)
             {
@@ -531,141 +550,35 @@ namespace ModernFormatConverter.Views.Pages
                 UpdateAnimatedVisualState(true);
                 DragOperationDeferral dragOperationDeferral = args.GetDeferral();
                 string filePath = string.Empty;
-
-                try
+                ReadOnlyCollection<string> fileCollection = await GetDragDropSelectedFileCollectionAsync(args.DataView);
+                args.Handled = true;
+                dragOperationDeferral.Complete();
+                if (fileCollection is not null && fileCollection.Count is 1)
                 {
-                    DataPackageView dataPackageView = args.DataView;
-                    IReadOnlyList<IStorageItem> filesList = await Task.Run(async () =>
-                    {
-                        try
-                        {
-                            if (dataPackageView.Contains(StandardDataFormats.StorageItems))
-                            {
-                                return await dataPackageView.GetStorageItemsAsync();
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(OnVideoMixedFlowVideoDrop), 1, e);
-                        }
-
-                        return null;
-                    });
-
-                    if (filesList is not null && filesList.Count is 1)
-                    {
-                        filePath = filesList[0].Path;
-                    }
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(VideoListPage), nameof(OnVideoMixedFlowVideoDrop), 2, e);
-                }
-                finally
-                {
-                    dragOperationDeferral.Complete();
+                    filePath = fileCollection[0];
                 }
 
                 if (File.Exists(filePath))
                 {
-                    if (await Task.Run(() => { return GetFileInformation(filePath, StreamKind.Video); }) is VideoMixedFlowFileModel videoMixedFlowFile)
+                    if (await GetFileInformationAsync(SelectedConversionType.VideoConversionTypeKind, filePath, VideoMixedFlowKind.Video) is VideoMixedFlowVideoPartModel videoMixedFlowVideoPartFile)
                     {
-                        SelectedConversionType.VideoMixedFlow.VideoFile = videoMixedFlowFile;
-                        SelectedConversionType.VideoMixedFlow.IsVideoFileExisted = true;
+                        VideoMixedFlow.VideoPartFile = videoMixedFlowVideoPartFile;
+                        VideoMixedFlow.IsVideoPartFileExisted = true;
                     }
-                    if (Equals(SelectedConversionType.VideoConversionTypeKind, VideoConversionTypeKind.VideoMixedFlow) && SelectedConversionType.VideoMixedFlow.VideoFile.FileThumbnailSource is null)
+                    if (Equals(SelectedConversionType.VideoConversionTypeKind, VideoConversionTypeKind.VideoMixedFlow) && VideoMixedFlow.VideoPartFile.FileThumbnailSource is null)
                     {
-                        SelectedConversionType.VideoMixedFlow.VideoFile.FileThumbnailSource = GetThumbnail(filePath);
+                        VideoMixedFlow.VideoPartFile.FileThumbnailSource = GetThumbnail(filePath);
                     }
                 }
                 IsGettingFileInformation = false;
                 UpdateAnimatedVisualState(false);
-            }
-        }
-
-        /// <summary>
-        /// 视频转换选择器栏选中项发生变化时触发的事件
-        /// </summary>
-        private async void OnSelectionChanged(object sender, SelectionChangedEventArgs args)
-        {
-            if (sender is TabView tabView && !Equals(SelectedIndex, tabView.SelectedIndex))
-            {
-                SelectedIndex = tabView.SelectedIndex;
-            }
-
-            if (SelectedIndex >= 0 && SelectedIndex < VideoConversionTypeCollection.Count)
-            {
-                SelectedConversionType = VideoConversionTypeCollection[SelectedIndex];
-            }
-        }
-
-        /// <summary>
-        /// 移除视频混流——视频部分文件
-        /// </summary>
-        private void OnRemoveVideoMixedFlowVideoFileClicked(object sender, RoutedEventArgs args)
-        {
-            if (SelectedConversionType.VideoMixedFlow is not null)
-            {
-                SelectedConversionType.VideoMixedFlow.VideoFile = null;
-                SelectedConversionType.VideoMixedFlow.IsVideoFileExisted = false;
-            }
-        }
-
-        /// <summary>
-        /// 设置拖动的视频混流数据音频部分的可视表示形式
-        /// </summary>
-        private async void OnVideoMixedFlowAudioDragEnter(object sender, Microsoft.UI.Xaml.DragEventArgs args)
-        {
-            DragOperationDeferral dragOperationDeferral = args.GetDeferral();
-
-            try
-            {
-                IReadOnlyList<IStorageItem> dragItemsList = await args.DataView.GetStorageItemsAsync();
-                bool containsFolder = dragItemsList.Any(item => item.IsOfType(StorageItemTypes.Folder));
-
-                if (containsFolder)
-                {
-                    args.AcceptedOperation = DataPackageOperation.None;
-                    args.DragUIOverride.IsCaptionVisible = true;
-                    args.DragUIOverride.IsContentVisible = false;
-                    args.DragUIOverride.IsGlyphVisible = true;
-                    args.DragUIOverride.Caption = NoFolderString;
-                }
-                else
-                {
-                    if (dragItemsList.Count is 1)
-                    {
-                        args.AcceptedOperation = DataPackageOperation.Copy;
-                        args.DragUIOverride.IsCaptionVisible = true;
-                        args.DragUIOverride.IsContentVisible = false;
-                        args.DragUIOverride.IsGlyphVisible = true;
-                        args.DragUIOverride.Caption = VideoMixedFlowAudioDragOverContentString;
-                    }
-                    else
-                    {
-                        args.AcceptedOperation = DataPackageOperation.None;
-                        args.DragUIOverride.IsCaptionVisible = true;
-                        args.DragUIOverride.IsContentVisible = false;
-                        args.DragUIOverride.IsGlyphVisible = true;
-                        args.DragUIOverride.Caption = NoMultiFileString;
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(VideoListPage), nameof(OnVideoMixedFlowAudioDragEnter), 1, e);
-            }
-            finally
-            {
-                args.Handled = true;
-                dragOperationDeferral.Complete();
             }
         }
 
         /// <summary>
         /// 拖动文件完成后获取视频混流——音频部分文件信息
         /// </summary>
-        private async void OnVideoMixedFlowAudioDrop(object sender, Microsoft.UI.Xaml.DragEventArgs args)
+        private async void OnVideoMixedFlowAudioPartDrop(object sender, Microsoft.UI.Xaml.DragEventArgs args)
         {
             if (!IsGettingFileInformation)
             {
@@ -673,125 +586,35 @@ namespace ModernFormatConverter.Views.Pages
                 UpdateAnimatedVisualState(true);
                 DragOperationDeferral dragOperationDeferral = args.GetDeferral();
                 string filePath = string.Empty;
-
-                try
+                ReadOnlyCollection<string> fileCollection = await GetDragDropSelectedFileCollectionAsync(args.DataView);
+                args.Handled = true;
+                dragOperationDeferral.Complete();
+                if (fileCollection is not null && fileCollection.Count is 1)
                 {
-                    DataPackageView dataPackageView = args.DataView;
-                    IReadOnlyList<IStorageItem> filesList = await Task.Run(async () =>
-                    {
-                        try
-                        {
-                            if (dataPackageView.Contains(StandardDataFormats.StorageItems))
-                            {
-                                return await dataPackageView.GetStorageItemsAsync();
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(OnVideoMixedFlowAudioDrop), 1, e);
-                        }
-
-                        return null;
-                    });
-
-                    if (filesList is not null && filesList.Count is 1)
-                    {
-                        filePath = filesList[0].Path;
-                    }
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(VideoListPage), nameof(OnVideoMixedFlowAudioDrop), 2, e);
-                }
-                finally
-                {
-                    dragOperationDeferral.Complete();
+                    filePath = fileCollection[0];
                 }
 
                 if (File.Exists(filePath))
                 {
-                    if (await Task.Run(() => { return GetFileInformation(filePath, StreamKind.Audio); }) is VideoMixedFlowFileModel videoMixedFlowFile)
+                    if (await GetFileInformationAsync(SelectedConversionType.VideoConversionTypeKind, filePath, VideoMixedFlowKind.Audio) is VideoMixedFlowAudioPartModel videoMixedFlowAudioPartFile)
                     {
-                        SelectedConversionType.VideoMixedFlow.AudioFile = videoMixedFlowFile;
-                        SelectedConversionType.VideoMixedFlow.IsAudioFileExisted = true;
+                        VideoMixedFlow.AudioPartFile = videoMixedFlowAudioPartFile;
+                        VideoMixedFlow.IsAudioPartFileExisted = true;
                     }
-                    if (Equals(SelectedConversionType.VideoConversionTypeKind, VideoConversionTypeKind.VideoMixedFlow) && SelectedConversionType.VideoMixedFlow.AudioFile.FileThumbnailSource is null)
+                    if (Equals(SelectedConversionType.VideoConversionTypeKind, VideoConversionTypeKind.VideoMixedFlow) && VideoMixedFlow.AudioPartFile.FileThumbnailSource is null)
                     {
-                        SelectedConversionType.VideoMixedFlow.AudioFile.FileThumbnailSource = GetThumbnail(filePath);
+                        VideoMixedFlow.AudioPartFile.FileThumbnailSource = GetThumbnail(filePath);
                     }
                 }
                 IsGettingFileInformation = false;
                 UpdateAnimatedVisualState(false);
-            }
-        }
-
-        /// <summary>
-        /// 移除视频混流——音频部分文件
-        /// </summary>
-        private void OnRemoveVideoMixedFlowAudioFileClicked(object sender, RoutedEventArgs args)
-        {
-            if (SelectedConversionType.VideoMixedFlow is not null)
-            {
-                SelectedConversionType.VideoMixedFlow.AudioFile = null;
-                SelectedConversionType.VideoMixedFlow.IsAudioFileExisted = false;
-            }
-        }
-
-        /// <summary>
-        /// 设置拖动的视频混流数据字幕部分的可视表示形式
-        /// </summary>
-        private async void OnVideoMixedFlowSubtitleDragEnter(object sender, Microsoft.UI.Xaml.DragEventArgs args)
-        {
-            DragOperationDeferral dragOperationDeferral = args.GetDeferral();
-
-            try
-            {
-                IReadOnlyList<IStorageItem> dragItemsList = await args.DataView.GetStorageItemsAsync();
-                bool containsFolder = dragItemsList.Any(item => item.IsOfType(StorageItemTypes.Folder));
-
-                if (containsFolder)
-                {
-                    args.AcceptedOperation = DataPackageOperation.None;
-                    args.DragUIOverride.IsCaptionVisible = true;
-                    args.DragUIOverride.IsContentVisible = false;
-                    args.DragUIOverride.IsGlyphVisible = true;
-                    args.DragUIOverride.Caption = NoFolderString;
-                }
-                else
-                {
-                    if (dragItemsList.Count is 1)
-                    {
-                        args.AcceptedOperation = DataPackageOperation.Copy;
-                        args.DragUIOverride.IsCaptionVisible = true;
-                        args.DragUIOverride.IsContentVisible = false;
-                        args.DragUIOverride.IsGlyphVisible = true;
-                        args.DragUIOverride.Caption = VideoMixedFlowSubtitleDragOverContentString;
-                    }
-                    else
-                    {
-                        args.AcceptedOperation = DataPackageOperation.None;
-                        args.DragUIOverride.IsCaptionVisible = true;
-                        args.DragUIOverride.IsContentVisible = false;
-                        args.DragUIOverride.IsGlyphVisible = true;
-                        args.DragUIOverride.Caption = NoMultiFileString;
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(VideoListPage), nameof(OnVideoMixedFlowVideoDragEnter), 1, e);
-            }
-            finally
-            {
-                args.Handled = true;
-                dragOperationDeferral.Complete();
             }
         }
 
         /// <summary>
         /// 拖动文件完成后获取视频混流——字幕部分文件信息
         /// </summary>
-        private async void OnVideoMixedFlowSubtitleDrop(object sender, Microsoft.UI.Xaml.DragEventArgs args)
+        private async void OnVideoMixedFlowSubtitlePartDrop(object sender, Microsoft.UI.Xaml.DragEventArgs args)
         {
             if (!IsGettingFileInformation)
             {
@@ -799,51 +622,24 @@ namespace ModernFormatConverter.Views.Pages
                 UpdateAnimatedVisualState(true);
                 DragOperationDeferral dragOperationDeferral = args.GetDeferral();
                 string filePath = string.Empty;
-
-                try
+                ReadOnlyCollection<string> fileCollection = await GetDragDropSelectedFileCollectionAsync(args.DataView);
+                args.Handled = true;
+                dragOperationDeferral.Complete();
+                if (fileCollection is not null && fileCollection.Count is 1)
                 {
-                    DataPackageView dataPackageView = args.DataView;
-                    IReadOnlyList<IStorageItem> filesList = await Task.Run(async () =>
-                    {
-                        try
-                        {
-                            if (dataPackageView.Contains(StandardDataFormats.StorageItems))
-                            {
-                                return await dataPackageView.GetStorageItemsAsync();
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(FileInformationPage), nameof(OnVideoMixedFlowSubtitleDrop), 1, e);
-                        }
-
-                        return null;
-                    });
-
-                    if (filesList is not null && filesList.Count is 1)
-                    {
-                        filePath = filesList[0].Path;
-                    }
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(VideoListPage), nameof(OnVideoMixedFlowSubtitleDrop), 2, e);
-                }
-                finally
-                {
-                    dragOperationDeferral.Complete();
+                    filePath = fileCollection[0];
                 }
 
                 if (File.Exists(filePath))
                 {
-                    if (await Task.Run(() => { return GetFileInformation(filePath); }) is VideoMixedFlowFileModel videoMixedFlowFile)
+                    if (await GetFileInformationAsync(SelectedConversionType.VideoConversionTypeKind, filePath, VideoMixedFlowKind.Subtitle) is VideoMixedFlowSubtitlePartModel videoMixedFlowSubtitlePartFile)
                     {
-                        SelectedConversionType.VideoMixedFlow.SubtitleFile = videoMixedFlowFile;
-                        SelectedConversionType.VideoMixedFlow.IsSubtitleFileExisted = true;
+                        VideoMixedFlow.SubtitlePartFile = videoMixedFlowSubtitlePartFile;
+                        VideoMixedFlow.IsSubtitlePartFileExisted = true;
                     }
-                    if (Equals(SelectedConversionType.VideoConversionTypeKind, VideoConversionTypeKind.VideoMixedFlow) && SelectedConversionType.VideoMixedFlow.SubtitleFile.FileThumbnailSource is null)
+                    if (Equals(SelectedConversionType.VideoConversionTypeKind, VideoConversionTypeKind.VideoMixedFlow) && VideoMixedFlow.SubtitlePartFile.FileThumbnailSource is null)
                     {
-                        SelectedConversionType.VideoMixedFlow.SubtitleFile.FileThumbnailSource = GetThumbnail(filePath);
+                        VideoMixedFlow.SubtitlePartFile.FileThumbnailSource = GetThumbnail(filePath);
                     }
                 }
                 IsGettingFileInformation = false;
@@ -852,14 +648,38 @@ namespace ModernFormatConverter.Views.Pages
         }
 
         /// <summary>
+        /// 移除视频混流——视频部分文件
+        /// </summary>
+        private void OnRemoveVideoMixedFlowVideoPartClicked(object sender, RoutedEventArgs args)
+        {
+            if (VideoMixedFlow is not null)
+            {
+                VideoMixedFlow.VideoPartFile = null;
+                VideoMixedFlow.IsVideoPartFileExisted = false;
+            }
+        }
+
+        /// <summary>
+        /// 移除视频混流——音频部分文件
+        /// </summary>
+        private void OnRemoveVideoMixedFlowAudioPartClicked(object sender, RoutedEventArgs args)
+        {
+            if (VideoMixedFlow is not null)
+            {
+                VideoMixedFlow.AudioPartFile = null;
+                VideoMixedFlow.IsAudioPartFileExisted = false;
+            }
+        }
+
+        /// <summary>
         /// 移除视频混流——字幕部分文件
         /// </summary>
-        private void OnRemoveVideoMixedFlowSubtitleFileClicked(object sender, RoutedEventArgs args)
+        private void OnRemoveVideoMixedFlowSubtitlePartClicked(object sender, RoutedEventArgs args)
         {
-            if (SelectedConversionType.VideoMixedFlow is not null)
+            if (VideoMixedFlow is not null)
             {
-                SelectedConversionType.VideoMixedFlow.SubtitleFile = null;
-                SelectedConversionType.VideoMixedFlow.IsSubtitleFileExisted = false;
+                VideoMixedFlow.SubtitlePartFile = null;
+                VideoMixedFlow.IsSubtitlePartFileExisted = false;
             }
         }
 
@@ -868,14 +688,14 @@ namespace ModernFormatConverter.Views.Pages
         /// </summary>
         private async void OnSortRuleClicked(object sender, RoutedEventArgs args)
         {
-            if (sender is RadioMenuFlyoutItem radioMenuFlyoutItem && radioMenuFlyoutItem.Tag is not null)
+            if (sender is RadioMenuFlyoutItem radioMenuFlyoutItem && radioMenuFlyoutItem.Tag is int sortRuleIndex && sortRuleIndex >= 0 && sortRuleIndex < SortRuleCollection.Count)
             {
-                SelectedSortRule = Convert.ToString(radioMenuFlyoutItem.Tag);
+                SelectedSortRule = SortRuleCollection[sortRuleIndex];
                 if (!IsGettingFileInformation)
                 {
                     IsGettingFileInformation = true;
                     UpdateAnimatedVisualState(true);
-                    await SortDataAsync();
+                    await UpdateVideoDataAsync(SelectedConversionType.VideoConversionTypeKind, null);
                     IsGettingFileInformation = false;
                     UpdateAnimatedVisualState(false);
                 }
@@ -894,7 +714,7 @@ namespace ModernFormatConverter.Views.Pages
                 {
                     IsGettingFileInformation = true;
                     UpdateAnimatedVisualState(true);
-                    await SortDataAsync();
+                    await UpdateVideoDataAsync(SelectedConversionType.VideoConversionTypeKind, null);
                     IsGettingFileInformation = false;
                     UpdateAnimatedVisualState(false);
                 }
@@ -909,32 +729,35 @@ namespace ModernFormatConverter.Views.Pages
             // 视频格式转换
             if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoFormatConversion)
             {
-                SelectedConversionType.VideoFormatConversion.VideoFormatConversionFileCollection.Clear();
+                VideoFormatConversionCollection.Clear();
             }
             // 视频合并
             else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoConcat)
             {
-                SelectedConversionType.VideoConcat.VideoConcatFileCollection.Clear();
+                if (VideoConcat is not null && VideoConcat.VideoConcatFileInfoCollection is not null)
+                {
+                    VideoConcat.VideoConcatFileInfoCollection.Clear();
+                }
             }
             // 视频混流
             else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoMixedFlow)
             {
-                SelectedConversionType.VideoMixedFlow.IsVideoFileExisted = false;
-                SelectedConversionType.VideoMixedFlow.VideoFile = null;
-                SelectedConversionType.VideoMixedFlow.IsAudioFileExisted = false;
-                SelectedConversionType.VideoMixedFlow.AudioFile = null;
-                SelectedConversionType.VideoMixedFlow.IsSubtitleFileExisted = false;
-                SelectedConversionType.VideoMixedFlow.SubtitleFile = null;
+                VideoMixedFlow.VideoPartFile = null;
+                VideoMixedFlow.IsVideoPartFileExisted = false;
+                VideoMixedFlow.AudioPartFile = null;
+                VideoMixedFlow.IsAudioPartFileExisted = false;
+                VideoMixedFlow.SubtitlePartFile = null;
+                VideoMixedFlow.IsSubtitlePartFileExisted = false;
             }
             // 视频分离
             else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoSeparation)
             {
-                SelectedConversionType.VideoSeparation.VideoSeparationFileCollection.Clear();
+                VideoSeparationCollection.Clear();
             }
             // 视频导出图片
             else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoExportPicture)
             {
-                SelectedConversionType.VideoExportPicture.VideoExportPictureFileCollection.Clear();
+                VideoExportPictureCollection.Clear();
             }
         }
 
@@ -952,7 +775,7 @@ namespace ModernFormatConverter.Views.Pages
             {
                 IsGettingFileInformation = true;
                 UpdateAnimatedVisualState(true);
-                await AddVideoDataAsync([.. openFileDialog.FileNames]);
+                await AddVideoDataAsync(SelectedConversionType.VideoConversionTypeKind, new([.. openFileDialog.FileNames]));
                 IsGettingFileInformation = false;
                 UpdateAnimatedVisualState(false);
             }
@@ -973,14 +796,14 @@ namespace ModernFormatConverter.Views.Pages
             {
                 IsGettingFileInformation = true;
                 UpdateAnimatedVisualState(true);
-                if (await Task.Run(() => { return GetFileInformation(openFileDialog.FileName, StreamKind.Video); }) is VideoMixedFlowFileModel videoMixedFlowFile)
+                if (await GetFileInformationAsync(SelectedConversionType.VideoConversionTypeKind, openFileDialog.FileName, VideoMixedFlowKind.Video) is VideoMixedFlowVideoPartModel videoMixedFlowVideoPartFile)
                 {
-                    SelectedConversionType.VideoMixedFlow.VideoFile = videoMixedFlowFile;
-                    SelectedConversionType.VideoMixedFlow.IsVideoFileExisted = true;
+                    VideoMixedFlow.VideoPartFile = videoMixedFlowVideoPartFile;
+                    VideoMixedFlow.IsVideoPartFileExisted = true;
                 }
-                if (Equals(SelectedConversionType.VideoConversionTypeKind, VideoConversionTypeKind.VideoMixedFlow) && SelectedConversionType.VideoMixedFlow.VideoFile.FileThumbnailSource is null)
+                if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoMixedFlow && VideoMixedFlow is not null && VideoMixedFlow.VideoPartFile is not null && VideoMixedFlow.VideoPartFile.FileThumbnailSource is null)
                 {
-                    SelectedConversionType.VideoMixedFlow.VideoFile.FileThumbnailSource = GetThumbnail(openFileDialog.FileName);
+                    VideoMixedFlow.VideoPartFile.FileThumbnailSource = GetThumbnail(openFileDialog.FileName);
                 }
                 IsGettingFileInformation = false;
                 UpdateAnimatedVisualState(false);
@@ -1002,14 +825,14 @@ namespace ModernFormatConverter.Views.Pages
             {
                 IsGettingFileInformation = true;
                 UpdateAnimatedVisualState(true);
-                if (await Task.Run(() => { return GetFileInformation(openFileDialog.FileName, StreamKind.Audio); }) is VideoMixedFlowFileModel videoMixedFlowFile)
+                if (await GetFileInformationAsync(SelectedConversionType.VideoConversionTypeKind, openFileDialog.FileName, VideoMixedFlowKind.Audio) is VideoMixedFlowAudioPartModel videoMixedFlowAudioPartFile)
                 {
-                    SelectedConversionType.VideoMixedFlow.AudioFile = videoMixedFlowFile;
-                    SelectedConversionType.VideoMixedFlow.IsAudioFileExisted = true;
+                    VideoMixedFlow.AudioPartFile = videoMixedFlowAudioPartFile;
+                    VideoMixedFlow.IsAudioPartFileExisted = true;
                 }
-                if (Equals(SelectedConversionType.VideoConversionTypeKind, VideoConversionTypeKind.VideoMixedFlow) && SelectedConversionType.VideoMixedFlow.AudioFile.FileThumbnailSource is null)
+                if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoMixedFlow && VideoMixedFlow is not null && VideoMixedFlow.AudioPartFile is not null && VideoMixedFlow.AudioPartFile.FileThumbnailSource is null)
                 {
-                    SelectedConversionType.VideoMixedFlow.AudioFile.FileThumbnailSource = GetThumbnail(openFileDialog.FileName);
+                    VideoMixedFlow.AudioPartFile.FileThumbnailSource = GetThumbnail(openFileDialog.FileName);
                 }
                 IsGettingFileInformation = false;
                 UpdateAnimatedVisualState(false);
@@ -1031,14 +854,14 @@ namespace ModernFormatConverter.Views.Pages
             {
                 IsGettingFileInformation = true;
                 UpdateAnimatedVisualState(true);
-                if (await Task.Run(() => { return GetFileInformation(openFileDialog.FileName); }) is VideoMixedFlowFileModel videoMixedFlowFile)
+                if (await GetFileInformationAsync(SelectedConversionType.VideoConversionTypeKind, openFileDialog.FileName, VideoMixedFlowKind.Subtitle) is VideoMixedFlowSubtitlePartModel videoMixedFlowSubtitlePartFile)
                 {
-                    SelectedConversionType.VideoMixedFlow.SubtitleFile = videoMixedFlowFile;
-                    SelectedConversionType.VideoMixedFlow.IsSubtitleFileExisted = true;
+                    VideoMixedFlow.SubtitlePartFile = videoMixedFlowSubtitlePartFile;
+                    VideoMixedFlow.IsSubtitlePartFileExisted = true;
                 }
-                if (Equals(SelectedConversionType.VideoConversionTypeKind, VideoConversionTypeKind.VideoMixedFlow) && SelectedConversionType.VideoMixedFlow.SubtitleFile.FileThumbnailSource is null)
+                if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoMixedFlow && VideoMixedFlow is not null && VideoMixedFlow.SubtitlePartFile is not null && VideoMixedFlow.SubtitlePartFile.FileThumbnailSource is null)
                 {
-                    SelectedConversionType.VideoMixedFlow.SubtitleFile.FileThumbnailSource = GetThumbnail(openFileDialog.FileName);
+                    VideoMixedFlow.SubtitlePartFile.FileThumbnailSource = GetThumbnail(openFileDialog.FileName);
                 }
                 IsGettingFileInformation = false;
                 UpdateAnimatedVisualState(false);
@@ -1061,8 +884,7 @@ namespace ModernFormatConverter.Views.Pages
             {
                 IsGettingFileInformation = true;
                 UpdateAnimatedVisualState(true);
-                List<string> fileList = [.. Directory.GetFiles(openFolderDialog.SelectedPath)];
-                await AddVideoDataAsync(fileList);
+                await AddVideoDataAsync(SelectedConversionType.VideoConversionTypeKind, new([.. Directory.GetFiles(openFolderDialog.SelectedPath)]));
                 IsGettingFileInformation = false;
                 UpdateAnimatedVisualState(false);
             }
@@ -1083,7 +905,7 @@ namespace ModernFormatConverter.Views.Pages
                     {
                         VideoConversionTypeKind = VideoConversionTypeKind.VideoFormatConversion,
                         IsGlobalSettings = true,
-                        VideoConversionData = VideoConversionTypeCollection[0].VideoFormatConversion.VideoFormatConversionFileCollection.ToList()
+                        VideoConversionData = VideoFormatConversionCollection.ToList()
                     }, true);
                 }
                 // 视频合并
@@ -1093,7 +915,7 @@ namespace ModernFormatConverter.Views.Pages
                     {
                         VideoConversionTypeKind = VideoConversionTypeKind.VideoConcat,
                         IsGlobalSettings = true,
-                        VideoConversionData = VideoConversionTypeCollection[1].VideoConcat
+                        VideoConversionData = VideoConcat
                     }, true);
                 }
                 // 视频混流
@@ -1103,7 +925,7 @@ namespace ModernFormatConverter.Views.Pages
                     {
                         VideoConversionTypeKind = VideoConversionTypeKind.VideoMixedFlow,
                         IsGlobalSettings = true,
-                        VideoConversionData = VideoConversionTypeCollection[2].VideoMixedFlow
+                        VideoConversionData = VideoMixedFlow
                     }, true);
                 }
                 // 视频导出图片
@@ -1113,7 +935,7 @@ namespace ModernFormatConverter.Views.Pages
                     {
                         VideoConversionTypeKind = VideoConversionTypeKind.VideoExportPicture,
                         IsGlobalSettings = true,
-                        VideoConversionData = VideoConversionTypeCollection[4].VideoExportPicture.VideoExportPictureFileCollection.ToList()
+                        VideoConversionData = VideoExportPictureCollection.ToList()
                     }, true);
                 }
             }
@@ -1127,312 +949,154 @@ namespace ModernFormatConverter.Views.Pages
             // TODO：未完成
         }
 
-        #endregion 第二部分：视频转换页面——挂载的事件
+        #endregion 第五部分：挂载事件处理
+
+        #region 第六部分：数据操作与业务逻辑
+
+        /// <summary>
+        /// 初始化数据
+        /// </summary>
+        private void InitializeData()
+        {
+            initialVideoConversionOutputConfiguration = new()
+            {
+                FormatConversionType = "MP4",
+                SizeLimitation = "Copy",
+                VideoEncoding = "None",
+                ScreenSize = "DefaultSize",
+                VideoBitRate = "Default",
+                CRF = -1,
+                GPU = "None",
+                FramePerSecond = "Default",
+                AspectRatio = "Default",
+                SecondaryEncoding = false,
+                KeyFrameInterval = "Default",
+                DeInterlace = false,
+                SpeedPlayback = 1.0,
+                ReverseVideo = false,
+                Rotation = System.Windows.Media.Imaging.Rotation.Rotate0,
+                MirrorReversal = false,
+                VideoFadeInEffect = "None",
+                VideoFadeOutEffect = "None",
+                OutputFolder = string.Empty,
+
+                AudioEncoding = "Copy",
+                SamplingRate = "Default",
+                AudioBitRate = "Default",
+                SoundTrack = "Default",
+                CloseSoundEffect = false,
+                Volume = "100%",
+                PreserveAllSourceInputAudioStream = false,
+                AudioFadeInEffect = "None",
+                AudioFadeOutEffect = "None",
+                Echo = false,
+                DeNoise = false,
+                Reverse = false,
+
+                PreserveAllSourceInputSubtitleStream = false,
+                AdditionalSubtitlePath = string.Empty,
+                SubtitleNestType = "Default",
+                FontName = SystemFonts.DefaultFont.Name,
+                FontSize = 1,
+                FontColor = accentColor,
+                FontBorderStyle = "BorderAndShadow",
+                CounterLineSize = 0,
+                CounterLineColor = accentColor,
+                ShadowSize = 0
+            };
+            initialVideoExportPictureOutputConfiguration = new()
+            {
+                VideoConversionTypeKind = VideoConversionTypeKind.VideoExportPicture,
+                SavePictureFormat = ".png",
+                VideoExportPictureKind = "TimePoint",
+                ExportTime = TimeSpan.Zero,
+                StartTime = TimeSpan.Zero,
+                EndTime = TimeSpan.Zero,
+                PictureExportPerSecond = 1
+            };
+            initialVideoEdit = new()
+            {
+                StartTime = TimeSpan.Zero,
+                EndTime = TimeSpan.Zero,
+                SelectRegionOperation = "Close",
+                VideoCoverFilePath = string.Empty
+            };
+            VideoConcat = new() { VideoConversionOutputConfiguration = initialVideoConversionOutputConfiguration };
+            VideoMixedFlow = new() { VideoConversionOutputConfiguration = initialVideoConversionOutputConfiguration };
+
+            VideoConversionTypeTabList.Add(new VideoConversionTypeModel
+            {
+                VideoConversionType = VideoFormatConversionString,
+                VideoConversionIcon = new FontIconSource() { Glyph = "\uE895" },
+                VideoConversionTypeKind = VideoConversionTypeKind.VideoFormatConversion
+            });
+            VideoConversionTypeTabList.Add(new VideoConversionTypeModel
+            {
+                VideoConversionType = VideoConcatString,
+                VideoConversionIcon = new FontIconSource() { Glyph = "\uEA3C" },
+                VideoConversionTypeKind = VideoConversionTypeKind.VideoConcat
+            });
+            VideoConversionTypeTabList.Add(new VideoConversionTypeModel
+            {
+                VideoConversionType = VideoMixedFlowString,
+                VideoConversionIcon = new FontIconSource() { Glyph = "\uE8B1" },
+                VideoConversionTypeKind = VideoConversionTypeKind.VideoMixedFlow
+            });
+            VideoConversionTypeTabList.Add(new VideoConversionTypeModel
+            {
+                VideoConversionType = VideoSeparationString,
+                VideoConversionIcon = new FontIconSource() { Glyph = "\uE740" },
+                VideoConversionTypeKind = VideoConversionTypeKind.VideoSeparation
+            });
+            VideoConversionTypeTabList.Add(new VideoConversionTypeModel
+            {
+                VideoConversionType = VideoExportPictureString,
+                VideoConversionIcon = new FontIconSource() { Glyph = "\uE91B" },
+                VideoConversionTypeKind = VideoConversionTypeKind.VideoExportPicture
+            });
+            SelectedConversionType = VideoConversionTypeTabList[0];
+            SelectedSortRule = SortRuleCollection[0];
+            SortWay = true;
+        }
 
         /// <summary>
         /// 添加视频数据
         /// </summary>
-        internal async Task AddVideoDataAsync(List<string> fileList)
+        internal async Task AddVideoDataAsync(VideoConversionTypeKind videoConversionTypeKind, ReadOnlyCollection<string> fileCollection)
         {
-            // 视频格式转换
-            if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoFormatConversion)
+            if (fileCollection is null || fileCollection.Count is 0 || videoConversionTypeKind is VideoConversionTypeKind.VideoMixedFlow)
             {
-                List<VideoFormatConversionFileModel> videoFormatConversionFileList = [.. SelectedConversionType.VideoFormatConversion.VideoFormatConversionFileCollection];
-                List<Task> taskList = [];
-                object fileInformationLock = new();
-                foreach (string file in fileList)
-                {
-                    taskList.Add(Task.Run(async () =>
-                    {
-                        if (GetFileInformation(file) is VideoFormatConversionFileModel videoFormatConversionFile)
-                        {
-                            lock (fileInformationLock)
-                            {
-                                videoFormatConversionFileList.Add(videoFormatConversionFile);
-                            }
-                        }
-                    }));
-                }
-                await Task.WhenAll(taskList);
-                List<VideoFormatConversionFileModel> sortedVideoFormatConversionFileList = SortVideoFormatConversionFileData(videoFormatConversionFileList);
-                SelectedConversionType.VideoFormatConversion.VideoFormatConversionFileCollection.Clear();
-                foreach (VideoFormatConversionFileModel sortedVideoFormatConversionFile in sortedVideoFormatConversionFileList)
-                {
-                    sortedVideoFormatConversionFile.FileThumbnailSource ??= GetThumbnail(sortedVideoFormatConversionFile.FilePath);
-                    SelectedConversionType.VideoFormatConversion.VideoFormatConversionFileCollection.Add(sortedVideoFormatConversionFile);
-                }
+                return;
             }
-            // 视频合并
-            else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoConcat)
-            {
-                List<VideoConcatFileModel> videoConcatFileList = [.. SelectedConversionType.VideoConcat.VideoConcatFileCollection];
-                List<Task> taskList = [];
-                object fileInformationLock = new();
-                foreach (string file in fileList)
-                {
-                    taskList.Add(Task.Run(async () =>
-                    {
-                        if (GetFileInformation(file) is VideoConcatFileModel videoConcatFile)
-                        {
-                            lock (fileInformationLock)
-                            {
-                                videoConcatFileList.Add(videoConcatFile);
-                            }
-                        }
-                    }));
-                }
-                await Task.WhenAll(taskList);
-                List<VideoConcatFileModel> sortedVideoConcatFileList = SortVideoConcatFileData(videoConcatFileList);
-                SelectedConversionType.VideoConcat.VideoConcatFileCollection.Clear();
-                foreach (VideoConcatFileModel sortedVideoConcatFile in sortedVideoConcatFileList)
-                {
-                    SelectedConversionType.VideoConcat.VideoConcatFileCollection.Add(sortedVideoConcatFile);
-                }
-            }
-            // 视频分离
-            else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoSeparation)
-            {
-                List<VideoSeparationFileModel> videoSeparartionFileList = [.. SelectedConversionType.VideoSeparation.VideoSeparationFileCollection];
-                List<Task> taskList = [];
-                object fileInformationLock = new();
-                foreach (string file in fileList)
-                {
-                    taskList.Add(Task.Run(async () =>
-                    {
-                        if (GetFileInformation(file) is VideoSeparationFileModel videoSeparartionFile)
-                        {
-                            lock (fileInformationLock)
-                            {
-                                videoSeparartionFileList.Add(videoSeparartionFile);
-                            }
-                        }
-                    }));
-                }
-                await Task.WhenAll(taskList);
-                List<VideoSeparationFileModel> sortedVideoSeparationFileList = SortVideoSeparationFileData(videoSeparartionFileList);
-                SelectedConversionType.VideoSeparation.VideoSeparationFileCollection.Clear();
-                foreach (VideoSeparationFileModel sortedVideoSeparationFile in sortedVideoSeparationFileList)
-                {
-                    sortedVideoSeparationFile.FileThumbnailSource ??= GetThumbnail(sortedVideoSeparationFile.FilePath);
-                    SelectedConversionType.VideoSeparation.VideoSeparationFileCollection.Add(sortedVideoSeparationFile);
-                }
-            }
-            // 视频导出图片
-            else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoExportPicture)
-            {
-                List<VideoExportPictureFileModel> videoSeparartionFileList = [.. SelectedConversionType.VideoExportPicture.VideoExportPictureFileCollection];
-                List<Task> taskList = [];
-                object fileInformationLock = new();
-                foreach (string file in fileList)
-                {
-                    taskList.Add(Task.Run(async () =>
-                    {
-                        if (GetFileInformation(file) is VideoExportPictureFileModel videoSeparartionFile)
-                        {
-                            lock (fileInformationLock)
-                            {
-                                videoSeparartionFileList.Add(videoSeparartionFile);
-                            }
-                        }
-                    }));
-                }
-                await Task.WhenAll(taskList);
-                List<VideoExportPictureFileModel> sortedVideoExportPictureFileList = SortVideoExportPictureFileData(videoSeparartionFileList);
-                SelectedConversionType.VideoExportPicture.VideoExportPictureFileCollection.Clear();
-                foreach (VideoExportPictureFileModel sortedVideoExportPictureFile in sortedVideoExportPictureFileList)
-                {
-                    sortedVideoExportPictureFile.FileThumbnailSource ??= GetThumbnail(sortedVideoExportPictureFile.FilePath);
-                    SelectedConversionType.VideoExportPicture.VideoExportPictureFileCollection.Add(sortedVideoExportPictureFile);
-                }
-            }
-        }
 
-        /// <summary>
-        /// 对数据进行排序
-        /// </summary>
-        private async Task SortDataAsync()
-        {
-            // 视频格式转换
-            if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoFormatConversion)
-            {
-                List<VideoFormatConversionFileModel> sortedVideoFormatConversionFileList = await Task.Run(() =>
-                {
-                    List<VideoFormatConversionFileModel> sortedVideoFormatConversionFileList = [.. SelectedConversionType.VideoFormatConversion.VideoFormatConversionFileCollection];
-                    return SortVideoFormatConversionFileData(sortedVideoFormatConversionFileList);
-                });
-                SelectedConversionType.VideoFormatConversion.VideoFormatConversionFileCollection.Clear();
-                foreach (VideoFormatConversionFileModel sortedVideoFormatConversionFile in sortedVideoFormatConversionFileList)
-                {
-                    SelectedConversionType.VideoFormatConversion.VideoFormatConversionFileCollection.Add(sortedVideoFormatConversionFile);
-                }
-            }
-            // 视频合并
-            else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoConcat)
-            {
-                List<VideoConcatFileModel> sortedVideoConcatFileList = await Task.Run(() =>
-                {
-                    List<VideoConcatFileModel> sortedVideoConcatFileList = [.. SelectedConversionType.VideoConcat.VideoConcatFileCollection];
-                    return SortVideoConcatFileData(sortedVideoConcatFileList);
-                });
-                SelectedConversionType.VideoConcat.VideoConcatFileCollection.Clear();
-                foreach (VideoConcatFileModel sortedVideoConcatFile in sortedVideoConcatFileList)
-                {
-                    SelectedConversionType.VideoConcat.VideoConcatFileCollection.Add(sortedVideoConcatFile);
-                }
-            }
-            // 视频分离
-            else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoSeparation)
-            {
-                List<VideoSeparationFileModel> sortedVideoSeparationFileList = await Task.Run(() =>
-                {
-                    List<VideoSeparationFileModel> sortedVideoSeparationFileList = [.. SelectedConversionType.VideoSeparation.VideoSeparationFileCollection];
-                    return SortVideoSeparationFileData(sortedVideoSeparationFileList);
-                });
-                SelectedConversionType.VideoSeparation.VideoSeparationFileCollection.Clear();
-                foreach (VideoSeparationFileModel sortedVideoSeparationFile in sortedVideoSeparationFileList)
-                {
-                    SelectedConversionType.VideoSeparation.VideoSeparationFileCollection.Add(sortedVideoSeparationFile);
-                }
-            }
-            // 视频导出图片
-            else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoExportPicture)
-            {
-                List<VideoExportPictureFileModel> sortedVideoExportPictureFileList = await Task.Run(() =>
-                {
-                    List<VideoExportPictureFileModel> sortedVideoExportPictureFileList = [.. SelectedConversionType.VideoExportPicture.VideoExportPictureFileCollection];
-                    return SortVideoExportPictureFileData(sortedVideoExportPictureFileList);
-                });
-                SelectedConversionType.VideoExportPicture.VideoExportPictureFileCollection.Clear();
-                foreach (VideoExportPictureFileModel sortedVideoExportPictureFile in sortedVideoExportPictureFileList)
-                {
-                    SelectedConversionType.VideoExportPicture.VideoExportPictureFileCollection.Add(sortedVideoExportPictureFile);
-                }
-            }
-        }
-
-        /// <summary>
-        /// 对视频转换文件数据进行排序
-        /// </summary>
-        private List<VideoFormatConversionFileModel> SortVideoFormatConversionFileData(List<VideoFormatConversionFileModel> videoFormatConversionFileList)
-        {
-            // 按照文件名称排序
-            if (string.Equals(SelectedSortRule, SortRuleList[1]))
-            {
-                return SortWay ? [.. videoFormatConversionFileList.OrderBy(item => item.FileName)] : [.. videoFormatConversionFileList.OrderByDescending(item => item.FileName)];
-            }
-            // 按照文件大小排序
-            else if (string.Equals(SelectedSortRule, SortRuleList[2]))
-            {
-                return SortWay ? [.. videoFormatConversionFileList.OrderBy(item => item.FileSize)] : [.. videoFormatConversionFileList.OrderByDescending(item => item.FileSize)];
-            }
-            // 按照视频持续时长排序
-            else if (string.Equals(SelectedSortRule, SortRuleList[3]))
-            {
-                return SortWay ? [.. videoFormatConversionFileList.OrderBy(item => item.Duration)] : [.. videoFormatConversionFileList.OrderByDescending(item => item.Duration)];
-            }
-            else
-            {
-                return videoFormatConversionFileList;
-            }
-        }
-
-        /// <summary>
-        /// 对视频合并文件数据进行排序
-        /// </summary>
-        private List<VideoConcatFileModel> SortVideoConcatFileData(List<VideoConcatFileModel> videoConcatFileList)
-        {
-            // 按照文件名称排序
-            if (string.Equals(SelectedSortRule, SortRuleList[1]))
-            {
-                return SortWay ? [.. videoConcatFileList.OrderBy(item => item.FileName)] : [.. videoConcatFileList.OrderByDescending(item => item.FileName)];
-            }
-            // 按照文件大小排序
-            else if (string.Equals(SelectedSortRule, SortRuleList[2]))
-            {
-                return SortWay ? [.. videoConcatFileList.OrderBy(item => item.FileSize)] : [.. videoConcatFileList.OrderByDescending(item => item.FileSize)];
-            }
-            // 按照视频持续时长排序
-            else if (string.Equals(SelectedSortRule, SortRuleList[3]))
-            {
-                return SortWay ? [.. videoConcatFileList.OrderBy(item => item.Duration)] : [.. videoConcatFileList.OrderByDescending(item => item.Duration)];
-            }
-            else
-            {
-                return videoConcatFileList;
-            }
-        }
-
-        /// <summary>
-        /// 对视频分离文件数据进行排序
-        /// </summary>
-        private List<VideoSeparationFileModel> SortVideoSeparationFileData(List<VideoSeparationFileModel> videoSeparationFileList)
-        {
-            // 按照文件名称排序
-            if (string.Equals(SelectedSortRule, SortRuleList[1]))
-            {
-                return SortWay ? [.. videoSeparationFileList.OrderBy(item => item.FileName)] : [.. videoSeparationFileList.OrderByDescending(item => item.FileName)];
-            }
-            // 按照文件大小排序
-            else if (string.Equals(SelectedSortRule, SortRuleList[2]))
-            {
-                return SortWay ? [.. videoSeparationFileList.OrderBy(item => item.FileSize)] : [.. videoSeparationFileList.OrderByDescending(item => item.FileSize)];
-            }
-            // 按照视频持续时长排序
-            else if (string.Equals(SelectedSortRule, SortRuleList[3]))
-            {
-                return SortWay ? [.. videoSeparationFileList.OrderBy(item => item.Duration)] : [.. videoSeparationFileList.OrderByDescending(item => item.Duration)];
-            }
-            else
-            {
-                return videoSeparationFileList;
-            }
-        }
-
-        /// <summary>
-        /// 对视频导出图片文件数据进行排序
-        /// </summary>
-        private List<VideoExportPictureFileModel> SortVideoExportPictureFileData(List<VideoExportPictureFileModel> videoExportPictureFileList)
-        {
-            // 按照文件名称排序
-            if (string.Equals(SelectedSortRule, SortRuleList[1]))
-            {
-                return SortWay ? [.. videoExportPictureFileList.OrderBy(item => item.FileName)] : [.. videoExportPictureFileList.OrderByDescending(item => item.FileName)];
-            }
-            // 按照文件大小排序
-            else if (string.Equals(SelectedSortRule, SortRuleList[2]))
-            {
-                return SortWay ? [.. videoExportPictureFileList.OrderBy(item => item.FileSize)] : [.. videoExportPictureFileList.OrderByDescending(item => item.FileSize)];
-            }
-            // 按照视频持续时长排序
-            else if (string.Equals(SelectedSortRule, SortRuleList[3]))
-            {
-                return SortWay ? [.. videoExportPictureFileList.OrderBy(item => item.Duration)] : [.. videoExportPictureFileList.OrderByDescending(item => item.Duration)];
-            }
-            else
-            {
-                return videoExportPictureFileList;
-            }
+            object[] results = await Task.WhenAll(fileCollection.Select(file => GetFileInformationAsync(videoConversionTypeKind, file)));
+            await UpdateVideoDataAsync(videoConversionTypeKind, results);
         }
 
         /// <summary>
         /// 获取文件信息
         /// </summary>
-        private object GetFileInformation(string filePath, StreamKind? streamKind = null)
+        private async Task<object> GetFileInformationAsync(VideoConversionTypeKind videoConversionTypeKind, string filePath, VideoMixedFlowKind? videoMixedFlowKind = null)
         {
-            try
+            return await Task.Run<object>(() =>
             {
-                if (File.Exists(filePath))
+                try
                 {
-                    // 视频格式转换
-                    if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoFormatConversion)
+                    if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
                     {
-                        VideoFormatConversionFileModel videoFormatConversionFile = new()
+                        return null;
+                    }
+
+                    // 视频格式转换
+                    if (videoConversionTypeKind is VideoConversionTypeKind.VideoFormatConversion)
+                    {
+                        VideoFormatConversionModel videoFormatConversion = new()
                         {
                             FileName = Path.GetFileName(filePath),
                             FilePath = filePath,
                         };
                         FileInfo fileInfo = new(filePath);
-                        videoFormatConversionFile.FileSize = fileInfo.Length;
+                        videoFormatConversion.FileSize = fileInfo.Length;
 
                         if (MediaInfoLibrary.MediaInfo_New() is nint handle && handle is not 0 && MediaInfoLibrary.MediaInfo_Open(handle, filePath) is not 0)
                         {
@@ -1440,88 +1104,38 @@ namespace ModernFormatConverter.Views.Pages
                             if (double.TryParse(videoDuration, out double videoDurationValue))
                             {
                                 TimeSpan videoDurationTimeSpan = TimeSpan.FromMilliseconds(videoDurationValue);
-                                videoFormatConversionFile.Duration = videoDurationTimeSpan;
+                                videoFormatConversion.Duration = videoDurationTimeSpan;
                             }
                             else
                             {
-                                videoFormatConversionFile.Duration = TimeSpan.Zero;
+                                videoFormatConversion.Duration = TimeSpan.Zero;
                             }
 
                             string width = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, 0, "Width", InfoKind.Text, InfoKind.Name));
-                            videoFormatConversionFile.ScreenSizeWidth = string.IsNullOrEmpty(width) ? "0" : width;
                             string height = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, 0, "Height", InfoKind.Text, InfoKind.Name));
-                            videoFormatConversionFile.ScreenSizeHeight = string.IsNullOrEmpty(height) ? "0" : height;
-                            MediaInfoLibrary.MediaInfo_Close(handle);
-                            MediaInfoLibrary.MediaInfo_Delete(handle);
+                            if (int.TryParse(width, out int widthValue) && int.TryParse(height, out int heightValue))
+                            {
+                                videoFormatConversion.ScreenSize = new(widthValue, heightValue);
+                            }
                         }
+                        MediaInfoLibrary.MediaInfo_Close(handle);
+                        MediaInfoLibrary.MediaInfo_Delete(handle);
 
-                        videoFormatConversionFile.VideoConversionOutputConfiguration = new()
-                        {
-                            FormatConversionType = "MP4",
-                            SizeLimitation = "Copy",
-                            VideoEncoding = "None",
-                            ScreenSize = "DefaultSize",
-                            VideoBitRate = "Default",
-                            CRF = -1,
-                            GPU = "None",
-                            FramePerSecond = "Default",
-                            AspectRatio = "Default",
-                            SecondaryEncoding = false,
-                            KeyFrameInterval = "Default",
-                            DeInterlace = false,
-                            SpeedPlayback = 1.0,
-                            ReverseVideo = false,
-                            Rotation = System.Windows.Media.Imaging.Rotation.Rotate0,
-                            MirrorReversal = false,
-                            VideoFadeInEffect = "None",
-                            VideoFadeOutEffect = "None",
-                            OutputFolder = string.Empty,
+                        videoFormatConversion.VideoConversionOutputConfiguration = initialVideoConversionOutputConfiguration;
+                        videoFormatConversion.VideoEdit = initialVideoEdit;
 
-                            AudioEncoding = "Copy",
-                            SamplingRate = "Default",
-                            AudioBitRate = "Default",
-                            SoundTrack = "Default",
-                            CloseSoundEffect = false,
-                            Volume = "100%",
-                            PreserveAllSourceInputAudioStream = false,
-                            AudioFadeInEffect = "None",
-                            AudioFadeOutEffect = "None",
-                            Echo = false,
-                            DeNoise = false,
-                            Reverse = false,
-
-                            PreserveAllSourceInputSubtitleStream = false,
-                            AdditionalSubtitlePath = string.Empty,
-                            SubtitleNestType = "Default",
-                            FontName = SystemFonts.DefaultFont.Name,
-                            FontSize = 1,
-                            FontColor = accentColor,
-                            FontBorderStyle = "BorderAndShadow",
-                            CounterLineSize = 0,
-                            CounterLineColor = accentColor,
-                            ShadowSize = 0
-                        };
-
-                        videoFormatConversionFile.VideoEdit = new()
-                        {
-                            StartTime = TimeSpan.Zero,
-                            EndTime = TimeSpan.Zero,
-                            SelectRegionOperation = "Close",
-                            VideoCoverFilePath = string.Empty
-                        };
-
-                        return videoFormatConversionFile;
+                        return videoFormatConversion;
                     }
                     // 视频合并
-                    else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoConcat)
+                    else if (videoConversionTypeKind is VideoConversionTypeKind.VideoConcat)
                     {
-                        VideoConcatFileModel videoConcatFile = new()
+                        VideoConcatFileInfoModel videoConcatFileInfo = new()
                         {
                             FileName = Path.GetFileName(filePath),
                             FilePath = filePath,
                         };
                         FileInfo fileInfo = new(filePath);
-                        videoConcatFile.FileSize = fileInfo.Length;
+                        videoConcatFileInfo.FileSize = fileInfo.Length;
 
                         if (MediaInfoLibrary.MediaInfo_New() is nint handle && handle is not 0 && MediaInfoLibrary.MediaInfo_Open(handle, filePath) is not 0)
                         {
@@ -1529,92 +1143,135 @@ namespace ModernFormatConverter.Views.Pages
                             if (double.TryParse(videoDuration, out double videoDurationValue))
                             {
                                 TimeSpan videoDurationTimeSpan = TimeSpan.FromMilliseconds(videoDurationValue);
-                                videoConcatFile.Duration = videoDurationTimeSpan;
+                                videoConcatFileInfo.Duration = videoDurationTimeSpan;
                             }
                             else
                             {
-                                videoConcatFile.Duration = TimeSpan.Zero;
+                                videoConcatFileInfo.Duration = TimeSpan.Zero;
                             }
 
                             string width = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, 0, "Width", InfoKind.Text, InfoKind.Name));
-                            videoConcatFile.ScreenSizeWidth = string.IsNullOrEmpty(width) ? "0" : width;
                             string height = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, 0, "Height", InfoKind.Text, InfoKind.Name));
-                            videoConcatFile.ScreenSizeHeight = string.IsNullOrEmpty(height) ? "0" : height;
-                            MediaInfoLibrary.MediaInfo_Close(handle);
-                            MediaInfoLibrary.MediaInfo_Delete(handle);
+                            if (int.TryParse(width, out int widthValue) && int.TryParse(height, out int heightValue))
+                            {
+                                videoConcatFileInfo.ScreenSize = new(widthValue, heightValue);
+                            }
                         }
+                        MediaInfoLibrary.MediaInfo_Close(handle);
+                        MediaInfoLibrary.MediaInfo_Delete(handle);
 
-                        return videoConcatFile;
+                        return videoConcatFileInfo;
                     }
                     // 视频混流
-                    else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoMixedFlow)
+                    else if (videoConversionTypeKind is VideoConversionTypeKind.VideoMixedFlow)
                     {
-                        VideoMixedFlowFileModel videoMixedFlowFile = new()
+                        if (videoMixedFlowKind.HasValue)
                         {
-                            FileName = Path.GetFileName(filePath),
-                            FilePath = filePath,
-                        };
-                        FileInfo fileInfo = new(filePath);
-                        videoMixedFlowFile.FileSize = VolumeSizeHelper.ConvertVolumeSizeToString(fileInfo.Length);
-
-                        if (MediaInfoLibrary.MediaInfo_New() is nint handle && handle is not 0 && MediaInfoLibrary.MediaInfo_Open(handle, filePath) is not 0)
-                        {
-                            if (streamKind is StreamKind.Video)
+                            // 视频混流——视频部分
+                            if (videoMixedFlowKind.Value is VideoMixedFlowKind.Video)
                             {
-                                string videoDuration = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, streamKind.Value, 0, "Duration", InfoKind.Text, InfoKind.Name));
-                                if (double.TryParse(videoDuration, out double videoDurationValue))
+                                VideoMixedFlowVideoPartModel videoMixedFlowVideoPart = new()
                                 {
-                                    TimeSpan videoDurationTimeSpan = TimeSpan.FromMilliseconds(videoDurationValue);
-                                    videoMixedFlowFile.Duration = string.Format(@"{0:00}:{1:00}:{2:00}", Math.Truncate(videoDurationTimeSpan.TotalHours), videoDurationTimeSpan.Minutes, videoDurationTimeSpan.Minutes);
-                                }
-                                else
-                                {
-                                    videoMixedFlowFile.Duration = string.IsNullOrEmpty(videoDuration) ? "00:00:00" : videoDuration;
-                                }
+                                    FileName = Path.GetFileName(filePath),
+                                    FilePath = filePath,
+                                };
+                                FileInfo fileInfo = new(filePath);
+                                videoMixedFlowVideoPart.FileSize = VolumeSizeHelper.ConvertVolumeSizeToString(fileInfo.Length);
 
-                                string width = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, streamKind.Value, 0, "Width", InfoKind.Text, InfoKind.Name));
-                                videoMixedFlowFile.ScreenSizeWidth = string.IsNullOrEmpty(width) ? "0" : width;
-                                string height = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, streamKind.Value, 0, "Height", InfoKind.Text, InfoKind.Name));
-                                videoMixedFlowFile.ScreenSizeHeight = string.IsNullOrEmpty(height) ? "0" : height;
+                                if (MediaInfoLibrary.MediaInfo_New() is nint handle && handle is not 0 && MediaInfoLibrary.MediaInfo_Open(handle, filePath) is not 0)
+                                {
+                                    string videoDuration = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, 0, "Duration", InfoKind.Text, InfoKind.Name));
+                                    if (double.TryParse(videoDuration, out double videoDurationValue))
+                                    {
+                                        TimeSpan videoDurationTimeSpan = TimeSpan.FromMilliseconds(videoDurationValue);
+                                        videoMixedFlowVideoPart.Duration = string.Format(@"{0:00}:{1:00}:{2:00}", Math.Truncate(videoDurationTimeSpan.TotalHours), videoDurationTimeSpan.Minutes, videoDurationTimeSpan.Seconds);
+                                    }
+                                    else
+                                    {
+                                        videoMixedFlowVideoPart.Duration = string.IsNullOrEmpty(videoDuration) ? "00:00:00" : videoDuration;
+                                    }
+
+                                    string width = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, 0, "Width", InfoKind.Text, InfoKind.Name));
+                                    string height = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, 0, "Height", InfoKind.Text, InfoKind.Name));
+                                    if (int.TryParse(width, out int widthValue) && int.TryParse(height, out int heightValue))
+                                    {
+                                        videoMixedFlowVideoPart.ScreenSize = new(widthValue, heightValue);
+                                    }
+                                }
+                                MediaInfoLibrary.MediaInfo_Close(handle);
+                                MediaInfoLibrary.MediaInfo_Delete(handle);
+
+                                return videoMixedFlowVideoPart;
                             }
-
-                            if (streamKind is StreamKind.Audio)
+                            // 视频混流——音频部分
+                            else if (videoMixedFlowKind.Value is VideoMixedFlowKind.Audio)
                             {
-                                string videoDuration = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, streamKind.Value, 0, "Duration", InfoKind.Text, InfoKind.Name));
-                                if (double.TryParse(videoDuration, out double videoDurationValue))
+                                VideoMixedFlowAudioPartModel videoMixedFlowAudioPart = new()
                                 {
-                                    TimeSpan videoDurationTimeSpan = TimeSpan.FromMilliseconds(videoDurationValue);
-                                    videoMixedFlowFile.Duration = string.Format(@"{0:00}:{1:00}:{2:00}", Math.Truncate(videoDurationTimeSpan.TotalHours), videoDurationTimeSpan.Minutes, videoDurationTimeSpan.Minutes);
-                                }
-                                else
-                                {
-                                    videoMixedFlowFile.Duration = string.IsNullOrEmpty(videoDuration) ? "00:00:00" : videoDuration;
-                                }
+                                    FileName = Path.GetFileName(filePath),
+                                    FilePath = filePath,
+                                };
+                                FileInfo fileInfo = new(filePath);
+                                videoMixedFlowAudioPart.FileSize = VolumeSizeHelper.ConvertVolumeSizeToString(fileInfo.Length);
 
-                                string channel = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, streamKind.Value, 0, "Channel(s)/String", InfoKind.Text, InfoKind.Name));
-                                videoMixedFlowFile.Channel = string.IsNullOrEmpty(channel) ? "0" : channel;
-                                string samplingRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, streamKind.Value, 0, "SamplingRate/String", InfoKind.Text, InfoKind.Name));
-                                videoMixedFlowFile.SamplingRate = string.IsNullOrEmpty(samplingRate) ? "0" : samplingRate;
-                                string bitRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, streamKind.Value, 0, "BitRate/String", InfoKind.Text, InfoKind.Name));
-                                videoMixedFlowFile.BitRate = string.IsNullOrEmpty(bitRate) ? "0" : bitRate;
+                                if (MediaInfoLibrary.MediaInfo_New() is nint handle && handle is not 0 && MediaInfoLibrary.MediaInfo_Open(handle, filePath) is not 0)
+                                {
+                                    string videoDuration = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, 0, "Duration", InfoKind.Text, InfoKind.Name));
+                                    if (double.TryParse(videoDuration, out double videoDurationValue))
+                                    {
+                                        TimeSpan videoDurationTimeSpan = TimeSpan.FromMilliseconds(videoDurationValue);
+                                        videoMixedFlowAudioPart.Duration = string.Format(@"{0:00}:{1:00}:{2:00}", Math.Truncate(videoDurationTimeSpan.TotalHours), videoDurationTimeSpan.Minutes, videoDurationTimeSpan.Seconds);
+                                    }
+                                    else
+                                    {
+                                        videoMixedFlowAudioPart.Duration = string.IsNullOrEmpty(videoDuration) ? "00:00:00" : videoDuration;
+                                    }
+
+                                    string channel = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, 0, "Channel(s)/String", InfoKind.Text, InfoKind.Name));
+                                    videoMixedFlowAudioPart.Channel = string.IsNullOrEmpty(channel) ? "0" : channel;
+                                    string samplingRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, 0, "SamplingRate/String", InfoKind.Text, InfoKind.Name));
+                                    videoMixedFlowAudioPart.SamplingRate = string.IsNullOrEmpty(samplingRate) ? "0" : samplingRate;
+                                    string bitRate = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Audio, 0, "BitRate/String", InfoKind.Text, InfoKind.Name));
+                                    videoMixedFlowAudioPart.BitRate = string.IsNullOrEmpty(bitRate) ? "0" : bitRate;
+                                }
+                                MediaInfoLibrary.MediaInfo_Close(handle);
+                                MediaInfoLibrary.MediaInfo_Delete(handle);
+
+                                return videoMixedFlowAudioPart;
                             }
+                            // 视频混流——字幕部分
+                            else if (videoMixedFlowKind.Value is VideoMixedFlowKind.Subtitle)
+                            {
+                                VideoMixedFlowSubtitlePartModel videoMixedFlowSubtitlePart = new()
+                                {
+                                    FileName = Path.GetFileName(filePath),
+                                    FilePath = filePath,
+                                };
+                                FileInfo fileInfo = new(filePath);
+                                videoMixedFlowSubtitlePart.FileSize = VolumeSizeHelper.ConvertVolumeSizeToString(fileInfo.Length);
 
-                            MediaInfoLibrary.MediaInfo_Close(handle);
-                            MediaInfoLibrary.MediaInfo_Delete(handle);
+                                return videoMixedFlowSubtitlePart;
+                            }
+                            else
+                            {
+                                return null;
+                            }
                         }
-
-                        return videoMixedFlowFile;
+                        else
+                        {
+                            return null;
+                        }
                     }
                     // 视频分离
-                    else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoSeparation)
+                    else if (videoConversionTypeKind is VideoConversionTypeKind.VideoSeparation)
                     {
-                        VideoSeparationFileModel videoSeparationFile = new()
+                        VideoSeparationModel videoSeparation = new()
                         {
                             FileName = Path.GetFileName(filePath),
                             FilePath = filePath,
                         };
                         FileInfo fileInfo = new(filePath);
-                        videoSeparationFile.FileSize = fileInfo.Length;
+                        videoSeparation.FileSize = fileInfo.Length;
 
                         if (MediaInfoLibrary.MediaInfo_New() is nint handle && handle is not 0 && MediaInfoLibrary.MediaInfo_Open(handle, filePath) is not 0)
                         {
@@ -1622,33 +1279,35 @@ namespace ModernFormatConverter.Views.Pages
                             if (double.TryParse(videoDuration, out double videoDurationValue))
                             {
                                 TimeSpan videoDurationTimeSpan = TimeSpan.FromMilliseconds(videoDurationValue);
-                                videoSeparationFile.Duration = videoDurationTimeSpan;
+                                videoSeparation.Duration = videoDurationTimeSpan;
                             }
                             else
                             {
-                                videoSeparationFile.Duration = TimeSpan.Zero;
+                                videoSeparation.Duration = TimeSpan.Zero;
                             }
 
                             string width = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, 0, "Width", InfoKind.Text, InfoKind.Name));
-                            videoSeparationFile.ScreenSizeWidth = string.IsNullOrEmpty(width) ? "0" : width;
                             string height = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, 0, "Height", InfoKind.Text, InfoKind.Name));
-                            videoSeparationFile.ScreenSizeHeight = string.IsNullOrEmpty(height) ? "0" : height;
-                            MediaInfoLibrary.MediaInfo_Close(handle);
-                            MediaInfoLibrary.MediaInfo_Delete(handle);
+                            if (int.TryParse(width, out int widthValue) && int.TryParse(height, out int heightValue))
+                            {
+                                videoSeparation.ScreenSize = new(widthValue, heightValue);
+                            }
                         }
+                        MediaInfoLibrary.MediaInfo_Close(handle);
+                        MediaInfoLibrary.MediaInfo_Delete(handle);
 
-                        return videoSeparationFile;
+                        return videoSeparation;
                     }
                     // 视频导出图片
-                    else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoExportPicture)
+                    else if (videoConversionTypeKind is VideoConversionTypeKind.VideoExportPicture)
                     {
-                        VideoExportPictureFileModel videoExportPictureFile = new()
+                        VideoExportPictureModel videoExportPicture = new()
                         {
                             FileName = Path.GetFileName(filePath),
                             FilePath = filePath,
                         };
                         FileInfo fileInfo = new(filePath);
-                        videoExportPictureFile.FileSize = fileInfo.Length;
+                        videoExportPicture.FileSize = fileInfo.Length;
 
                         if (MediaInfoLibrary.MediaInfo_New() is nint handle && handle is not 0 && MediaInfoLibrary.MediaInfo_Open(handle, filePath) is not 0)
                         {
@@ -1656,49 +1315,37 @@ namespace ModernFormatConverter.Views.Pages
                             if (double.TryParse(videoDuration, out double videoDurationValue))
                             {
                                 TimeSpan videoDurationTimeSpan = TimeSpan.FromMilliseconds(videoDurationValue);
-                                videoExportPictureFile.Duration = videoDurationTimeSpan;
+                                videoExportPicture.Duration = videoDurationTimeSpan;
                             }
                             else
                             {
-                                videoExportPictureFile.Duration = TimeSpan.Zero;
+                                videoExportPicture.Duration = TimeSpan.Zero;
                             }
 
                             string width = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, 0, "Width", InfoKind.Text, InfoKind.Name));
-                            videoExportPictureFile.ScreenSizeWidth = string.IsNullOrEmpty(width) ? "0" : width;
                             string height = Marshal.PtrToStringUni(MediaInfoLibrary.MediaInfo_Get(handle, StreamKind.Video, 0, "Height", InfoKind.Text, InfoKind.Name));
-                            videoExportPictureFile.ScreenSizeHeight = string.IsNullOrEmpty(height) ? "0" : height;
-                            MediaInfoLibrary.MediaInfo_Close(handle);
-                            MediaInfoLibrary.MediaInfo_Delete(handle);
+                            if (int.TryParse(width, out int widthValue) && int.TryParse(height, out int heightValue))
+                            {
+                                videoExportPicture.ScreenSize = new(widthValue, heightValue);
+                            }
                         }
+                        MediaInfoLibrary.MediaInfo_Close(handle);
+                        MediaInfoLibrary.MediaInfo_Delete(handle);
 
-                        videoExportPictureFile.VideoExportPictureOutputConfiguration = new()
-                        {
-                            VideoConversionTypeKind = VideoConversionTypeKind.VideoExportPicture,
-                            SavePictureFormat = ".png",
-                            VideoExportPictureKind = "TimePoint",
-                            ExportTime = TimeSpan.Zero,
-                            StartTime = TimeSpan.Zero,
-                            EndTime = TimeSpan.Zero,
-                            PictureExportPerSecond = 1
-                        };
-
-                        return videoExportPictureFile;
+                        videoExportPicture.VideoExportPictureOutputConfiguration = initialVideoExportPictureOutputConfiguration;
+                        return videoExportPicture;
                     }
                     else
                     {
                         return null;
                     }
                 }
-                else
+                catch (Exception e)
                 {
+                    LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(VideoListPage), nameof(GetFileInformationAsync), 1, e);
                     return null;
                 }
-            }
-            catch (Exception e)
-            {
-                LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(VideoListPage), nameof(GetFileInformation), 1, e);
-                return null;
-            }
+            });
         }
 
         /// <summary>
@@ -1748,9 +1395,37 @@ namespace ModernFormatConverter.Views.Pages
             }
         }
 
-        private bool GetAllowDropVideoConversionFile(VideoConversionTypeKind videoConversionTypeKind)
+        /// <summary>
+        /// 获取拖拽支持选中的文件
+        /// </summary>
+        private async Task<ReadOnlyCollection<string>> GetDragDropSelectedFileCollectionAsync(DataPackageView dataPackageView)
         {
-            return videoConversionTypeKind is not VideoConversionTypeKind.VideoMixedFlow;
+            if (dataPackageView is null)
+            {
+                return default;
+            }
+
+            return await Task.Run(async () =>
+            {
+                List<string> fileList = [];
+
+                try
+                {
+                    if (dataPackageView.Contains(StandardDataFormats.StorageItems))
+                    {
+                        foreach (IStorageItem storageItem in await dataPackageView.GetStorageItemsAsync())
+                        {
+                            fileList.Add(storageItem.Path);
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    LogService.WriteLog(TraceEventType.Error, nameof(ModernFormatConverter), nameof(VideoListPage), nameof(GetDragDropSelectedFileCollectionAsync), 1, e);
+                }
+
+                return fileList.AsReadOnly();
+            });
         }
 
         /// <summary>
@@ -1770,5 +1445,210 @@ namespace ModernFormatConverter.Views.Pages
                 LoadingVisualPlayer.Stop();
             }
         }
+
+        private Task UpdateVideoDataAsync(VideoConversionTypeKind videoConversionTypeKind, object[] results)
+        {
+            switch (videoConversionTypeKind)
+            {
+                case VideoConversionTypeKind.VideoFormatConversion:
+                    {
+                        return UpdateVideoCollectionAsync(VideoFormatConversionCollection, VideoFormatConversionCollection.Add, VideoFormatConversionCollection.Clear, results, item => item.FileName, item => item.FileSize, item => item.Duration, item => item.FileThumbnailSource ??= GetThumbnail(item.FilePath));
+                    }
+                case VideoConversionTypeKind.VideoConcat:
+                    {
+                        WinRTObservableCollection<VideoConcatFileInfoModel> files = VideoConcat.VideoConcatFileInfoCollection;
+                        return UpdateVideoCollectionAsync(files, files.Add, files.Clear, results, item => item.FileName, item => item.FileSize, item => item.Duration);
+                    }
+                case VideoConversionTypeKind.VideoSeparation:
+                    {
+                        return UpdateVideoCollectionAsync(VideoSeparationCollection, VideoSeparationCollection.Add, VideoSeparationCollection.Clear, results, item => item.FileName, item => item.FileSize, item => item.Duration, item => item.FileThumbnailSource ??= GetThumbnail(item.FilePath));
+                    }
+                case VideoConversionTypeKind.VideoExportPicture:
+                    {
+                        return UpdateVideoCollectionAsync(VideoExportPictureCollection, VideoExportPictureCollection.Add, VideoExportPictureCollection.Clear, results, item => item.FileName, item => item.FileSize, item => item.Duration, item => item.FileThumbnailSource ??= GetThumbnail(item.FilePath));
+                    }
+                default:
+                    {
+                        return Task.CompletedTask;
+                    }
+            }
+        }
+
+        /// <summary>
+        /// 在 UI 线程读取集合及排序键，后台仅处理键和索引。
+        /// </summary>
+        private async Task UpdateVideoCollectionAsync<T>(IEnumerable<T> source, Action<T> add, Action clear, object[] results, Func<T, string> name, Func<T, long> size, Func<T, TimeSpan> duration, Action<T> prepare = null) where T : class
+        {
+            T[] added = results is null ? [] : [.. results.OfType<T>()];
+            if (prepare is not null)
+            {
+                foreach (T item in added)
+                {
+                    prepare(item);
+                }
+            }
+
+            while (true)
+            {
+                string rule = SelectedSortRule;
+                bool ascending = SortWay;
+                if (rule != SortRuleCollection[1] && rule != SortRuleCollection[2] && rule != SortRuleCollection[3])
+                {
+                    // 不排序时只追加，避免遍历旧数据或重置绑定。
+                    foreach (T item in added)
+                    {
+                        add(item);
+                    }
+                    return;
+                }
+
+                T[] existing = [.. source];
+                IEnumerable<T> all = existing.Concat(added);
+                int[] order;
+                if (rule == SortRuleCollection[1])
+                {
+                    order = await GetVideoOrderAsync([.. all.Select(name)], existing.Length, ascending, StringComparer.CurrentCulture);
+                }
+                else if (rule == SortRuleCollection[2])
+                {
+                    order = await GetVideoOrderAsync(all.Select(size).ToArray(), existing.Length, ascending);
+                }
+                else
+                {
+                    order = await GetVideoOrderAsync(all.Select(duration).ToArray(), existing.Length, ascending);
+                }
+
+                // 等待期间若变更了排序条件、移除或添加了文件，重新读取当前集合。
+                if (rule != SelectedSortRule || ascending != SortWay || !MatchesVideoSnapshot(source, existing))
+                {
+                    continue;
+                }
+
+                ApplyVideoOrder(source, add, clear, existing, added, order);
+                return;
+            }
+        }
+
+        private static bool MatchesVideoSnapshot<T>(IEnumerable<T> source, T[] snapshot) where T : class
+        {
+            int index = 0;
+            foreach (T item in source)
+            {
+                if (index >= snapshot.Length || !ReferenceEquals(item, snapshot[index++]))
+                {
+                    return false;
+                }
+            }
+            return index == snapshot.Length;
+        }
+
+        /// <summary>
+        /// 旧数据有序时只排序新增项并稳定归并。切换规则后旧数据可能无序，此时执行一次完整排序。
+        /// </summary>
+        private static Task<int[]> GetVideoOrderAsync<TKey>(TKey[] keys, int oldCount, bool ascending, IComparer<TKey> comparer = null)
+        {
+            return Task.Run(() =>
+            {
+                IComparer<TKey> keyComparer = comparer ?? Comparer<TKey>.Default;
+                IComparer<TKey> direction = ascending ? keyComparer : Comparer<TKey>.Create((left, right) => keyComparer.Compare(right, left));
+
+                for (int i = 1; i < oldCount; i++)
+                {
+                    if (direction.Compare(keys[i - 1], keys[i]) > 0)
+                    {
+                        return [.. Enumerable.Range(0, keys.Length).OrderBy(index => keys[index], direction)];
+                    }
+                }
+
+                int[] order = new int[keys.Length];
+                int oldIndex = 0;
+                int position = 0;
+                foreach (int index in Enumerable.Range(oldCount, keys.Length - oldCount).OrderBy(i => keys[i], direction))
+                {
+                    // 相等时旧项优先，新增项之间沿用文件输入顺序。
+                    while (oldIndex < oldCount && direction.Compare(keys[oldIndex], keys[index]) <= 0)
+                    {
+                        order[position++] = oldIndex++;
+                    }
+                    order[position++] = index;
+                }
+                while (oldIndex < oldCount)
+                {
+                    order[position++] = oldIndex++;
+                }
+                return order;
+            });
+        }
+
+        /// <summary>
+        /// 优先追加或少量插入。大量中间插入会反复移动列表元素，此时一次重建。
+        /// </summary>
+        private static void ApplyVideoOrder<T>(IEnumerable<T> source, Action<T> add, Action clear, T[] existing, T[] added, int[] order) where T : class
+        {
+            const int maxMiddleInserts = 32;
+            int oldCount = existing.Length;
+            int nextOld = 0;
+            int middleInserts = 0;
+            bool rebuild = false;
+            IList<T> list = source as IList<T>;
+            foreach (int index in order)
+            {
+                if (index < oldCount)
+                {
+                    if (index != nextOld++)
+                    {
+                        rebuild = true;
+                        break;
+                    }
+                }
+                else if (nextOld < oldCount && (list is
+                    null || list.IsReadOnly || ++middleInserts > maxMiddleInserts))
+                {
+                    rebuild = true;
+                    break;
+                }
+            }
+
+            if (rebuild)
+            {
+                clear();
+                foreach (int index in order)
+                {
+                    add(index < oldCount ? existing[index] : added[index - oldCount]);
+                }
+                return;
+            }
+
+            int count = oldCount;
+            for (int position = 0; position < order.Length; position++)
+            {
+                int index = order[position];
+                if (index >= oldCount)
+                {
+                    T item = added[index - oldCount];
+                    if (position == count)
+                    {
+                        add(item);
+                    }
+                    else
+                    {
+                        list.Insert(position, item);
+                    }
+                    count++;
+                }
+            }
+        }
+
+        private bool GetSelectedSortRule(string selectedSortRule, int index)
+        {
+            return Equals(SortRuleCollection.IndexOf(selectedSortRule), index);
+        }
+
+        private bool GetAllowDropVideoConversionFile(VideoConversionTypeKind videoConversionTypeKind)
+        {
+            return videoConversionTypeKind is not VideoConversionTypeKind.VideoMixedFlow;
+        }
+
+        #endregion 第六部分：数据操作与业务逻辑
     }
 }
