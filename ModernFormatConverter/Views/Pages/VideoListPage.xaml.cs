@@ -695,7 +695,7 @@ namespace ModernFormatConverter.Views.Pages
                 {
                     IsGettingFileInformation = true;
                     UpdateAnimatedVisualState(true);
-                    await UpdateVideoDataAsync(SelectedConversionType.VideoConversionTypeKind, null);
+                    await SortDataAsync();
                     IsGettingFileInformation = false;
                     UpdateAnimatedVisualState(false);
                 }
@@ -714,7 +714,7 @@ namespace ModernFormatConverter.Views.Pages
                 {
                     IsGettingFileInformation = true;
                     UpdateAnimatedVisualState(true);
-                    await UpdateVideoDataAsync(SelectedConversionType.VideoConversionTypeKind, null);
+                    await SortDataAsync();
                     IsGettingFileInformation = false;
                     UpdateAnimatedVisualState(false);
                 }
@@ -1064,13 +1064,122 @@ namespace ModernFormatConverter.Views.Pages
         /// </summary>
         internal async Task AddVideoDataAsync(VideoConversionTypeKind videoConversionTypeKind, ReadOnlyCollection<string> fileCollection)
         {
-            if (fileCollection is null || fileCollection.Count is 0 || videoConversionTypeKind is VideoConversionTypeKind.VideoMixedFlow)
+            if (videoConversionTypeKind is VideoConversionTypeKind.VideoMixedFlow || fileCollection is null || fileCollection.Count is 0)
             {
                 return;
             }
 
-            object[] results = await Task.WhenAll(fileCollection.Select(file => GetFileInformationAsync(videoConversionTypeKind, file)));
-            await UpdateVideoDataAsync(videoConversionTypeKind, results);
+            // 视频格式转换
+            if (videoConversionTypeKind is VideoConversionTypeKind.VideoFormatConversion)
+            {
+                List<VideoFormatConversionModel> videoFormatConversionList = [.. VideoFormatConversionCollection];
+                List<Task> taskList = [];
+                object fileInformationLock = new();
+                foreach (string file in fileCollection)
+                {
+                    taskList.Add(Task.Run(async () =>
+                    {
+                        if (await GetFileInformationAsync(videoConversionTypeKind, file) is VideoFormatConversionModel videoFormatConversion)
+                        {
+                            lock (fileInformationLock)
+                            {
+                                videoFormatConversionList.Add(videoFormatConversion);
+                            }
+                        }
+                    }));
+                }
+                await Task.WhenAll(taskList);
+                List<VideoFormatConversionModel> sortedVideoFormatConversionList = SortVideoFormatConversionData(videoFormatConversionList);
+                VideoFormatConversionCollection.Clear();
+                foreach (VideoFormatConversionModel sortedVideoFormatConversion in sortedVideoFormatConversionList)
+                {
+                    sortedVideoFormatConversion.FileThumbnailSource ??= GetThumbnail(sortedVideoFormatConversion.FilePath);
+                    VideoFormatConversionCollection.Add(sortedVideoFormatConversion);
+                }
+            }
+            // 视频合并
+            else if (videoConversionTypeKind is VideoConversionTypeKind.VideoConcat)
+            {
+                List<VideoConcatFileInfoModel> videoConcatFileList = [.. VideoConcat.VideoConcatFileInfoCollection];
+                List<Task> taskList = [];
+                object fileInformationLock = new();
+                foreach (string file in fileCollection)
+                {
+                    taskList.Add(Task.Run(async () =>
+                    {
+                        if (await GetFileInformationAsync(videoConversionTypeKind, file) is VideoConcatFileInfoModel videoConcatFileInfo)
+                        {
+                            lock (fileInformationLock)
+                            {
+                                videoConcatFileList.Add(videoConcatFileInfo);
+                            }
+                        }
+                    }));
+                }
+                await Task.WhenAll(taskList);
+                List<VideoConcatFileInfoModel> sortedVideoConcatFileInfoList = SortVideoConcatFileInfoData(videoConcatFileList);
+                VideoConcat.VideoConcatFileInfoCollection.Clear();
+                foreach (VideoConcatFileInfoModel sortedVideoConcatFileInfo in sortedVideoConcatFileInfoList)
+                {
+                    VideoConcat.VideoConcatFileInfoCollection.Add(sortedVideoConcatFileInfo);
+                }
+            }
+            // 视频分离
+            else if (videoConversionTypeKind is VideoConversionTypeKind.VideoSeparation)
+            {
+                List<VideoSeparationModel> videoSeparartionList = [.. VideoSeparationCollection];
+                List<Task> taskList = [];
+                object fileInformationLock = new();
+                foreach (string file in fileCollection)
+                {
+                    taskList.Add(Task.Run(async () =>
+                    {
+                        if (await GetFileInformationAsync(videoConversionTypeKind, file) is VideoSeparationModel videoSeparartion)
+                        {
+                            lock (fileInformationLock)
+                            {
+                                videoSeparartionList.Add(videoSeparartion);
+                            }
+                        }
+                    }));
+                }
+                await Task.WhenAll(taskList);
+                List<VideoSeparationModel> sortedVideoSeparationList = SortVideoSeparationData(videoSeparartionList);
+                VideoSeparationCollection.Clear();
+                foreach (VideoSeparationModel sortedVideoSeparation in sortedVideoSeparationList)
+                {
+                    sortedVideoSeparation.FileThumbnailSource ??= GetThumbnail(sortedVideoSeparation.FilePath);
+                    VideoSeparationCollection.Add(sortedVideoSeparation);
+                }
+            }
+            // 视频导出图片
+            else if (videoConversionTypeKind is VideoConversionTypeKind.VideoExportPicture)
+            {
+                List<VideoExportPictureModel> videoExportPictureList = [.. VideoExportPictureCollection];
+                List<Task> taskList = [];
+                object fileInformationLock = new();
+                foreach (string file in fileCollection)
+                {
+                    taskList.Add(Task.Run((Func<Task>)(async () =>
+                    {
+                        if (await GetFileInformationAsync(videoConversionTypeKind, file) is VideoExportPictureModel videoExportPicture)
+                        {
+                            lock (fileInformationLock)
+                            {
+                                videoExportPictureList.Add(videoExportPicture);
+                            }
+                        }
+                    })));
+                }
+                await Task.WhenAll(taskList);
+                List<VideoExportPictureModel> sortedVideoExportPictureList = SortVideoExportPictureData(videoExportPictureList);
+                VideoExportPictureCollection.Clear();
+                foreach (VideoExportPictureModel sortedVideoExportPicture in sortedVideoExportPictureList)
+                {
+                    sortedVideoExportPicture.FileThumbnailSource ??= GetThumbnail(sortedVideoExportPicture.FilePath);
+                    VideoExportPictureCollection.Add(sortedVideoExportPicture);
+                }
+            }
         }
 
         /// <summary>
@@ -1349,6 +1458,173 @@ namespace ModernFormatConverter.Views.Pages
         }
 
         /// <summary>
+        /// 对数据进行排序
+        /// </summary>
+        private async Task SortDataAsync()
+        {
+            // 视频格式转换
+            if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoFormatConversion)
+            {
+                List<VideoFormatConversionModel> sortedVideoFormatConversionList = await Task.Run(() =>
+                {
+                    List<VideoFormatConversionModel> sortedVideoFormatConversionFileList = [.. VideoFormatConversionCollection];
+                    return SortVideoFormatConversionData(sortedVideoFormatConversionFileList);
+                });
+                VideoFormatConversionCollection.Clear();
+                foreach (VideoFormatConversionModel sortedVideoFormatConversion in sortedVideoFormatConversionList)
+                {
+                    VideoFormatConversionCollection.Add(sortedVideoFormatConversion);
+                }
+            }
+            // 视频合并
+            else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoConcat)
+            {
+                List<VideoConcatFileInfoModel> sortedVideoConcatFileInfoList = await Task.Run(() =>
+                {
+                    List<VideoConcatFileInfoModel> sortedVideoConcatFileList = [.. VideoConcat.VideoConcatFileInfoCollection];
+                    return SortVideoConcatFileInfoData(sortedVideoConcatFileList);
+                });
+                VideoConcat.VideoConcatFileInfoCollection.Clear();
+                foreach (VideoConcatFileInfoModel sortedVideoConcatFile in sortedVideoConcatFileInfoList)
+                {
+                    VideoConcat.VideoConcatFileInfoCollection.Add(sortedVideoConcatFile);
+                }
+            }
+            // 视频分离
+            else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoSeparation)
+            {
+                List<VideoSeparationModel> sortedVideoSeparationList = await Task.Run(() =>
+                {
+                    List<VideoSeparationModel> sortedVideoSeparationFileList = [.. VideoSeparationCollection];
+                    return SortVideoSeparationData(sortedVideoSeparationFileList);
+                });
+                VideoSeparationCollection.Clear();
+                foreach (VideoSeparationModel sortedVideoSeparation in sortedVideoSeparationList)
+                {
+                    VideoSeparationCollection.Add(sortedVideoSeparation);
+                }
+            }
+            // 视频导出图片
+            else if (SelectedConversionType.VideoConversionTypeKind is VideoConversionTypeKind.VideoExportPicture)
+            {
+                List<VideoExportPictureModel> sortedVideoExportPictureFileList = await Task.Run(() =>
+                {
+                    List<VideoExportPictureModel> sortedVideoExportPictureFileList = [.. VideoExportPictureCollection];
+                    return SortVideoExportPictureData(sortedVideoExportPictureFileList);
+                });
+                VideoExportPictureCollection.Clear();
+                foreach (VideoExportPictureModel sortedVideoExportPicture in sortedVideoExportPictureFileList)
+                {
+                    VideoExportPictureCollection.Add(sortedVideoExportPicture);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 对视频转换文件数据进行排序
+        /// </summary>
+        private List<VideoFormatConversionModel> SortVideoFormatConversionData(List<VideoFormatConversionModel> videoFormatConversionFileList)
+        {
+            // 按照文件名称排序
+            if (string.Equals(SelectedSortRule, SortRuleCollection[1]))
+            {
+                return SortWay ? [.. videoFormatConversionFileList.OrderBy(item => item.FileName)] : [.. videoFormatConversionFileList.OrderByDescending(item => item.FileName)];
+            }
+            // 按照文件大小排序
+            else if (string.Equals(SelectedSortRule, SortRuleCollection[2]))
+            {
+                return SortWay ? [.. videoFormatConversionFileList.OrderBy(item => item.FileSize)] : [.. videoFormatConversionFileList.OrderByDescending(item => item.FileSize)];
+            }
+            // 按照视频持续时长排序
+            else if (string.Equals(SelectedSortRule, SortRuleCollection[3]))
+            {
+                return SortWay ? [.. videoFormatConversionFileList.OrderBy(item => item.Duration)] : [.. videoFormatConversionFileList.OrderByDescending(item => item.Duration)];
+            }
+            else
+            {
+                return videoFormatConversionFileList;
+            }
+        }
+
+        /// <summary>
+        /// 对视频合并文件数据进行排序
+        /// </summary>
+        private List<VideoConcatFileInfoModel> SortVideoConcatFileInfoData(List<VideoConcatFileInfoModel> videoConcatFileInfoList)
+        {
+            // 按照文件名称排序
+            if (string.Equals(SelectedSortRule, SortRuleCollection[1]))
+            {
+                return SortWay ? [.. videoConcatFileInfoList.OrderBy(item => item.FileName)] : [.. videoConcatFileInfoList.OrderByDescending(item => item.FileName)];
+            }
+            // 按照文件大小排序
+            else if (string.Equals(SelectedSortRule, SortRuleCollection[2]))
+            {
+                return SortWay ? [.. videoConcatFileInfoList.OrderBy(item => item.FileSize)] : [.. videoConcatFileInfoList.OrderByDescending(item => item.FileSize)];
+            }
+            // 按照视频持续时长排序
+            else if (string.Equals(SelectedSortRule, SortRuleCollection[3]))
+            {
+                return SortWay ? [.. videoConcatFileInfoList.OrderBy(item => item.Duration)] : [.. videoConcatFileInfoList.OrderByDescending(item => item.Duration)];
+            }
+            else
+            {
+                return videoConcatFileInfoList;
+            }
+        }
+
+        /// <summary>
+        /// 对视频分离文件数据进行排序
+        /// </summary>
+        private List<VideoSeparationModel> SortVideoSeparationData(List<VideoSeparationModel> videoSeparationFileList)
+        {
+            // 按照文件名称排序
+            if (string.Equals(SelectedSortRule, SortRuleCollection[1]))
+            {
+                return SortWay ? [.. videoSeparationFileList.OrderBy(item => item.FileName)] : [.. videoSeparationFileList.OrderByDescending(item => item.FileName)];
+            }
+            // 按照文件大小排序
+            else if (string.Equals(SelectedSortRule, SortRuleCollection[2]))
+            {
+                return SortWay ? [.. videoSeparationFileList.OrderBy(item => item.FileSize)] : [.. videoSeparationFileList.OrderByDescending(item => item.FileSize)];
+            }
+            // 按照视频持续时长排序
+            else if (string.Equals(SelectedSortRule, SortRuleCollection[3]))
+            {
+                return SortWay ? [.. videoSeparationFileList.OrderBy(item => item.Duration)] : [.. videoSeparationFileList.OrderByDescending(item => item.Duration)];
+            }
+            else
+            {
+                return videoSeparationFileList;
+            }
+        }
+
+        /// <summary>
+        /// 对视频导出图片文件数据进行排序
+        /// </summary>
+        private List<VideoExportPictureModel> SortVideoExportPictureData(List<VideoExportPictureModel> videoExportPictureFileList)
+        {
+            // 按照文件名称排序
+            if (string.Equals(SelectedSortRule, SortRuleCollection[1]))
+            {
+                return SortWay ? [.. videoExportPictureFileList.OrderBy(item => item.FileName)] : [.. videoExportPictureFileList.OrderByDescending(item => item.FileName)];
+            }
+            // 按照文件大小排序
+            else if (string.Equals(SelectedSortRule, SortRuleCollection[2]))
+            {
+                return SortWay ? [.. videoExportPictureFileList.OrderBy(item => item.FileSize)] : [.. videoExportPictureFileList.OrderByDescending(item => item.FileSize)];
+            }
+            // 按照视频持续时长排序
+            else if (string.Equals(SelectedSortRule, SortRuleCollection[3]))
+            {
+                return SortWay ? [.. videoExportPictureFileList.OrderBy(item => item.Duration)] : [.. videoExportPictureFileList.OrderByDescending(item => item.Duration)];
+            }
+            else
+            {
+                return videoExportPictureFileList;
+            }
+        }
+
+        /// <summary>
         /// 获取文件缩略图
         /// </summary>
         private BitmapImage GetThumbnail(string filePath)
@@ -1443,199 +1719,6 @@ namespace ModernFormatConverter.Views.Pages
             else if (!isLoading && LoadingVisualPlayer.IsPlaying)
             {
                 LoadingVisualPlayer.Stop();
-            }
-        }
-
-        private Task UpdateVideoDataAsync(VideoConversionTypeKind videoConversionTypeKind, object[] results)
-        {
-            switch (videoConversionTypeKind)
-            {
-                case VideoConversionTypeKind.VideoFormatConversion:
-                    {
-                        return UpdateVideoCollectionAsync(VideoFormatConversionCollection, VideoFormatConversionCollection.Add, VideoFormatConversionCollection.Clear, results, item => item.FileName, item => item.FileSize, item => item.Duration, item => item.FileThumbnailSource ??= GetThumbnail(item.FilePath));
-                    }
-                case VideoConversionTypeKind.VideoConcat:
-                    {
-                        WinRTObservableCollection<VideoConcatFileInfoModel> files = VideoConcat.VideoConcatFileInfoCollection;
-                        return UpdateVideoCollectionAsync(files, files.Add, files.Clear, results, item => item.FileName, item => item.FileSize, item => item.Duration);
-                    }
-                case VideoConversionTypeKind.VideoSeparation:
-                    {
-                        return UpdateVideoCollectionAsync(VideoSeparationCollection, VideoSeparationCollection.Add, VideoSeparationCollection.Clear, results, item => item.FileName, item => item.FileSize, item => item.Duration, item => item.FileThumbnailSource ??= GetThumbnail(item.FilePath));
-                    }
-                case VideoConversionTypeKind.VideoExportPicture:
-                    {
-                        return UpdateVideoCollectionAsync(VideoExportPictureCollection, VideoExportPictureCollection.Add, VideoExportPictureCollection.Clear, results, item => item.FileName, item => item.FileSize, item => item.Duration, item => item.FileThumbnailSource ??= GetThumbnail(item.FilePath));
-                    }
-                default:
-                    {
-                        return Task.CompletedTask;
-                    }
-            }
-        }
-
-        /// <summary>
-        /// 在 UI 线程读取集合及排序键，后台仅处理键和索引。
-        /// </summary>
-        private async Task UpdateVideoCollectionAsync<T>(IEnumerable<T> source, Action<T> add, Action clear, object[] results, Func<T, string> name, Func<T, long> size, Func<T, TimeSpan> duration, Action<T> prepare = null) where T : class
-        {
-            T[] added = results is null ? [] : [.. results.OfType<T>()];
-            if (prepare is not null)
-            {
-                foreach (T item in added)
-                {
-                    prepare(item);
-                }
-            }
-
-            while (true)
-            {
-                string rule = SelectedSortRule;
-                bool ascending = SortWay;
-                if (rule != SortRuleCollection[1] && rule != SortRuleCollection[2] && rule != SortRuleCollection[3])
-                {
-                    // 不排序时只追加，避免遍历旧数据或重置绑定。
-                    foreach (T item in added)
-                    {
-                        add(item);
-                    }
-                    return;
-                }
-
-                T[] existing = [.. source];
-                IEnumerable<T> all = existing.Concat(added);
-                int[] order;
-                if (rule == SortRuleCollection[1])
-                {
-                    order = await GetVideoOrderAsync([.. all.Select(name)], existing.Length, ascending, StringComparer.CurrentCulture);
-                }
-                else if (rule == SortRuleCollection[2])
-                {
-                    order = await GetVideoOrderAsync(all.Select(size).ToArray(), existing.Length, ascending);
-                }
-                else
-                {
-                    order = await GetVideoOrderAsync(all.Select(duration).ToArray(), existing.Length, ascending);
-                }
-
-                // 等待期间若变更了排序条件、移除或添加了文件，重新读取当前集合。
-                if (rule != SelectedSortRule || ascending != SortWay || !MatchesVideoSnapshot(source, existing))
-                {
-                    continue;
-                }
-
-                ApplyVideoOrder(source, add, clear, existing, added, order);
-                return;
-            }
-        }
-
-        private static bool MatchesVideoSnapshot<T>(IEnumerable<T> source, T[] snapshot) where T : class
-        {
-            int index = 0;
-            foreach (T item in source)
-            {
-                if (index >= snapshot.Length || !ReferenceEquals(item, snapshot[index++]))
-                {
-                    return false;
-                }
-            }
-            return index == snapshot.Length;
-        }
-
-        /// <summary>
-        /// 旧数据有序时只排序新增项并稳定归并。切换规则后旧数据可能无序，此时执行一次完整排序。
-        /// </summary>
-        private static Task<int[]> GetVideoOrderAsync<TKey>(TKey[] keys, int oldCount, bool ascending, IComparer<TKey> comparer = null)
-        {
-            return Task.Run(() =>
-            {
-                IComparer<TKey> keyComparer = comparer ?? Comparer<TKey>.Default;
-                IComparer<TKey> direction = ascending ? keyComparer : Comparer<TKey>.Create((left, right) => keyComparer.Compare(right, left));
-
-                for (int i = 1; i < oldCount; i++)
-                {
-                    if (direction.Compare(keys[i - 1], keys[i]) > 0)
-                    {
-                        return [.. Enumerable.Range(0, keys.Length).OrderBy(index => keys[index], direction)];
-                    }
-                }
-
-                int[] order = new int[keys.Length];
-                int oldIndex = 0;
-                int position = 0;
-                foreach (int index in Enumerable.Range(oldCount, keys.Length - oldCount).OrderBy(i => keys[i], direction))
-                {
-                    // 相等时旧项优先，新增项之间沿用文件输入顺序。
-                    while (oldIndex < oldCount && direction.Compare(keys[oldIndex], keys[index]) <= 0)
-                    {
-                        order[position++] = oldIndex++;
-                    }
-                    order[position++] = index;
-                }
-                while (oldIndex < oldCount)
-                {
-                    order[position++] = oldIndex++;
-                }
-                return order;
-            });
-        }
-
-        /// <summary>
-        /// 优先追加或少量插入。大量中间插入会反复移动列表元素，此时一次重建。
-        /// </summary>
-        private static void ApplyVideoOrder<T>(IEnumerable<T> source, Action<T> add, Action clear, T[] existing, T[] added, int[] order) where T : class
-        {
-            const int maxMiddleInserts = 32;
-            int oldCount = existing.Length;
-            int nextOld = 0;
-            int middleInserts = 0;
-            bool rebuild = false;
-            IList<T> list = source as IList<T>;
-            foreach (int index in order)
-            {
-                if (index < oldCount)
-                {
-                    if (index != nextOld++)
-                    {
-                        rebuild = true;
-                        break;
-                    }
-                }
-                else if (nextOld < oldCount && (list is
-                    null || list.IsReadOnly || ++middleInserts > maxMiddleInserts))
-                {
-                    rebuild = true;
-                    break;
-                }
-            }
-
-            if (rebuild)
-            {
-                clear();
-                foreach (int index in order)
-                {
-                    add(index < oldCount ? existing[index] : added[index - oldCount]);
-                }
-                return;
-            }
-
-            int count = oldCount;
-            for (int position = 0; position < order.Length; position++)
-            {
-                int index = order[position];
-                if (index >= oldCount)
-                {
-                    T item = added[index - oldCount];
-                    if (position == count)
-                    {
-                        add(item);
-                    }
-                    else
-                    {
-                        list.Insert(position, item);
-                    }
-                    count++;
-                }
             }
         }
 
